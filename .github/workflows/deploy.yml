@@ -1,4 +1,4 @@
-# Uploads changed files to Hostinger ONLY when you push to the "live" branch.
+# Builds the React site and uploads it to Hostinger ONLY when you push to the "live" branch.
 # Pushing to main (or any other branch) never touches the live website.
 #
 # To publish:   git checkout live
@@ -20,6 +20,25 @@ jobs:
       - name: Get the latest code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Stop before uploading anything if the code is broken.
+      - name: Check types, lint and tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Build the website
+        run: npm run build
+
       - name: Upload changed files over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -28,12 +47,8 @@ jobs:
           protocol: ftp
           username: u355621892
           password: ${{ secrets.FTP_PASSWORD }}
+          # Only the finished build goes to the server, never the source code.
+          local-dir: ./dist/
           server-dir: /domains/ailovetravelandtours.com/public_html/
-          # Never deletes files on the server that are missing from the repo.
+          # Never deletes files on the server that are missing from the build.
           dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            .vscode/**
-            README.md
