@@ -7,10 +7,54 @@ export interface SupabaseConfig {
   anonKey: string;
 }
 
+/** The settings, a sentence saying what's wrong with them, or "missing" when not set. */
+export type SupabaseConfigCheck =
+  | { status: "ok"; config: SupabaseConfig }
+  | { status: "missing" }
+  | { status: "invalid"; problem: string };
+
+// Spaces, line breaks and invisible characters that sneak in when copying a key.
+const PASTE_NOISE = /[\s\u200B-\u200D\u2060\uFEFF]/g;
+
+/** Checks the URL and key as pasted (pure, so it can be tested). */
+export function checkSupabaseConfig(
+  rawUrl: string | undefined,
+  rawKey: string | undefined,
+): SupabaseConfigCheck {
+  const url = rawUrl?.replace(PASTE_NOISE, "") ?? "";
+  const anonKey = rawKey?.replace(PASTE_NOISE, "") ?? "";
+  if (!url && !anonKey) return { status: "missing" };
+  if (!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\/?$/i.test(url)) {
+    return {
+      status: "invalid",
+      problem: "The Supabase URL should look like https://abcd.supabase.co (nothing else).",
+    };
+  }
+  // Keys are plain letters, digits and _ - . (browsers refuse anything else in a header).
+  if (!/^[A-Za-z0-9_.-]{20,}$/.test(anonKey)) {
+    return {
+      status: "invalid",
+      problem: anonKey.includes("…")
+        ? 'The Supabase key contains "…": paste the whole key, not the shortened one.'
+        : "The Supabase key has a character that doesn't belong in a key. Copy it again from Supabase (Connect → API keys), without spaces or quotes.",
+    };
+  }
+  return { status: "ok", config: { url: url.replace(/\/$/, ""), anonKey } };
+}
+
+/** The settings from .env.local or the deploy workflow. */
+export function readSupabaseConfigCheck(): SupabaseConfigCheck {
+  return checkSupabaseConfig(
+    import.meta.env.VITE_SUPABASE_URL,
+    import.meta.env.VITE_SUPABASE_ANON_KEY,
+  );
+}
+
+/** Valid settings, or null. Broken settings are reported in the console; the site then uses its built-in lists. */
 export function readSupabaseConfig(): SupabaseConfig | null {
-  const url = import.meta.env.VITE_SUPABASE_URL?.trim();
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
-  return url && anonKey ? { url, anonKey } : null;
+  const check = readSupabaseConfigCheck();
+  if (check.status === "invalid") console.error(`Supabase is not used: ${check.problem}`);
+  return check.status === "ok" ? check.config : null;
 }
 
 /**
