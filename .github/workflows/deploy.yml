@@ -1,11 +1,17 @@
-# Uploads changed files to Hostinger every time you push to the main branch.
+# Uploads changed files to Hostinger ONLY when you push to the "live" branch.
+# Pushing to main (or any other branch) never touches the live website.
+#
+# To publish:   git checkout live
+#               git merge main
+#               git push
+#               git checkout main
+#
 # Needs one GitHub secret: FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
 name: Deploy to Hostinger
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch: # lets you run it manually from the Actions tab
+    branches: [live]
 
 jobs:
   deploy:
