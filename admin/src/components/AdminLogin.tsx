@@ -16,6 +16,7 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
   const { auth } = useAdminServices();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isPasswordShown, setIsPasswordShown] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
 
@@ -64,15 +65,27 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
         </FormField>
         <FormField label="Password" isRequired>
           {({ id, invalidClass }) => (
-            <input
-              id={id}
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className={`${FIELD_INPUT} ${invalidClass}`}
-            />
+            <div className="relative">
+              <input
+                id={id}
+                type={isPasswordShown ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className={`${FIELD_INPUT} ${invalidClass} pr-12`}
+              />
+              <button
+                type="button"
+                onClick={() => setIsPasswordShown((shown) => !shown)}
+                aria-label={isPasswordShown ? "Hide password" : "Show password"}
+                aria-pressed={isPasswordShown}
+                title={isPasswordShown ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-1 my-auto grid size-10 place-items-center rounded-lg text-muted transition-colors hover:text-gold focus-visible:text-gold focus-visible:outline-2 focus-visible:outline-gold"
+              >
+                <EyeIcon isCrossed={isPasswordShown} />
+              </button>
+            </div>
           )}
         </FormField>
 
@@ -83,5 +96,25 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
         </AppButton>
       </form>
     </main>
+  );
+}
+
+/** An eye, crossed out when the password is visible (click to hide it again). */
+function EyeIcon({ isCrossed }: { isCrossed: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {isCrossed && <path d="M4 4l16 16" />}
+    </svg>
   );
 }

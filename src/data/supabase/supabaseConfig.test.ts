@@ -38,6 +38,12 @@ describe("checkSupabaseConfig", () => {
     });
   });
 
+  it("accepts a whole pasted .env line", () => {
+    expect(
+      checkSupabaseConfig(`NEXT_PUBLIC_SUPABASE_URL=${URL}`, `VITE_SUPABASE_ANON_KEY=${KEY}`),
+    ).toEqual({ status: "ok", config: { url: URL, anonKey: KEY } });
+  });
+
   it("is missing when nothing is set", () => {
     expect(checkSupabaseConfig(undefined, "")).toEqual({ status: "missing" });
   });

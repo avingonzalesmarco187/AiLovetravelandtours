@@ -16,13 +16,20 @@ export type SupabaseConfigCheck =
 // Spaces, line breaks and invisible characters that sneak in when copying a key.
 const PASTE_NOISE = /[\s\u200B-\u200D\u2060\uFEFF]/g;
 
+// A whole .env line pasted as the value, e.g. "VITE_SUPABASE_ANON_KEY=sb_publishable_...".
+const PASTED_NAME = /^[A-Z][A-Z0-9_]*=/;
+
+function _cleanPasted(raw: string | undefined): string {
+  return (raw ?? "").replace(PASTE_NOISE, "").replace(PASTED_NAME, "");
+}
+
 /** Checks the URL and key as pasted (pure, so it can be tested). */
 export function checkSupabaseConfig(
   rawUrl: string | undefined,
   rawKey: string | undefined,
 ): SupabaseConfigCheck {
-  const url = rawUrl?.replace(PASTE_NOISE, "") ?? "";
-  const anonKey = rawKey?.replace(PASTE_NOISE, "") ?? "";
+  const url = _cleanPasted(rawUrl);
+  const anonKey = _cleanPasted(rawKey);
   if (!url && !anonKey) return { status: "missing" };
   if (!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+\/?$/i.test(url)) {
     return {
