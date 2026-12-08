@@ -1,12 +1,51 @@
-import { MAX_GUESTS, MIN_GUESTS } from "@/domain/entities/Booking";
+import type {
+  BookingTotal,
+  BookingType,
+  PricedTourBooking,
+  TourBookingLine,
+} from "@/domain/entities/Booking";
+import type { TourPackage } from "@/domain/entities/TourPackage";
 
-/** Keeps a guest count whole and within the allowed range (1–100). Invalid input becomes 1. */
-export function clampGuests(value: number): number {
-  if (!Number.isFinite(value)) return MIN_GUESTS;
-  return Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Math.trunc(value)));
+/** Price of one tour: per-person rate × guests for joiners; null for private tours (quoted by our team). */
+export function priceTourLine(
+  pricePerPax: number,
+  bookingType: BookingType,
+  guestCount: number,
+): number | null {
+  if (bookingType === "Private") return null;
+  return pricePerPax * Math.max(0, Math.trunc(guestCount));
 }
 
-/** Total price for a booking: price per person × number of guests. */
-export function calculateBookingTotal(pricePerPax: number, guests: number): number {
-  return pricePerPax * clampGuests(guests);
+/**
+ * Matches each tour line to its package and prices it.
+ * Lines without a tour or booking type yet are left out.
+ */
+export function priceTourBookings(
+  lines: readonly TourBookingLine[],
+  catalogue: readonly TourPackage[],
+  guestCount: number,
+): PricedTourBooking[] {
+  return lines.flatMap((line) => {
+    const tour = catalogue.find((candidate) => candidate.id === line.tourId);
+    if (!tour || line.bookingType === "") return [];
+    return [
+      {
+        tour,
+        tourDate: line.tourDate,
+        bookingType: line.bookingType,
+        subtotal: priceTourLine(tour.pricePerPax, line.bookingType, guestCount),
+      },
+    ];
+  });
+}
+
+/** Adds up the priced tours and notes whether any still need a quote. */
+export function calculateBookingTotal(tours: readonly PricedTourBooking[]): BookingTotal {
+  return tours.reduce<BookingTotal>(
+    (total, { subtotal }) =>
+      subtotal === null
+        ? { ...total, hasQuotedTours: true }
+        : { ...total, amount: total.amount + subtotal },
+    { amount: 0, hasQuotedTours: false },
+  );
 }

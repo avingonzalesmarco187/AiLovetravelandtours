@@ -1,33 +1,72 @@
 import { describe, expect, it } from "vitest";
-import { calculateBookingTotal, clampGuests } from "./calculateBookingTotal";
+import type { TourBookingLine } from "@/domain/entities/Booking";
+import type { TourPackage } from "@/domain/entities/TourPackage";
+import { calculateBookingTotal, priceTourBookings, priceTourLine } from "./calculateBookingTotal";
 
-describe("clampGuests", () => {
-  it("keeps valid guest counts", () => {
-    expect(clampGuests(1)).toBe(1);
-    expect(clampGuests(12)).toBe(12);
-    expect(clampGuests(100)).toBe(100);
+const TOUR_A: TourPackage = {
+  id: "coron-a",
+  name: "Coron Island Tour A",
+  pricePerPax: 1700,
+  pickupWindow: "8:00 AM",
+  duration: "Full day",
+  description: "",
+  stops: [],
+  photos: [],
+};
+const TOUR_B: TourPackage = {
+  ...TOUR_A,
+  id: "coron-b",
+  name: "Coron Island Tour B",
+  pricePerPax: 800,
+};
+
+const line = (overrides: Partial<TourBookingLine>): TourBookingLine => ({
+  id: "t1",
+  tourDate: "2026-12-24",
+  tourId: "coron-a",
+  bookingType: "Joiners",
+  ...overrides,
+});
+
+describe("priceTourLine", () => {
+  it("multiplies the per-person price by the guests for joiners", () => {
+    expect(priceTourLine(1700, "Joiners", 3)).toBe(5100);
   });
 
-  it("clamps to the 1–100 range", () => {
-    expect(clampGuests(0)).toBe(1);
-    expect(clampGuests(-5)).toBe(1);
-    expect(clampGuests(250)).toBe(100);
+  it("leaves private tours to be quoted", () => {
+    expect(priceTourLine(1700, "Private", 3)).toBeNull();
   });
+});
 
-  it("drops decimals and treats invalid numbers as 1", () => {
-    expect(clampGuests(3.7)).toBe(3);
-    expect(clampGuests(Number.NaN)).toBe(1);
-    expect(clampGuests(Number.POSITIVE_INFINITY)).toBe(1);
+describe("priceTourBookings", () => {
+  it("matches lines to packages and skips unfinished lines", () => {
+    const priced = priceTourBookings(
+      [line({}), line({ id: "t2", tourId: "" }), line({ id: "t3", bookingType: "" })],
+      [TOUR_A, TOUR_B],
+      2,
+    );
+    expect(priced).toHaveLength(1);
+    expect(priced[0]?.tour.name).toBe("Coron Island Tour A");
+    expect(priced[0]?.subtotal).toBe(3400);
   });
 });
 
 describe("calculateBookingTotal", () => {
-  it("multiplies the per-person price by the number of guests", () => {
-    expect(calculateBookingTotal(1700, 3)).toBe(5100);
+  it("adds every priced tour", () => {
+    const priced = priceTourBookings(
+      [line({}), line({ id: "t2", tourId: "coron-b" })],
+      [TOUR_A, TOUR_B],
+      2,
+    );
+    expect(calculateBookingTotal(priced)).toEqual({ amount: 5000, hasQuotedTours: false });
   });
 
-  it("uses the clamped guest count", () => {
-    expect(calculateBookingTotal(800, 0)).toBe(800);
-    expect(calculateBookingTotal(800, 500)).toBe(80_000);
+  it("flags private tours that still need a quote", () => {
+    const priced = priceTourBookings(
+      [line({}), line({ id: "t2", bookingType: "Private" })],
+      [TOUR_A],
+      1,
+    );
+    expect(calculateBookingTotal(priced)).toEqual({ amount: 1700, hasQuotedTours: true });
   });
 });

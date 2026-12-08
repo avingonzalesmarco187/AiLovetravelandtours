@@ -51,10 +51,11 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
             className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
           />
         ) : (
-          leading
+          // Wrapped so the flex gap also applies when `leading` is plain text such as "+".
+          leading && <span className="inline-flex">{leading}</span>
         )}
         {children}
-        {trailing}
+        {trailing && <span className="inline-flex">{trailing}</span>}
         {variant === "primary" && <span aria-hidden className={BUTTON_SHINE} />}
       </button>
     );

@@ -7,7 +7,7 @@ import { LoadingState } from "@/presentation/components/states/LoadingState";
 import { Container } from "@/presentation/components/ui/Container";
 import { SectionHeading } from "@/presentation/components/ui/SectionHeading";
 import { useTourPackages } from "@/presentation/hooks/useTourPackages";
-import { BookingModal } from "./BookingModal";
+import { BookingModal } from "@/presentation/components/booking/BookingModal";
 import { PACKAGES_SECTION_ID } from "./JumpToPackagesButton";
 import { PackageCard } from "./PackageCard";
 import { PackageDetailsModal } from "./PackageDetailsModal";
@@ -113,6 +113,7 @@ export function PackagesSection() {
         <BookingModal
           key={bookingSession}
           tour={selectedTour}
+          catalogue={state.status === "success" ? state.data : [selectedTour]}
           isOpen={openDialog === "booking"}
           onClose={closeDialog}
           onBackToPackages={backToPackages}
