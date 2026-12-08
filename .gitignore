@@ -1,0 +1,8 @@
+# Editor / local tools (not part of the website)
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Never commit secrets
+.env
+*.key

@@ -1,0 +1,33 @@
+# Uploads changed files to Hostinger every time you push to the main branch.
+# Needs one GitHub secret: FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the latest code
+        uses: actions/checkout@v4
+
+      - name: Upload changed files over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: 185.232.14.151
+          port: 21
+          protocol: ftp
+          username: u355621892
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /domains/ailovetravelandtours.com/public_html/
+          # Never deletes files on the server that are missing from the repo.
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .vscode/**
+            README.md
