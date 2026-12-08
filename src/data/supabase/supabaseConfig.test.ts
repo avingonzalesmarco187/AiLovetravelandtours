@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeSupabaseError, isNetworkFailure } from "./supabaseConfig";
+import { checkSupabaseConfig, describeSupabaseError, isNetworkFailure } from "./supabaseConfig";
 
 describe("describeSupabaseError", () => {
   it("explains a missing database setup, a blocked edit and no connection", () => {
@@ -24,5 +24,38 @@ describe("isNetworkFailure", () => {
     expect(isNetworkFailure("Load failed")).toBe(true);
     expect(isNetworkFailure("AbortError: signal timed out")).toBe(true);
     expect(isNetworkFailure("duplicate key")).toBe(false);
+  });
+});
+
+describe("checkSupabaseConfig", () => {
+  const URL = "https://wmswijpritfikfmvrjck.supabase.co";
+  const KEY = "sb_publishable_AbC123_def-456.ghiJKLmnop";
+
+  it("accepts a normal URL and key, ignoring pasted spaces and invisible characters", () => {
+    expect(checkSupabaseConfig(` ${URL}/\n`, `\u200B${KEY} `)).toEqual({
+      status: "ok",
+      config: { url: URL, anonKey: KEY },
+    });
+  });
+
+  it("accepts a whole pasted .env line", () => {
+    expect(
+      checkSupabaseConfig(`NEXT_PUBLIC_SUPABASE_URL=${URL}`, `VITE_SUPABASE_ANON_KEY=${KEY}`),
+    ).toEqual({ status: "ok", config: { url: URL, anonKey: KEY } });
+  });
+
+  it("is missing when nothing is set", () => {
+    expect(checkSupabaseConfig(undefined, "")).toEqual({ status: "missing" });
+  });
+
+  it("explains a shortened or broken key", () => {
+    const shortened = checkSupabaseConfig(URL, "sb_publishable_…");
+    expect(shortened.status === "invalid" && shortened.problem).toMatch(/…/);
+    const quoted = checkSupabaseConfig(URL, `“${KEY}”`);
+    expect(quoted.status).toBe("invalid");
+  });
+
+  it("explains a wrong URL", () => {
+    expect(checkSupabaseConfig("wmswijpritfikfmvrjck.supabase.co", KEY).status).toBe("invalid");
   });
 });

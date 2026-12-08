@@ -1,9 +1,23 @@
-/** Shown when the Supabase settings are missing, so the dashboard can't connect. */
-export function SetupNeeded() {
+import { NOTICE_ERROR } from "./adminStyles";
+
+export interface SetupNeededProps {
+  /** What's wrong with the settings, when they are set but broken. */
+  problem?: string;
+}
+
+/** Shown when the Supabase settings are missing or broken, so the dashboard can't connect. */
+export function SetupNeeded({ problem }: SetupNeededProps) {
   return (
     <main className="grid min-h-svh place-items-center bg-ink p-6">
       <div className="max-w-xl rounded-3xl border border-gold/25 bg-ink-2 p-8 text-center">
-        <h1 className="font-serif text-3xl text-white">Connect Supabase first</h1>
+        <h1 className="font-serif text-3xl text-white">
+          {problem ? "Check the Supabase settings" : "Connect Supabase first"}
+        </h1>
+        {problem && (
+          <p role="alert" className={`mt-4 ${NOTICE_ERROR}`}>
+            {problem}
+          </p>
+        )}
         <p className="mt-4 text-sm leading-relaxed text-parchment">
           The dashboard needs your Supabase project&apos;s <strong>URL</strong> and{" "}
           <strong>anon key</strong> as <code className="text-gold">VITE_SUPABASE_URL</code> and{" "}
