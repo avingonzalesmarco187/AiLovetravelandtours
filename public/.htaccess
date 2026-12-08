@@ -1,0 +1,42 @@
+# AiLove Travel and Tours — Apache config for the React single-page app (Hostinger)
+
+Options -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+
+# Old .html page addresses -> new routes (keeps Google results and shared links working).
+# THE_REQUEST only matches what the visitor typed, so Apache's own internal
+# use of index.html can never trigger a redirect loop.
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+about\.html[\s?] [NC]
+RewriteRule ^ /about-coron [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+destinations\.html[\s?] [NC]
+RewriteRule ^ /destinations [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+offers\.html[\s?] [NC]
+RewriteRule ^ /offers [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+index-package\.html[\s?] [NC]
+RewriteRule ^ /tour-packages [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+contact\.html[\s?] [NC]
+RewriteRule ^ /contact-us [R=301,L]
+
+# Serve real files and folders directly (images, videos, JS, CSS)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Everything else is a page inside the React app
+RewriteRule ^ index.html [L]
+
+# Cache hashed build files for a year; always re-check the page itself
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|webp|mp4)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
