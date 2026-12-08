@@ -1,3 +1,8 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
 # Editor / local tools (not part of the website)
 .vscode/
 .DS_Store
@@ -5,4 +10,5 @@ Thumbs.db
 
 # Never commit secrets
 .env
+.env.*
 *.key
