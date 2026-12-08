@@ -8,7 +8,7 @@ import { PackagesHero } from "@/presentation/components/tour-packages/PackagesHe
 import { PackagesSection } from "@/presentation/components/tour-packages/PackagesSection";
 import { PrivateTourCoverage } from "@/presentation/components/tour-packages/PrivateTourCoverage";
 import { PrivateTourPerks } from "@/presentation/components/tour-packages/PrivateTourPerks";
-import { PrivateToursTable } from "@/presentation/components/tour-packages/PrivateToursTable";
+import { PrivateToursCarousel } from "@/presentation/components/tour-packages/PrivateToursCarousel";
 
 export function TourPackagesPage() {
   return (
@@ -22,7 +22,7 @@ export function TourPackagesPage() {
       <CoronIntro />
       <PackagesSection />
       <div className="bg-ink">
-        <PrivateToursTable />
+        <PrivateToursCarousel />
         <PrivateTourCoverage />
         <PrivateTourPerks />
       </div>
