@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/*
+  Design tokens — the brand colours, fonts and motion of AiLove Travel and Tours.
+  Use them as Tailwind utilities: bg-ink, text-gold, font-serif, animate-floaty, ...
+*/
+@theme {
+  /* Page widths (max-w-site, max-w-site-narrow). The side padding is 5% of the screen, so
+     content fills the middle 90%; these caps only stop it growing on ultra-wide monitors. */
+  --container-site: 160rem; /* 2560px */
+  --container-site-narrow: 100rem; /* 1600px */
+  /* Extra breakpoint for very wide monitors (3xl:) — e.g. four tour cards per row. */
+  --breakpoint-3xl: 106.25rem; /* 1700px */
+
+  /* Brand */
+  --color-gold: #d4af37;
+  --color-gold-soft: #e6c86b;
+  --color-gold-light: #f0d98c;
+  --color-gold-dark: #a8862a;
+  --color-turquoise: #11c5bf;
+  --color-aqua: #55e6c1;
+  --color-sand: #f3ead8;
+  --color-cream: #f7f1e3;
+  --color-text: #e9e4d8;
+  --color-muted: #a99f8a;
+  --color-danger: #e35d5d;
+  --color-success: #2eb460;
+
+  /* Surfaces (darkest → lightest) */
+  --color-ink: #0b0a08;
+  --color-ink-2: #14120e;
+  --color-ink-3: #1d1a14;
+  --color-deep-sea: #07131d;
+
+  /* Offers page (neutral black) */
+  --color-onyx: #0a0a0a;
+  --color-onyx-2: #111111;
+  --color-onyx-card: #161616;
+  --color-onyx-deep: #101010;
+  --color-pearl: #f7f5f0;
+
+  /* Private tours (warm editorial) */
+  --color-hairline: #33301f;
+  --color-charcoal: #141310;
+  --color-gold-pale: #e7cd8b;
+  --color-gold-dim: #7c6531;
+  --color-gold-muted: #c9a24c;
+  --color-parchment: #dcd4c1;
+  --color-linen: #d8d1bf;
+
+  /* Typography */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+
+  /* Motion */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-floaty: floaty 6s ease-in-out infinite;
+  --animate-drift: drift 26s linear infinite alternate;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-scroll-cue: scroll-cue 2.2s var(--ease-luxe) infinite;
+  --animate-orb: orb-drift 12s ease-in-out infinite alternate;
+  --animate-wave: wave-move 14s linear infinite;
+  --animate-wave-slow: wave-move 20s linear infinite;
+  --animate-swim: swim 26s linear infinite;
+  --animate-bubble: bubble-rise linear infinite;
+  --animate-fade-up: fade-up 0.8s var(--ease-luxe);
+  --animate-pop-in: pop-in 0.6s var(--ease-luxe);
+  --animate-draw: draw 0.7s 0.35s var(--ease-luxe) forwards;
+  --animate-page-in: page-in 0.6s var(--ease-luxe);
+  --animate-bump: bump 0.25s var(--ease-luxe);
+  /* Fills a line once; its end moves a carousel to the next slide. */
+  --animate-carousel-progress: carousel-progress 5s linear forwards;
+
+  @keyframes carousel-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes bump {
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(3%, 4%, 0);
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.07);
+    }
+  }
+  @keyframes scroll-cue {
+    0%,
+    100% {
+      transform: scaleY(0.4);
+      opacity: 0.4;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+  @keyframes orb-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(32px, -40px, 0) scale(1.12);
+    }
+  }
+  @keyframes wave-move {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes swim {
+    from {
+      transform: translateX(-10vw);
+    }
+    to {
+      transform: translateX(120vw);
+    }
+  }
+  @keyframes bubble-rise {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.22;
+    }
+    50% {
+      transform: translateY(-50vh) translateX(16px);
+      opacity: 0.28;
+    }
+    100% {
+      transform: translateY(-120vh) translateX(-12px);
+      opacity: 0;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop-in {
+    0% {
+      transform: scale(0);
+    }
+    70% {
+      transform: scale(1.15);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at top right, rgb(17 197 191 / 0.12), transparent 25%),
+      radial-gradient(circle at bottom left, rgb(85 230 193 / 0.14), transparent 25%),
+      linear-gradient(180deg, #07131d 0%, #0b1d2b 30%, #0b0a08 100%);
+    background-attachment: fixed;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    line-height: 1.25;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* Gold gradient text, used for highlighted words in headings */
+@utility text-gold-gradient {
+  background: linear-gradient(
+    120deg,
+    var(--color-gold-dark),
+    var(--color-gold),
+    var(--color-gold-light),
+    var(--color-gold)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* Honour the visitor's "reduce motion" setting everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

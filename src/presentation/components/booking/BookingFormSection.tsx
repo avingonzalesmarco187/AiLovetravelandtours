@@ -1,0 +1,16 @@
+import type { ReactNode } from "react";
+
+export interface BookingFormSectionProps {
+  title: string;
+  children: ReactNode;
+}
+
+/** One titled group of the booking form (Guest Information, Contact & Tour Details, …). */
+export function BookingFormSection({ title, children }: BookingFormSectionProps) {
+  return (
+    <section className="rounded-2xl border border-gold/20 bg-ink/40 p-4 sm:p-6">
+      <h3 className="mb-6 font-serif text-xl text-gold">{title}</h3>
+      {children}
+    </section>
+  );
+}

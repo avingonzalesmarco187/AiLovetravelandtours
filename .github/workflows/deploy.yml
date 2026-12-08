@@ -1,0 +1,91 @@
+# Builds the React site and uploads it to Hostinger ONLY when you push to the "live" branch.
+# Pushing to main (or any other branch) never touches the live website.
+#
+# To publish:   git checkout live
+#               git merge main
+#               git push
+#               git checkout main
+#
+# It also re-runs every day at 6:00 AM Philippine time (always from the "live" branch) so new
+# Google reviews appear on the site without anyone pushing. GitHub only runs the schedule from
+# the copy of this file on the default branch (main), so keep main's copy up to date.
+#
+# Needs one GitHub secret: FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
+# Optional review secrets are listed in docs/google-reviews.md.
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [live]
+  schedule:
+    - cron: "0 22 * * *" # 22:00 UTC = 6:00 AM in the Philippines
+  workflow_dispatch:
+
+# Never run two uploads at the same time.
+concurrency:
+  group: hostinger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the latest code
+        uses: actions/checkout@v4
+        with:
+          # Scheduled and manual runs start from main; the website is always built from live.
+          ref: live
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Stop before uploading anything if the code is broken.
+      - name: Check types, lint and tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      # Downloads every Google review into public/data/google-reviews.json (docs/google-reviews.md).
+      # Never fails the deploy: without these secrets the site falls back to 5 reviews.
+      - name: Download all Google reviews
+        run: npm run reviews:fetch
+        env:
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+          GOOGLE_BUSINESS_LOCATION: ${{ secrets.GOOGLE_BUSINESS_LOCATION }}
+          # If Google is down, keep the reviews the live site already shows.
+          REVIEWS_PUBLISHED_URL: https://ailovetravelandtours.com/data/google-reviews.json
+
+      - name: Build the website
+        run: npm run build
+        # Packages, prices and review screenshots edited in the admin dashboard (Supabase).
+        # Without these secrets the site builds with its built-in lists.
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+      # The PHP form sender (backend/) is served from /api/ on Hostinger.
+      - name: Add the PHP backend
+        run: cp -r backend/api dist/api
+
+      - name: Upload changed files over FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: 185.232.14.151
+          port: 21
+          protocol: ftp
+          username: u355621892
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Only the finished build goes to the server, never the source code.
+          local-dir: ./dist/
+          server-dir: /domains/ailovetravelandtours.com/public_html/
+          # Never deletes files on the server that are missing from the build.
+          dangerous-clean-slate: false

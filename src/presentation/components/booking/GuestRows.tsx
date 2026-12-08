@@ -1,0 +1,139 @@
+import {
+  type BookingErrors,
+  GENDERS,
+  type GuestDetails,
+  type GuestField,
+  MAX_GUESTS,
+  MIN_GUESTS,
+} from "@/domain/entities/Booking";
+import { cx } from "@/lib/classnames";
+import { pickOption } from "@/lib/pickOption";
+import { AppButton } from "@/presentation/components/ui/AppButton";
+import { FIELD_INPUT, FormField } from "@/presentation/components/ui/FormField";
+import type { BookingFormActions } from "@/presentation/hooks/useBookingForm";
+import { REMOVE_ROW_BUTTON, ROW_CARD, ROW_TITLE } from "./bookingRowStyles";
+
+export interface GuestRowsProps {
+  guests: readonly GuestDetails[];
+  errors: BookingErrors;
+  onChange: BookingFormActions["setGuest"];
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+}
+
+/** Name, age, gender and nationality for every guest, with add / remove. */
+export function GuestRows({ guests, errors, onChange, onAdd, onRemove }: GuestRowsProps) {
+  const canRemove = guests.length > MIN_GUESTS;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {guests.map((guest, index) => {
+        const errorFor = (field: GuestField) => errors[`guests.${index}.${field}`];
+        const number = index + 1;
+
+        return (
+          <div key={guest.id} className={ROW_CARD}>
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <p className={ROW_TITLE}>Guest {number}</p>
+              {canRemove && (
+                <button
+                  type="button"
+                  aria-label={`Remove guest ${number}`}
+                  onClick={() => onRemove(index)}
+                  className={REMOVE_ROW_BUTTON}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label="Name" error={errorFor("name")} isRequired>
+                {({ id, errorId, invalidClass }) => (
+                  <input
+                    id={id}
+                    type="text"
+                    autoComplete={index === 0 ? "name" : "off"}
+                    placeholder={`Guest ${number} name`}
+                    value={guest.name}
+                    aria-invalid={Boolean(errorFor("name"))}
+                    aria-describedby={errorFor("name") ? errorId : undefined}
+                    onChange={(event) => onChange(index, "name", event.target.value)}
+                    className={cx(FIELD_INPUT, invalidClass)}
+                  />
+                )}
+              </FormField>
+              <FormField label="Age" error={errorFor("age")}>
+                {({ id, errorId, invalidClass }) => (
+                  <input
+                    id={id}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={3}
+                    placeholder="Age"
+                    value={guest.age}
+                    aria-invalid={Boolean(errorFor("age"))}
+                    aria-describedby={errorFor("age") ? errorId : undefined}
+                    onChange={(event) => onChange(index, "age", event.target.value)}
+                    className={cx(FIELD_INPUT, invalidClass)}
+                  />
+                )}
+              </FormField>
+              <FormField label="Gender">
+                {({ id, invalidClass }) => (
+                  <select
+                    id={id}
+                    value={guest.gender}
+                    onChange={(event) =>
+                      onChange(index, "gender", pickOption(GENDERS, event.target.value))
+                    }
+                    className={cx(FIELD_INPUT, "cursor-pointer", invalidClass)}
+                  >
+                    <option value="">Select gender</option>
+                    {GENDERS.map((gender) => (
+                      <option key={gender} value={gender}>
+                        {gender}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </FormField>
+              <FormField label="Nationality">
+                {({ id, invalidClass }) => (
+                  <input
+                    id={id}
+                    type="text"
+                    placeholder="Nationality"
+                    value={guest.nationality}
+                    onChange={(event) => onChange(index, "nationality", event.target.value)}
+                    className={cx(FIELD_INPUT, invalidClass)}
+                  />
+                )}
+              </FormField>
+            </div>
+          </div>
+        );
+      })}
+
+      {errors.guests && (
+        <span role="alert" className="text-xs text-danger">
+          {errors.guests}
+        </span>
+      )}
+      <div className="flex flex-wrap items-center gap-4">
+        <AppButton
+          variant="outline"
+          size="sm"
+          leading="+"
+          disabled={guests.length >= MAX_GUESTS}
+          onClick={onAdd}
+        >
+          Add Another Guest
+        </AppButton>
+        <p className="text-xs text-muted">
+          Enter the full name, age, gender, and nationality of each guest.
+        </p>
+      </div>
+    </div>
+  );
+}

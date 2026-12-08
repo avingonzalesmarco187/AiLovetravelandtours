@@ -1,0 +1,106 @@
+// One-time sign-in for downloading all Google reviews. See docs/google-reviews.md.
+//
+//   npm run reviews:authorize
+//
+// Needs GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET (in .env.local or the shell).
+// Opens Google's sign-in page; sign in with the account that owns the business listing.
+// Then prints the GOOGLE_OAUTH_REFRESH_TOKEN and GOOGLE_BUSINESS_LOCATION values to save
+// as GitHub secrets. Nothing is sent anywhere except Google.
+import { createServer } from "node:http";
+import { randomBytes } from "node:crypto";
+import { listLocations, readEnv, requestToken, SCOPE } from "./googleApi.mjs";
+
+const { values, missing } = readEnv(["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"]);
+if (missing.length > 0) {
+  console.error(
+    `Missing ${missing.join(" and ")}. Add them to .env.local first (see docs/google-reviews.md).`,
+  );
+  process.exit(1);
+}
+
+const state = randomBytes(16).toString("hex");
+
+const server = createServer();
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const redirectUri = `http://127.0.0.1:${server.address().port}`;
+
+const consentUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+consentUrl.search = new URLSearchParams({
+  client_id: values.GOOGLE_OAUTH_CLIENT_ID,
+  redirect_uri: redirectUri,
+  response_type: "code",
+  scope: SCOPE,
+  access_type: "offline",
+  // Always ask, so Google always returns a refresh token.
+  prompt: "consent",
+  state,
+}).toString();
+
+console.log(
+  "\nOpen this link, sign in with the Google account that owns the listing, and allow access:\n",
+);
+console.log(consentUrl.toString());
+console.log("\nWaiting for Google…");
+
+const code = await new Promise((resolve, reject) => {
+  server.on("request", (request, response) => {
+    const params = new URL(request.url ?? "/", redirectUri).searchParams;
+    if (!params.has("code") && !params.has("error")) {
+      response.writeHead(404).end();
+      return;
+    }
+    const isValid = params.get("state") === state && params.has("code");
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    response.end(
+      isValid
+        ? "<h2>Done. You can close this tab and go back to the terminal.</h2>"
+        : "<h2>Sign-in was cancelled or failed. Check the terminal.</h2>",
+    );
+    server.close();
+    if (isValid) resolve(params.get("code"));
+    else reject(new Error(`Google sign-in failed: ${params.get("error") ?? "unexpected answer"}`));
+  });
+});
+
+const tokens = await requestToken({
+  code,
+  client_id: values.GOOGLE_OAUTH_CLIENT_ID,
+  client_secret: values.GOOGLE_OAUTH_CLIENT_SECRET,
+  redirect_uri: redirectUri,
+  grant_type: "authorization_code",
+});
+
+if (!tokens.refresh_token) {
+  console.error(
+    "Google did not return a refresh token. Remove the app's access at https://myaccount.google.com/permissions and run this again.",
+  );
+  process.exit(1);
+}
+
+console.log(
+  "\nSigned in. Save these as GitHub secrets (Settings → Secrets and variables → Actions):\n",
+);
+console.log(`GOOGLE_OAUTH_REFRESH_TOKEN = ${tokens.refresh_token}`);
+
+try {
+  const locations = await listLocations(tokens.access_token);
+  if (locations.length === 0) {
+    console.log(
+      "\nThis Google account manages no business listings. Sign in with the owner account.",
+    );
+  } else {
+    console.log("\nGOOGLE_BUSINESS_LOCATION = one of these (the AiLove listing):");
+    for (const location of locations) {
+      console.log(`  ${location.id}    ${location.title ?? ""}  ${location.mapsUri ?? ""}`);
+    }
+  }
+} catch (error) {
+  console.log(`\nCould not list your listings yet: ${error.message}`);
+  console.log(
+    "If it says the quota is 0, Google has not approved API access yet (see docs/google-reviews.md).",
+  );
+}
+
+console.log(
+  "\nAlso save GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET as secrets. Never commit them.\n",
+);

@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Editor / local tools (not part of the website)
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Never commit secrets
+.env
+.env.*
+!.env.example
+*.key
+
+# Downloaded by "npm run reviews:fetch" at build time; never committed.
+public/data/google-reviews.json
+public/data/google-reviews.json.tmp
+
+# Real mailbox settings for the PHP form sender; they live on the server, never here.
+backend/form-mail-config.php
