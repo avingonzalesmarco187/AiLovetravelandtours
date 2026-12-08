@@ -5,8 +5,8 @@ import { Reveal } from "@/presentation/components/ui/Reveal";
 
 export function VideoShowcase() {
   return (
-    <section className="py-16 md:py-24">
-      <Container className="grid gap-6 md:grid-cols-2">
+    <section className="py-16 md:py-24 xl:py-32">
+      <Container className="grid gap-6 md:grid-cols-2 lg:gap-10">
         {VIDEO_SHOWCASE.map((item, index) => (
           <Reveal
             key={item.video}

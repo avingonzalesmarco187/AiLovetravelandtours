@@ -27,13 +27,13 @@ const ICONS: Record<PerkIcon, ReactNode> = {
 
 export function PrivateTourPerks() {
   return (
-    <section className="border-b border-hairline py-16 md:py-24">
+    <section className="border-b border-hairline py-16 md:py-24 xl:py-32">
       <Container size="md">
         <PrivateToursSectionHeading title="Exclusive perks">
           Two small touches that make a private tour feel like the treat it should be.
         </PrivateToursSectionHeading>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-10">
           {PRIVATE_TOUR_PERKS.map((perk, index) => (
             <Reveal
               key={perk.title}

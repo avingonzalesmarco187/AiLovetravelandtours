@@ -10,6 +10,7 @@ import { useBookingForm } from "@/presentation/hooks/useBookingForm";
 import { useBookingSubmit } from "@/presentation/hooks/useBookingSubmit";
 import { BookingForm } from "./BookingForm";
 import { BookingSuccess } from "./BookingSuccess";
+import { buildMailtoUrl } from "@/lib/mailtoUrl";
 import { BookingTotalCard } from "./BookingTotalCard";
 
 export interface BookingModalProps {
@@ -24,10 +25,11 @@ export interface BookingModalProps {
 
 /** A mailto: link holding the whole booking, offered when the online send fails. */
 function _buildMailtoFallback(request: BookingRequest): string {
-  const body = summarizeBooking(request, new Date())
-    .map(([label, value]) => `${label}: ${value}`)
-    .join("\n");
-  return `mailto:${SITE_INFO.email}?subject=${encodeURIComponent(bookingSubject(request))}&body=${encodeURIComponent(body)}`;
+  return buildMailtoUrl(
+    SITE_INFO.email,
+    bookingSubject(request),
+    summarizeBooking(request, new Date()),
+  );
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { IconLabel } from "@/data/content/offers";
+import type { IconLabel } from "@/domain/entities/Offer";
 import { Pill } from "@/presentation/components/ui/Pill";
 
 export interface FeatureListProps {
@@ -12,7 +12,7 @@ export function FeatureList({ features }: FeatureListProps) {
       {features.map((feature) => (
         <li key={feature.label}>
           <Pill size="sm">
-            <span aria-hidden>{feature.icon}</span>
+            {feature.icon && <span aria-hidden>{feature.icon}</span>}
             {feature.label}
           </Pill>
         </li>

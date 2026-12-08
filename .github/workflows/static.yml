@@ -37,9 +37,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Downloads every Google review into public/data/google-reviews.json (docs/google-reviews.md).
+      # Never fails the deploy: without these secrets the site falls back to 5 reviews.
+      - name: Download all Google reviews
+        run: npm run reviews:fetch
+        env:
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+          GOOGLE_BUSINESS_LOCATION: ${{ secrets.GOOGLE_BUSINESS_LOCATION }}
+
       # GitHub Pages serves the site from /<repository-name>/, not from /.
       - name: Build the website
         run: npm run build -- --base=/${{ github.event.repository.name }}/
+        # Packages, prices and review screenshots edited in the admin dashboard (Supabase).
+        # Without these secrets the site builds with its built-in lists.
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
       # Pages has no .htaccess: serving index.html as the 404 page lets
       # deep links like /tour-packages open the React app.

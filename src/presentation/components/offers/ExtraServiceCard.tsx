@@ -1,5 +1,6 @@
-import type { ExtraService } from "@/data/content/offers";
+import type { ExtraService } from "@/domain/entities/Offer";
 import { assetUrl } from "@/lib/assetUrl";
+import { formatPeso } from "@/lib/formatPeso";
 import { Reveal } from "@/presentation/components/ui/Reveal";
 
 export interface ExtraServiceCardProps {
@@ -24,14 +25,26 @@ export function ExtraServiceCard({ service, delay = 0 }: ExtraServiceCardProps) 
         />
       </div>
       <div className="relative px-6 pt-8 pb-8">
-        <span
-          aria-hidden
-          className="absolute -top-8 left-6 grid size-14 place-items-center rounded-2xl border border-gold/40 bg-onyx-card/85 text-2xl shadow-[0_12px_40px_rgb(212_175_55/0.18)] backdrop-blur-md transition-transform duration-400 ease-luxe group-hover:-translate-y-2 group-hover:-rotate-6"
-        >
-          {service.icon}
-        </span>
+        {service.icon && (
+          <span
+            aria-hidden
+            className="absolute -top-8 left-6 grid size-14 place-items-center rounded-2xl border border-gold/40 bg-onyx-card/85 text-2xl shadow-[0_12px_40px_rgb(212_175_55/0.18)] backdrop-blur-md transition-transform duration-400 ease-luxe group-hover:-translate-y-2 group-hover:-rotate-6"
+          >
+            {service.icon}
+          </span>
+        )}
         <h3 className="mt-4 mb-2 text-xl font-semibold text-white">{service.title}</h3>
         <p className="text-sm font-light text-gray-400">{service.description}</p>
+        {service.price !== undefined && (
+          <p className="mt-4 text-lg font-semibold">
+            <span className="text-gold-gradient">{formatPeso(service.price)}</span>{" "}
+            {service.priceUnit && (
+              <small className="text-xs font-normal tracking-wide text-gray-400">
+                {service.priceUnit}
+              </small>
+            )}
+          </p>
+        )}
       </div>
     </Reveal>
   );

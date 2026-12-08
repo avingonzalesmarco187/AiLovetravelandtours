@@ -1,4 +1,4 @@
-import type { VanOffer } from "@/data/content/offers";
+import type { VanOffer } from "@/domain/entities/Offer";
 import { assetUrl } from "@/lib/assetUrl";
 import { cx } from "@/lib/classnames";
 import { formatPeso } from "@/lib/formatPeso";
@@ -51,9 +51,11 @@ export function VanOfferCard({ offer, delay = 0 }: VanOfferCardProps) {
               key={route.label}
               className="border-b border-dashed border-gold/15 py-2 text-sm text-white"
             >
-              <span aria-hidden className="mr-2">
-                {route.icon}
-              </span>
+              {route.icon && (
+                <span aria-hidden className="mr-2">
+                  {route.icon}
+                </span>
+              )}
               {route.label}
             </li>
           ))}

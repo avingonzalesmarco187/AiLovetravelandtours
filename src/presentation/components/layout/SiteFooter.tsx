@@ -11,7 +11,7 @@ export function SiteFooter() {
   return (
     <footer className="relative z-10 border-t border-gold/16 bg-[#090909] bg-linear-180 from-white/2 to-black/28 pt-16 pb-6">
       <Container>
-        <div className="mb-8 grid gap-8 md:grid-cols-[1.2fr_1fr_1fr]">
+        <div className="mb-8 grid gap-8 md:grid-cols-[1.2fr_1fr_1fr] lg:gap-16">
           <div>
             <BrandLogo />
             <p className="mt-4 text-gray-200">{SITE_INFO.footerBlurb}</p>

@@ -16,7 +16,7 @@ export function DestinationBlock({ destination, isReversed = false }: Destinatio
       as="article"
       effect={isReversed ? "right" : "left"}
       className={cx(
-        "mb-16 grid items-center gap-8 md:grid-cols-[1.1fr_1fr]",
+        "mb-16 grid items-center gap-8 md:grid-cols-[1.1fr_1fr] lg:mb-24 lg:gap-12 xl:gap-20",
         isReversed && "md:grid-cols-[1fr_1.1fr]",
       )}
     >

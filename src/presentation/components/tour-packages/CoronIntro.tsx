@@ -7,8 +7,8 @@ import { QuotedVisual } from "./QuotedVisual";
 
 export function CoronIntro() {
   return (
-    <section className="py-16 md:py-24">
-      <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <section className="py-16 md:py-24 xl:py-32">
+      <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
         <Reveal effect="left">
           <Eyebrow>Discover the Beauty of Coron, Palawan</Eyebrow>
           <h2 className="mb-4 text-4xl font-semibold text-cream md:text-5xl">

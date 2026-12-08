@@ -72,7 +72,7 @@ export function PackagesSection() {
           );
         }
         return (
-          <div className="grid gap-8 text-left md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-8 text-left md:grid-cols-2 lg:gap-10 xl:grid-cols-3 2xl:gap-12 3xl:grid-cols-4">
             {state.data.map((tour, index) => (
               <PackageCard
                 key={tour.id}
@@ -88,7 +88,7 @@ export function PackagesSection() {
   };
 
   return (
-    <section id={PACKAGES_SECTION_ID} className="scroll-mt-24 pt-10 pb-16 md:pb-24">
+    <section id={PACKAGES_SECTION_ID} className="scroll-mt-24 pt-10 pb-16 md:pb-24 xl:pb-32">
       <Container>
         <SectionHeading
           eyebrow="Our Signature Experiences"

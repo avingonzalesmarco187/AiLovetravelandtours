@@ -5,14 +5,14 @@ import { SectionHeading } from "@/presentation/components/ui/SectionHeading";
 
 export function WhyChooseUs() {
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-16 md:py-24 xl:py-32">
       <Container>
         <SectionHeading
           tone="gold"
           title="Why Choose AiLove Travel and Tours?"
           subtitle="Travel in comfort, explore with confidence, and enjoy a premium island experience guided by local care and professional service."
         />
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8 2xl:gap-10">
           {WHY_CHOOSE_US.map((item, index) => (
             <Reveal
               key={item.title}

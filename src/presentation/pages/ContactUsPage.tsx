@@ -17,9 +17,9 @@ export function ContactUsPage() {
         Coron adventure.
       </PageHero>
 
-      <section className="pb-16 md:pb-24">
+      <section className="pb-16 md:pb-24 xl:pb-32">
         <Container>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 lg:gap-10">
             <ContactCard
               title="Facebook Page"
               value={SITE_INFO.facebookName}

@@ -5,6 +5,13 @@
   Use them as Tailwind utilities: bg-ink, text-gold, font-serif, animate-floaty, ...
 */
 @theme {
+  /* Page widths (max-w-site, max-w-site-narrow). The side padding is 5% of the screen, so
+     content fills the middle 90%; these caps only stop it growing on ultra-wide monitors. */
+  --container-site: 160rem; /* 2560px */
+  --container-site-narrow: 100rem; /* 1600px */
+  /* Extra breakpoint for very wide monitors (3xl:) — e.g. four tour cards per row. */
+  --breakpoint-3xl: 106.25rem; /* 1700px */
+
   /* Brand */
   --color-gold: #d4af37;
   --color-gold-soft: #e6c86b;

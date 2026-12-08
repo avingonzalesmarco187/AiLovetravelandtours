@@ -6,8 +6,8 @@ import { QuotedVisual } from "./QuotedVisual";
 
 export function GuestMemories() {
   return (
-    <section className="py-16 md:py-24">
-      <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <section className="py-16 md:py-24 xl:py-32">
+      <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-24">
         <Reveal effect="left" className="order-2 lg:order-1">
           <QuotedVisual
             image="images/home/happy-guest.jpg"

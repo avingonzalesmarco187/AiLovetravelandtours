@@ -1,8 +1,12 @@
 import type { PrivateTourRate } from "@/domain/entities/PrivateTourRate";
 
-/** Private tour rates in pesos, per person, by group size. */
+/**
+ * Private tour rates in pesos, per person, by group size. The website shows these until the
+ * admin dashboard (Supabase) has its own list; see docs/admin-dashboard.md.
+ */
 export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
   {
+    id: "coron-town-tour",
     tour: "Coron Town Tour",
     ratesPerPax: {
       "1 pax": 3700,
@@ -13,6 +17,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "coron-island-tour-a",
     tour: "Coron Island Tour A",
     ratesPerPax: {
       "1 pax": 6100,
@@ -23,6 +28,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "coron-island-tour-b",
     tour: "Coron Island Tour B",
     ratesPerPax: {
       "1 pax": 6200,
@@ -33,6 +39,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "escapade-tour",
     tour: "Escapade Tour",
     ratesPerPax: {
       "1 pax": 6850,
@@ -43,6 +50,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "reef-and-wrecks",
     tour: "Reef & Wrecks",
     ratesPerPax: {
       "1 pax": 6850,
@@ -53,6 +61,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "ultimate-tour",
     tour: "Ultimate Tour",
     isBestValue: true,
     ratesPerPax: {
@@ -64,6 +73,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "super-ultimate",
     tour: "Super Ultimate",
     ratesPerPax: {
       "1 pax": 7000,
@@ -74,6 +84,7 @@ export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
     },
   },
   {
+    id: "calauit-safari-tour",
     tour: "Calauit Safari Tour",
     ratesPerPax: {
       "1 pax": 12300,

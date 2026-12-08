@@ -6,7 +6,7 @@ import { SectionHeading } from "@/presentation/components/ui/SectionHeading";
 
 export function BookingTerms() {
   return (
-    <section id="terms" className="py-16 md:py-24">
+    <section id="terms" className="py-16 md:py-24 xl:py-32">
       <Container>
         <SectionHeading
           eyebrow="Good to Know"

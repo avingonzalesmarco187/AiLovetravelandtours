@@ -3,6 +3,7 @@ import type { PrivateTourRate } from "@/domain/entities/PrivateTourRate";
 import { summarizePrivateRate } from "./summarizePrivateRate";
 
 const CORON_TOWN: PrivateTourRate = {
+  id: "coron-town-tour",
   tour: "Coron Town Tour",
   ratesPerPax: {
     "1 pax": 3700,

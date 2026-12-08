@@ -13,11 +13,14 @@ export const ROUTES = {
   contactUs: "/contact-us",
 } as const;
 
+/**
+ * Header and footer links, in order. The About Coron page is left out of the menu but still
+ * works at /about-coron (old /about.html links redirect there).
+ */
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", to: ROUTES.home },
-  { label: "About Coron", to: ROUTES.aboutCoron },
-  { label: "Destinations", to: ROUTES.destinations },
-  { label: "Offers", to: ROUTES.offers },
   { label: "Tour Packages", to: ROUTES.tourPackages },
+  { label: "Offers", to: ROUTES.offers },
+  { label: "Destinations", to: ROUTES.destinations },
   { label: "Contact Us", to: ROUTES.contactUs },
 ];

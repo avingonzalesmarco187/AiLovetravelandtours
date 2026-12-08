@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, useLocation } from "react-router";
 import { NAV_ITEMS } from "@/data/content/navigation";
 import { cx } from "@/lib/classnames";
+import { Container } from "@/presentation/components/ui/Container";
 import { useScrolledPast } from "@/presentation/hooks/useScrolledPast";
 import { BrandLogo } from "./BrandLogo";
 
@@ -28,7 +29,7 @@ export function SiteHeader() {
         isScrolled ? "bg-black/88 shadow-[0_8px_32px_rgb(0_0_0/0.4)]" : "bg-black/72",
       )}
     >
-      <div className="mx-auto flex min-h-20 w-full max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+      <Container className="flex min-h-20 items-center justify-between gap-4 py-2">
         <BrandLogo />
 
         <button
@@ -85,7 +86,7 @@ export function SiteHeader() {
             </ul>
           </div>
         </nav>
-      </div>
+      </Container>
     </header>
   );
 }

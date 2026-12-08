@@ -16,7 +16,7 @@ export function LoadingState({
   return (
     <div role="status" aria-live="polite" className={className}>
       <span className="sr-only">{label}</span>
-      <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-8 md:grid-cols-2 lg:gap-10 xl:grid-cols-3 2xl:gap-12 3xl:grid-cols-4">
         {Array.from({ length: placeholders }, (_, index) => (
           <div
             key={index}

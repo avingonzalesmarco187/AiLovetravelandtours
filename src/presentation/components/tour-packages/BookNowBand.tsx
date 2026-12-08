@@ -5,7 +5,7 @@ import { JumpToPackagesButton } from "./JumpToPackagesButton";
 
 export function BookNowBand() {
   return (
-    <section className="relative overflow-hidden border-y border-gold/25 bg-[radial-gradient(700px_340px_at_50%_120%,rgb(212_175_55/0.22),transparent_65%),linear-gradient(160deg,#151208,#0b0a08)] py-24 text-center md:py-28">
+    <section className="relative overflow-hidden border-y border-gold/25 bg-[radial-gradient(700px_340px_at_50%_120%,rgb(212_175_55/0.22),transparent_65%),linear-gradient(160deg,#151208,#0b0a08)] py-24 text-center md:py-28 xl:py-32">
       <Container>
         <Reveal effect="zoom">
           <Eyebrow>Limited Daily Slots</Eyebrow>

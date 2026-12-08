@@ -17,7 +17,7 @@ export function AboutCoronPage() {
         scenery.
       </PageHero>
 
-      <section className="pb-16 md:pb-24">
+      <section className="pb-16 md:pb-24 xl:pb-32">
         <Container>
           <Reveal
             as="article"

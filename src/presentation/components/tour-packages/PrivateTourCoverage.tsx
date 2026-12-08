@@ -30,14 +30,14 @@ const DASH_ICON = (
 /** What a private tour includes and what it doesn't. */
 export function PrivateTourCoverage() {
   return (
-    <section className="border-b border-hairline py-16 md:py-24">
+    <section className="border-b border-hairline py-16 md:py-24 xl:py-32">
       <Container size="md">
         <PrivateToursSectionHeading title="What's covered on the day">
           We keep it simple: everything you need for a full day on the water is built into the rate,
           no surprise add-ons at the dock.
         </PrivateToursSectionHeading>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-10">
           <Reveal className="rounded border border-hairline bg-charcoal px-8 py-8">
             <h3 className="mb-6 text-xl text-gold-pale italic">Inclusions</h3>
             <ul className="grid gap-4">
