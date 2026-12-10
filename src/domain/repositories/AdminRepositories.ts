@@ -1,3 +1,4 @@
+import type { Destination } from "@/domain/entities/Destination";
 import type { Offer } from "@/domain/entities/Offer";
 import type { PrivateTourRate } from "@/domain/entities/PrivateTourRate";
 import type { ReviewScreenshot, ReviewScreenshotDraft } from "@/domain/entities/ReviewScreenshot";
@@ -20,7 +21,8 @@ export interface AdminAuth {
 }
 
 /** Folders in the image store. */
-export type ImageFolder = "tour-photos" | "review-screenshots" | "offer-photos";
+export type ImageFolder =
+  "tour-photos" | "review-screenshots" | "offer-photos" | "destination-photos";
 
 export interface StoredImage {
   /** Where the file is kept (used to delete it). */
@@ -62,6 +64,16 @@ export interface OfferEditor {
   reorder(ids: readonly string[]): Promise<void>;
 }
 
+/** The places on the Destinations page, in the order the website shows them. */
+export interface DestinationEditor {
+  getAll(): Promise<Destination[]>;
+  /** Adds the destination, or replaces the one with the same id. */
+  save(destination: Destination, sortOrder: number): Promise<void>;
+  remove(id: string): Promise<void>;
+  /** Saves the website order (ids, first to last). */
+  reorder(ids: readonly string[]): Promise<void>;
+}
+
 export interface ReviewScreenshotEditor {
   getAll(): Promise<ReviewScreenshot[]>;
   add(draft: ReviewScreenshotDraft, image: { path: string }): Promise<ReviewScreenshot>;
@@ -76,5 +88,6 @@ export interface AdminServices {
   tourPackages: TourPackageEditor;
   privateTourRates: PrivateTourRateEditor;
   offers: OfferEditor;
+  destinations: DestinationEditor;
   reviewScreenshots: ReviewScreenshotEditor;
 }

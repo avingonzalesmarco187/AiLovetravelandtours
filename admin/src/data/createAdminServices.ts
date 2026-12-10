@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AdminServices } from "@/domain/repositories/AdminRepositories";
 import { SupabaseAdminAuth } from "./SupabaseAdminAuth";
+import { SupabaseDestinationEditor } from "./SupabaseDestinationEditor";
 import { SupabaseImageStore } from "./SupabaseImageStore";
 import { SupabaseOfferEditor } from "./SupabaseOfferEditor";
 import { SupabasePrivateTourRateEditor } from "./SupabasePrivateTourRateEditor";
@@ -15,6 +16,7 @@ export function createAdminServices(supabase: SupabaseClient): AdminServices {
     tourPackages: new SupabaseTourPackageEditor(supabase),
     privateTourRates: new SupabasePrivateTourRateEditor(supabase),
     offers: new SupabaseOfferEditor(supabase),
+    destinations: new SupabaseDestinationEditor(supabase),
     reviewScreenshots: new SupabaseReviewScreenshotEditor(supabase),
   };
 }

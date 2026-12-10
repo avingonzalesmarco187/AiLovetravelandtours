@@ -4,17 +4,19 @@ import { assetUrl } from "@/lib/assetUrl";
 import { cx } from "@/lib/classnames";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { SMALL_BUTTON } from "./adminStyles";
+import { DestinationsPanel } from "./DestinationsPanel";
 import { OffersPanel } from "./OffersPanel";
 import { PrivateRatesPanel } from "./PrivateRatesPanel";
 import { ReviewScreenshotsPanel } from "./ReviewScreenshotsPanel";
 import { TourPackagesPanel } from "./TourPackagesPanel";
 
-type TabId = "packages" | "rates" | "offers" | "screenshots";
+type TabId = "packages" | "rates" | "offers" | "destinations" | "screenshots";
 
 const TABS: Record<TabId, { label: string; hint: string }> = {
   packages: { label: "Tour packages", hint: "Joiner tours: prices, stops, photos" },
   rates: { label: "Private tour prices", hint: "Per-person rates by group size" },
   offers: { label: "Offers", hint: "Vans, ferry tickets, extra services" },
+  destinations: { label: "Destinations", hint: "Coron's most beautiful places" },
   screenshots: { label: "Review screenshots", hint: "Shown on the home page review ring" },
 };
 
@@ -49,6 +51,8 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
         return <PrivateRatesPanel />;
       case "offers":
         return <OffersPanel />;
+      case "destinations":
+        return <DestinationsPanel />;
       case "screenshots":
         return <ReviewScreenshotsPanel />;
     }
@@ -98,7 +102,7 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
           role="tablist"
           aria-label="What to edit"
           onKeyDown={onTabKeyDown}
-          className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5"
         >
           {TAB_IDS.map((id) => {
             const isActive = id === activeTab;

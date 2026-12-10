@@ -2,6 +2,7 @@ import type { Destination } from "@/domain/entities/Destination";
 
 export const DESTINATIONS: Destination[] = [
   {
+    id: "kayangan-lake",
     name: "Kayangan Lake",
     image: "images/destinations/kayangan-lake.jpg",
     description:
@@ -9,6 +10,7 @@ export const DESTINATIONS: Destination[] = [
     highlights: ["Clear Waters", "Iconic Viewpoint", "Scenic Swim"],
   },
   {
+    id: "barracuda-lake",
     name: "Barracuda Lake",
     image: "images/destinations/barracuda-lake.jpg",
     description:
@@ -16,6 +18,7 @@ export const DESTINATIONS: Destination[] = [
     highlights: ["Thermocline Layers", "Diving Spot", "Limestone Cliffs"],
   },
   {
+    id: "twin-lagoon",
     name: "Twin Lagoon",
     image: "images/destinations/twin-lagoon.webp",
     description:
@@ -23,6 +26,7 @@ export const DESTINATIONS: Destination[] = [
     highlights: ["Turquoise Waters", "Hidden Lagoon", "Iconic Attraction"],
   },
   {
+    id: "siete-pecados-marine-park",
     name: "Siete Pecados Marine Park",
     image: "images/destinations/siete-pecados.jpg",
     description:
@@ -30,6 +34,7 @@ export const DESTINATIONS: Destination[] = [
     highlights: ["Coral Reefs", "Marine Biodiversity", "Snorkeling"],
   },
   {
+    id: "coron-beaches",
     name: "Coron Beaches",
     image: "images/destinations/coron-beaches.jpg",
     description:

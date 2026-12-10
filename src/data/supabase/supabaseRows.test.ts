@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import type { Destination } from "@/domain/entities/Destination";
 import type { TourPackage } from "@/domain/entities/TourPackage";
 import {
+  parseDestinationRow,
   parsePrivateTourRateRow,
   parseReviewScreenshotRow,
   parseRows,
   parseTourPackageRow,
   storagePathFromUrl,
+  toDestinationRow,
   toPrivateTourRateRow,
   toReviewScreenshotRow,
   toTourPackageRow,
@@ -115,5 +118,35 @@ describe("storagePathFromUrl", () => {
     expect(storagePathFromUrl("review-screenshots/m.webp")).toBe("review-screenshots/m.webp");
     expect(storagePathFromUrl("images/packages/a.jpg")).toBeUndefined();
     expect(storagePathFromUrl("https://example.com/a.jpg")).toBeUndefined();
+  });
+});
+
+describe("destination rows", () => {
+  const DESTINATION: Destination = {
+    id: "twin-lagoon",
+    name: "Twin Lagoon",
+    description: "Hidden lagoon.",
+    image: "images/destinations/twin-lagoon.webp",
+    highlights: ["Turquoise Waters", "Hidden Lagoon"],
+  };
+
+  it("round-trips a destination and trims what was typed", () => {
+    expect(parseDestinationRow(toDestinationRow(DESTINATION, 2))).toEqual(DESTINATION);
+    const row = toDestinationRow(
+      { ...DESTINATION, name: " Twin Lagoon ", highlights: [" A ", " "] },
+      0,
+    );
+    expect(row.name).toBe("Twin Lagoon");
+    expect(row.highlights).toEqual(["A"]);
+  });
+
+  it("skips a destination without a photo", () => {
+    expect(parseDestinationRow({ ...toDestinationRow(DESTINATION, 0), image: "" })).toBeNull();
+  });
+
+  it("knows uploaded destination photos", () => {
+    expect(storagePathFromUrl("destination-photos/1-twin.webp")).toBe(
+      "destination-photos/1-twin.webp",
+    );
   });
 });

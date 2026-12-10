@@ -12,6 +12,8 @@ What it stores:
 
 - **tour_packages**: the joiner tours on the Tour Packages page (price, stops, photos…).
 - **private_tour_rates**: the private tour prices for each group size.
+- **offers**: the vans, ferry tickets and extra services on the Offers page.
+- **destinations**: the places on the Destinations page (photo, description, highlights).
 - **review_screenshots**: screenshots of Google reviews shown on the home page review ring.
 - **site-images** (storage bucket): photos and screenshots uploaded in the dashboard.
 

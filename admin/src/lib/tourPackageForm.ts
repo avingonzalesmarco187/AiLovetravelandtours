@@ -1,5 +1,5 @@
 import type { TourPackage } from "@/domain/entities/TourPackage";
-import { slugify } from "./slugify";
+import { uniqueSlug } from "./slugify";
 
 /** What the package form holds while the owner types (numbers stay text until saved). */
 export interface TourPackageFormValues {
@@ -57,8 +57,5 @@ export function validateTourPackageForm(values: TourPackageFormValues): TourPack
 
 /** An id for a new package from its name that no other package uses ("tour", "tour-2", …). */
 export function uniquePackageId(name: string, takenIds: readonly string[]): string {
-  const base = slugify(name) || "tour";
-  let id = base;
-  for (let suffix = 2; takenIds.includes(id); suffix++) id = `${base.slice(0, 55)}-${suffix}`;
-  return id;
+  return uniqueSlug(name, takenIds, "tour");
 }

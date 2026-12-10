@@ -14,8 +14,10 @@ import {
 import { FirstAvailableReviewRepository } from "@/data/repositories/FirstAvailableReviewRepository";
 import { FirstNonEmptyListRepository } from "@/data/repositories/FirstNonEmptyListRepository";
 import { NoReviewScreenshotRepository } from "@/data/repositories/NoReviewScreenshotRepository";
+import { StaticDestinationRepository } from "@/data/repositories/StaticDestinationRepository";
 import { StaticOfferRepository } from "@/data/repositories/StaticOfferRepository";
 import { StaticPrivateTourRateRepository } from "@/data/repositories/StaticPrivateTourRateRepository";
+import { SupabaseDestinationRepository } from "@/data/supabase/SupabaseDestinationRepository";
 import { SupabaseOfferRepository } from "@/data/supabase/SupabaseOfferRepository";
 import { createSupabase, readSupabaseConfig } from "@/data/supabase/supabaseConfig";
 import { SupabasePrivateTourRateRepository } from "@/data/supabase/SupabasePrivateTourRateRepository";
@@ -36,7 +38,7 @@ const sendFormEmail = firstWorkingSender([
   createFormSubmitSender(SITE_INFO.email),
 ]);
 
-// Prices, packages and review screenshots edited in the admin dashboard (admin/) live in
+// Prices, packages, offers, destinations and review screenshots edited in the admin dashboard (admin/) live in
 // Supabase. Without the Supabase settings the site uses the lists in src/data/content/.
 const supabaseConfig = readSupabaseConfig();
 const supabase = supabaseConfig ? createSupabase(supabaseConfig, false) : null;
@@ -61,6 +63,12 @@ const repositories = {
         new StaticOfferRepository(),
       )
     : new StaticOfferRepository(),
+  destinations: supabase
+    ? new FirstNonEmptyListRepository(
+        new SupabaseDestinationRepository(supabase),
+        new StaticDestinationRepository(),
+      )
+    : new StaticDestinationRepository(),
   reviewScreenshots: supabase
     ? new SupabaseReviewScreenshotRepository(supabase)
     : new NoReviewScreenshotRepository(),

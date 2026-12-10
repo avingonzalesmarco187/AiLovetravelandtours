@@ -3,6 +3,7 @@ import {
   type GroupSize,
   type PrivateTourRate,
 } from "@/domain/entities/PrivateTourRate";
+import type { Destination } from "@/domain/entities/Destination";
 import type { ReviewScreenshot, ReviewScreenshotDraft } from "@/domain/entities/ReviewScreenshot";
 import type { TourPackage, TourPhoto } from "@/domain/entities/TourPackage";
 import { isRecord, readNumber, readString } from "@/lib/jsonGuards";
@@ -17,6 +18,7 @@ export const TABLES = {
   privateTourRates: "private_tour_rates",
   reviewScreenshots: "review_screenshots",
   offers: "offers",
+  destinations: "destinations",
   admins: "admins",
 } as const;
 
@@ -40,6 +42,15 @@ export interface PrivateTourRateRow {
   tour: string;
   rates_per_pax: Record<GroupSize, number>;
   is_best_value: boolean;
+  sort_order: number;
+}
+
+export interface DestinationRow {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  highlights: string[];
   sort_order: number;
 }
 
@@ -138,6 +149,33 @@ export function toPrivateTourRateRow(rate: PrivateTourRate, sortOrder: number): 
   };
 }
 
+export function parseDestinationRow(row: unknown): Destination | null {
+  if (!isRecord(row)) return null;
+  const id = readString(row.id);
+  const name = readString(row.name);
+  const image = readString(row.image);
+  // A destination is a photo with words: without the photo it isn't shown.
+  if (!id || !name || !image) return null;
+  return {
+    id,
+    name,
+    description: readString(row.description) ?? "",
+    image,
+    highlights: _readStrings(row.highlights),
+  };
+}
+
+export function toDestinationRow(destination: Destination, sortOrder: number): DestinationRow {
+  return {
+    id: destination.id,
+    name: destination.name.trim(),
+    description: destination.description.trim(),
+    image: destination.image,
+    highlights: destination.highlights.map((highlight) => highlight.trim()).filter(Boolean),
+    sort_order: sortOrder,
+  };
+}
+
 export function parseReviewScreenshotRow(
   row: unknown,
   publicUrlFor: (path: string) => string,
@@ -171,7 +209,12 @@ export function toReviewScreenshotRow(draft: ReviewScreenshotDraft): ReviewScree
 }
 
 /** Folders the dashboard uploads into (keep in step with ImageFolder). */
-const UPLOAD_FOLDERS = ["tour-photos/", "review-screenshots/", "offer-photos/"];
+const UPLOAD_FOLDERS = [
+  "tour-photos/",
+  "review-screenshots/",
+  "offer-photos/",
+  "destination-photos/",
+];
 
 /**
  * The storage path for an uploaded image, from its path or public URL. Undefined for
