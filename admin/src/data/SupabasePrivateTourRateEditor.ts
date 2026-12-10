@@ -1,13 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describeSupabaseError } from "@/data/supabase/supabaseConfig";
-import { SupabasePrivateTourRateRepository } from "@/data/supabase/SupabasePrivateTourRateRepository";
+import { describeSupabaseError } from "@shared/data/supabase/supabaseConfig";
+import { SupabasePrivateTourRateRepository } from "@shared/data/supabase/SupabasePrivateTourRateRepository";
 import {
   parsePrivateTourRateRow,
   TABLES,
   toPrivateTourRateRow,
-} from "@/data/supabase/supabaseRows";
-import type { PrivateTourRate } from "@/domain/entities/PrivateTourRate";
-import type { PrivateTourRateEditor } from "@/domain/repositories/AdminRepositories";
+} from "@shared/data/supabase/supabaseRows";
+import type { PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
+import type { PrivateTourRateEditor } from "@admin/domain/AdminRepositories";
 
 export class SupabasePrivateTourRateEditor implements PrivateTourRateEditor {
   private readonly supabase: SupabaseClient;
@@ -37,5 +37,15 @@ export class SupabasePrivateTourRateEditor implements PrivateTourRateEditor {
   async remove(id: string): Promise<void> {
     const { error } = await this.supabase.from(TABLES.privateTourRates).delete().eq("id", id);
     if (error) throw describeSupabaseError(error);
+  }
+
+  async reorder(ids: readonly string[]): Promise<void> {
+    const results = await Promise.all(
+      ids.map((id, index) =>
+        this.supabase.from(TABLES.privateTourRates).update({ sort_order: index }).eq("id", id),
+      ),
+    );
+    const failed = results.find((result) => result.error);
+    if (failed?.error) throw describeSupabaseError(failed.error);
   }
 }

@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { TOUR_PACKAGES } from "@/data/content/tourPackages";
-import type { TourPackage } from "@/domain/entities/TourPackage";
-import { assetUrl } from "@/lib/assetUrl";
-import { formatPeso } from "@/lib/formatPeso";
-import { EmptyState } from "@/presentation/components/states/EmptyState";
-import { ErrorState } from "@/presentation/components/states/ErrorState";
-import { LoadingState } from "@/presentation/components/states/LoadingState";
-import { AppButton } from "@/presentation/components/ui/AppButton";
-import { Modal } from "@/presentation/components/ui/Modal";
-import { toError } from "@/types/asyncState";
+import { TOUR_PACKAGES } from "@shared/data/content/tourPackages";
+import type { TourPackage } from "@shared/domain/entities/TourPackage";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { formatPeso } from "@shared/lib/formatPeso";
+import { EmptyState } from "@shared/components/states/EmptyState";
+import { ErrorState } from "@shared/components/states/ErrorState";
+import { LoadingState } from "@shared/components/states/LoadingState";
+import { AppButton } from "@shared/components/ui/AppButton";
+import { Modal } from "@shared/components/ui/Modal";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { useEditableList } from "@admin/hooks/useEditableList";
 import { AdminNotice, type Notice } from "./AdminNotice";
@@ -17,7 +17,7 @@ import { TourPackageForm } from "./TourPackageForm";
 
 type Editing = { mode: "new" } | { mode: "edit"; tourPackage: TourPackage; index: number } | null;
 
-/** List of joiner tour packages: add, edit, delete and reorder. */
+/* Tour packages tab: add, edit, delete and reorder. */
 export function TourPackagesPanel() {
   const { tourPackages, images } = useAdminServices();
   const { state, reload } = useEditableList(tourPackages);
@@ -55,7 +55,7 @@ export function TourPackagesPanel() {
     if (!isSure) return;
     void run(tourPackage.id, async () => {
       await tourPackages.remove(tourPackage.id);
-      // Uploaded photos go too; the website's own photos (images/…) are never touched.
+      /* Delete its uploaded photos too. Photos from the images/ folder are left alone. */
       await images.remove(tourPackage.photos.map((photo) => photo.src)).catch(() => undefined);
       return `Deleted "${tourPackage.name}".`;
     });

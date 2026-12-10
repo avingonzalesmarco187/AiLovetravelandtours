@@ -6,14 +6,14 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-/** Where "npm run dev" runs the PHP backend; Vite forwards /api/* there. */
+/* Where npm run dev starts PHP. Vite forwards /api/* to it. */
 const PHP_DEV_ADDRESS = "127.0.0.1:8099";
 
-/**
- * Runs the PHP backend (backend/) next to the dev server, so the forms send through the
- * same /api/send-form.php as on Hostinger. Mailbox settings for local testing go in
- * backend/form-mail-config.php (git-ignored); see backend/README.md.
- */
+/*
+  Starts the website's PHP backend (website/backend/) alongside the dev server, so forms go through
+  the same /api/send-form.php as on Hostinger. For local mailbox settings use
+  website/backend/form-mail-config.php (it's git ignored), see website/backend/README.md.
+*/
 function phpBackend(): Plugin {
   let php: ChildProcess | undefined;
   return {
@@ -21,8 +21,10 @@ function phpBackend(): Plugin {
     apply: "serve",
     configureServer(server) {
       if (process.env.VITEST) return;
-      const backendDir = fileURLToPath(new URL("./backend", import.meta.url));
-      const mailConfig = fileURLToPath(new URL("./backend/form-mail-config.php", import.meta.url));
+      const backendDir = fileURLToPath(new URL("./website/backend", import.meta.url));
+      const mailConfig = fileURLToPath(
+        new URL("./website/backend/form-mail-config.php", import.meta.url),
+      );
       php = spawn("php", ["-S", PHP_DEV_ADDRESS, "-t", backendDir], {
         stdio: "ignore",
         env: {
@@ -40,19 +42,51 @@ function phpBackend(): Plugin {
   };
 }
 
-// https://vite.dev/config/
+/*
+  Serves the dashboard for its tab URLs (/admin/destinations etc.) in npm run dev and npm run
+  preview. Same job public/.htaccess does on Hostinger.
+*/
+function adminTabPages(): Plugin {
+  const rewrite = (base: string) => (request: { url?: string }, _: unknown, next: () => void) => {
+    const adminPath = `${base}admin/`;
+    const path = request.url?.split("?")[0] ?? "";
+    /*
+      Just one extra path part with no dot, so /admin/destinations matches but /admin/src/main.tsx
+      doesn't.
+    */
+    if (path.startsWith(adminPath) && /^[\w-]+\/?$/.test(path.slice(adminPath.length))) {
+      request.url = `${adminPath}index.html`;
+    }
+    next();
+  };
+  return {
+    name: "ailove:admin-tab-pages",
+    configureServer(server) {
+      server.middlewares.use(rewrite(server.config.base));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite(server.config.base));
+    },
+  };
+}
+
+/* https://vite.dev/config/ */
 export default defineConfig({
-  plugins: [react(), tailwindcss(), phpBackend()],
+  plugins: [react(), tailwindcss(), phpBackend(), adminTabPages()],
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      /* The website, the dashboard, and the code they share. */
+      "@website": fileURLToPath(new URL("./website/src", import.meta.url)),
       "@admin": fileURLToPath(new URL("./admin/src", import.meta.url)),
+      "@shared": fileURLToPath(new URL("./shared", import.meta.url)),
     },
   },
   build: {
     rollupOptions: {
-      // Two separate pages: the website, and the admin dashboard at /admin/ (admin/).
-      // Visitors never download the dashboard's code.
+      /*
+        Two separate pages, the website and the dashboard at /admin/. Visitors never load the
+        dashboard code.
+      */
       input: {
         site: fileURLToPath(new URL("./index.html", import.meta.url)),
         admin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
@@ -64,8 +98,10 @@ export default defineConfig({
       "/api": {
         target: `http://${PHP_DEV_ADDRESS}`,
         changeOrigin: true,
-        // The backend only accepts its own site. In dev the page is on localhost:5173 but PHP
-        // runs on another port, so present local pages as same-site (dev only).
+        /*
+          The PHP backend only accepts requests from its own site. In dev the page runs on
+          localhost:5173 and PHP on another port, so make local pages look same site. Dev only.
+        */
         configure: (proxy) =>
           proxy.on("proxyReq", (request) => {
             const origin = request.getHeader("origin");
@@ -81,6 +117,6 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "admin/src/**/*.test.ts"],
+    include: ["website/src/**/*.test.ts", "admin/src/**/*.test.ts", "shared/**/*.test.ts"],
   },
 });

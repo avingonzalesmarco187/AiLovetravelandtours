@@ -1,7 +1,7 @@
-import type { TourPackage } from "@/domain/entities/TourPackage";
+import type { TourPackage } from "@shared/domain/entities/TourPackage";
 import { uniqueSlug } from "./slugify";
 
-/** What the package form holds while the owner types (numbers stay text until saved). */
+/* Package form values while typing. Numbers stay as text until we save. */
 export interface TourPackageFormValues {
   name: string;
   price: string;
@@ -9,7 +9,7 @@ export interface TourPackageFormValues {
   pickupWindow: string;
   badge: string;
   description: string;
-  /** One stop per line. */
+  /* One stop per line. */
   stops: string;
 }
 
@@ -34,7 +34,7 @@ export function splitStops(stops: string): string[] {
     .filter(Boolean);
 }
 
-/** Problems to fix before saving; empty when the package can be saved. */
+/* What needs fixing before we can save. Empty object means good to go. */
 export function validateTourPackageForm(values: TourPackageFormValues): TourPackageFormErrors {
   const errors: TourPackageFormErrors = {};
   if (!values.name.trim()) errors.name = "Give the package a name.";
@@ -55,7 +55,7 @@ export function validateTourPackageForm(values: TourPackageFormValues): TourPack
   return errors;
 }
 
-/** An id for a new package from its name that no other package uses ("tour", "tour-2", …). */
+/* New package id from its name that nothing else uses yet (tour, tour-2, ...). */
 export function uniquePackageId(name: string, takenIds: readonly string[]): string {
   return uniqueSlug(name, takenIds, "tour");
 }

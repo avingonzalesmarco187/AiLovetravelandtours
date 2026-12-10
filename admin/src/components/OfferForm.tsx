@@ -1,14 +1,14 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
-import type { Offer, OfferKind } from "@/domain/entities/Offer";
-import { assetUrl } from "@/lib/assetUrl";
-import { AppButton } from "@/presentation/components/ui/AppButton";
+import type { Offer, OfferKind } from "@shared/domain/entities/Offer";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { AppButton } from "@shared/components/ui/AppButton";
 import {
   FIELD_INPUT,
   FIELD_LABEL,
   FIELD_TEXTAREA,
   FormField,
-} from "@/presentation/components/ui/FormField";
-import { toError } from "@/types/asyncState";
+} from "@shared/components/ui/FormField";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import {
   fromOfferFormValues,
@@ -25,14 +25,14 @@ const PHOTO_MAX_SIDE = 1600;
 
 export interface OfferFormProps {
   kind: OfferKind;
-  /** The offer to edit; leave out to add a new one. */
+  /* Pass an offer to edit it, or nothing to add a new one. */
   initial?: Offer;
   sortOrder: number;
   onSaved: (title: string) => void;
   onCancel: () => void;
 }
 
-/** Add or edit one van, ferry ticket or extra service. Fields follow the kind. */
+/* Form for a van, ferry ticket or extra service. Which fields show depends on the kind. */
 export function OfferForm({ kind, initial, sortOrder, onSaved, onCancel }: OfferFormProps) {
   const { offers, images } = useAdminServices();
   const [values, setValues] = useState<OfferFormValues>(() => toOfferFormValues(kind, initial));
@@ -90,7 +90,7 @@ export function OfferForm({ kind, initial, sortOrder, onSaved, onCancel }: Offer
       }
       const offer = fromOfferFormValues(initial?.id ?? crypto.randomUUID(), values, image);
       await offers.save(offer, sortOrder);
-      // A replaced photo is deleted if it was uploaded here (the website's own stay).
+      /* Delete the old photo if we uploaded it. The site's own photos stay. */
       if (file && initial) await images.remove([initial.image]).catch(() => undefined);
       onSaved(offer.title);
     } catch (error) {

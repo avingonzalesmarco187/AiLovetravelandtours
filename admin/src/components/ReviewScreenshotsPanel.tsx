@@ -1,12 +1,15 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
-import type { ReviewScreenshot, ReviewScreenshotDraft } from "@/domain/entities/ReviewScreenshot";
-import { EmptyState } from "@/presentation/components/states/EmptyState";
-import { ErrorState } from "@/presentation/components/states/ErrorState";
-import { LoadingState } from "@/presentation/components/states/LoadingState";
-import { AppButton } from "@/presentation/components/ui/AppButton";
-import { Modal } from "@/presentation/components/ui/Modal";
-import { StarRating } from "@/presentation/components/ui/StarRating";
-import { toError } from "@/types/asyncState";
+import type {
+  ReviewScreenshot,
+  ReviewScreenshotDraft,
+} from "@shared/domain/entities/ReviewScreenshot";
+import { EmptyState } from "@shared/components/states/EmptyState";
+import { ErrorState } from "@shared/components/states/ErrorState";
+import { LoadingState } from "@shared/components/states/LoadingState";
+import { AppButton } from "@shared/components/ui/AppButton";
+import { Modal } from "@shared/components/ui/Modal";
+import { StarRating } from "@shared/components/ui/StarRating";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { useEditableList } from "@admin/hooks/useEditableList";
 import { EMPTY_SCREENSHOT_DRAFT } from "@admin/lib/screenshotDraft";
@@ -15,7 +18,7 @@ import { AdminNotice, type Notice } from "./AdminNotice";
 import { ADMIN_PANEL, DANGER_BUTTON, SMALL_BUTTON } from "./adminStyles";
 import { ScreenshotDetailsFields } from "./ScreenshotDetailsFields";
 
-/** Screenshots stay sharp enough to read, but no bigger than needed. */
+/* Big enough to still read the text, no bigger. */
 const SCREENSHOT_MAX_SIDE = 1800;
 
 function _toDraft(screenshot: ReviewScreenshot): ReviewScreenshotDraft {
@@ -31,7 +34,7 @@ interface AddScreenshotFormProps {
   onAdded: (name: string) => void;
 }
 
-/** Pick a screenshot, fill in who wrote it, upload. */
+/* Pick a screenshot, fill in who wrote it, then upload. */
 function AddScreenshotForm({ onAdded }: AddScreenshotFormProps) {
   const { images, reviewScreenshots } = useAdminServices();
   const [file, setFile] = useState<File | null>(null);
@@ -159,7 +162,7 @@ function AddScreenshotForm({ onAdded }: AddScreenshotFormProps) {
   );
 }
 
-/** Review screenshots shown on the home page's review ring. */
+/* Review screenshots that show up on the home page review ring. */
 export function ReviewScreenshotsPanel() {
   const { reviewScreenshots, images } = useAdminServices();
   const { state, reload } = useEditableList(reviewScreenshots);

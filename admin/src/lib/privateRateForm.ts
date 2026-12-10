@@ -2,9 +2,9 @@ import {
   GROUP_SIZES,
   type GroupSize,
   type PrivateTourRate,
-} from "@/domain/entities/PrivateTourRate";
+} from "@shared/domain/entities/PrivateTourRate";
 
-/** A private tour's card while the owner edits it (prices stay text until saved). */
+/* Private tour form values while editing. Prices stay as text until we save. */
 export interface PrivateRateDraft {
   tour: string;
   prices: Record<GroupSize, string>;
@@ -17,7 +17,7 @@ export function toRateDraft(rate?: PrivateTourRate): PrivateRateDraft {
   return { tour: rate?.tour ?? "", prices, isBestValue: rate?.isBestValue === true };
 }
 
-/** The saved rate, or the first problem to fix. */
+/* Either the rate to save or the first thing that's wrong. */
 export function fromRateDraft(
   id: string,
   draft: PrivateRateDraft,
@@ -34,12 +34,4 @@ export function fromRateDraft(
     ratesPerPax[size] = price;
   }
   return { rate: { id, tour, ratesPerPax, ...(draft.isBestValue ? { isBestValue: true } : {}) } };
-}
-
-export function isSameDraft(first: PrivateRateDraft, second: PrivateRateDraft): boolean {
-  return (
-    first.tour === second.tour &&
-    first.isBestValue === second.isBestValue &&
-    GROUP_SIZES.every((size) => first.prices[size] === second.prices[size])
-  );
 }

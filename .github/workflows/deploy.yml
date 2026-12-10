@@ -72,9 +72,9 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
-      # The PHP form sender (backend/) is served from /api/ on Hostinger.
+      # The PHP form sender (website/backend/) is served from /api/ on Hostinger.
       - name: Add the PHP backend
-        run: cp -r backend/api dist/api
+        run: cp -r website/backend/api dist/api
 
       - name: Upload changed files over FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

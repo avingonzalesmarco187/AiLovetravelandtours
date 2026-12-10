@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { AdminServices } from "@/domain/repositories/AdminRepositories";
+import type { AdminServices } from "@admin/domain/AdminRepositories";
 import { SupabaseAdminAuth } from "./SupabaseAdminAuth";
 import { SupabaseDestinationEditor } from "./SupabaseDestinationEditor";
 import { SupabaseImageStore } from "./SupabaseImageStore";
@@ -8,7 +8,7 @@ import { SupabasePrivateTourRateEditor } from "./SupabasePrivateTourRateEditor";
 import { SupabaseReviewScreenshotEditor } from "./SupabaseReviewScreenshotEditor";
 import { SupabaseTourPackageEditor } from "./SupabaseTourPackageEditor";
 
-/** The dashboard's data sources, all backed by one signed-in Supabase client. */
+/* All the dashboard's data sources, sharing one signed in Supabase client. */
 export function createAdminServices(supabase: SupabaseClient): AdminServices {
   return {
     auth: new SupabaseAdminAuth(supabase),

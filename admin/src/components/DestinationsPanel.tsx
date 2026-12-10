@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { DESTINATIONS } from "@/data/content/destinations";
-import type { Destination } from "@/domain/entities/Destination";
-import { assetUrl } from "@/lib/assetUrl";
-import { EmptyState } from "@/presentation/components/states/EmptyState";
-import { ErrorState } from "@/presentation/components/states/ErrorState";
-import { LoadingState } from "@/presentation/components/states/LoadingState";
-import { AppButton } from "@/presentation/components/ui/AppButton";
-import { Modal } from "@/presentation/components/ui/Modal";
-import { toError } from "@/types/asyncState";
+import { DESTINATIONS } from "@shared/data/content/destinations";
+import type { Destination } from "@shared/domain/entities/Destination";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { EmptyState } from "@shared/components/states/EmptyState";
+import { ErrorState } from "@shared/components/states/ErrorState";
+import { LoadingState } from "@shared/components/states/LoadingState";
+import { AppButton } from "@shared/components/ui/AppButton";
+import { Modal } from "@shared/components/ui/Modal";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { useEditableList } from "@admin/hooks/useEditableList";
 import { AdminNotice, type Notice } from "./AdminNotice";
@@ -16,7 +16,7 @@ import { DestinationForm } from "./DestinationForm";
 
 type Editing = { mode: "new" } | { mode: "edit"; destination: Destination; index: number } | null;
 
-/** The places on the Destinations page: add, edit, delete and reorder. */
+/* Destinations tab: add, edit, delete and reorder places. */
 export function DestinationsPanel() {
   const { destinations, images } = useAdminServices();
   const { state, reload } = useEditableList(destinations);
@@ -54,7 +54,7 @@ export function DestinationsPanel() {
     if (!isSure) return;
     void run(destination.id, async () => {
       await destinations.remove(destination.id);
-      // An uploaded photo goes too; the website's own photos (images/…) are never touched.
+      /* Delete its uploaded photo too. Photos from the images/ folder are left alone. */
       await images.remove([destination.image]).catch(() => undefined);
       return `Deleted "${destination.name}".`;
     });

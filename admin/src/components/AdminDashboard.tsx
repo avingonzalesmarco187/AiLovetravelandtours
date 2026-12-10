@@ -1,7 +1,9 @@
 import { type KeyboardEvent, useState } from "react";
-import type { AdminUser } from "@/domain/repositories/AdminRepositories";
-import { assetUrl } from "@/lib/assetUrl";
-import { cx } from "@/lib/classnames";
+import { useAdminTab } from "@admin/hooks/useAdminTab";
+import { ADMIN_TABS, type AdminTab } from "@admin/lib/adminRoutes";
+import type { AdminUser } from "@admin/domain/AdminRepositories";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { cx } from "@shared/lib/classnames";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { SMALL_BUTTON } from "./adminStyles";
 import { DestinationsPanel } from "./DestinationsPanel";
@@ -10,26 +12,24 @@ import { PrivateRatesPanel } from "./PrivateRatesPanel";
 import { ReviewScreenshotsPanel } from "./ReviewScreenshotsPanel";
 import { TourPackagesPanel } from "./TourPackagesPanel";
 
-type TabId = "packages" | "rates" | "offers" | "destinations" | "screenshots";
-
-const TABS: Record<TabId, { label: string; hint: string }> = {
-  packages: { label: "Tour packages", hint: "Joiner tours: prices, stops, photos" },
-  rates: { label: "Private tour prices", hint: "Per-person rates by group size" },
+const TABS: Record<AdminTab, { label: string; hint: string }> = {
+  "tour-packages": { label: "Tour packages", hint: "Joiner tours: prices, stops, photos" },
+  "private-tours": { label: "Private tour prices", hint: "Per-person rates by group size" },
   offers: { label: "Offers", hint: "Vans, ferry tickets, extra services" },
   destinations: { label: "Destinations", hint: "Coron's most beautiful places" },
-  screenshots: { label: "Review screenshots", hint: "Shown on the home page review ring" },
+  "review-screenshots": { label: "Review screenshots", hint: "Shown on the home page review ring" },
 };
 
-const TAB_IDS = Object.keys(TABS) as TabId[];
+const TAB_IDS = ADMIN_TABS;
 
 export interface AdminDashboardProps {
   admin: AdminUser;
 }
 
-/** The signed-in dashboard: a header and one tab per thing the owner can edit. */
+/* The dashboard after sign in. Header plus one tab for each thing you can edit. */
 export function AdminDashboard({ admin }: AdminDashboardProps) {
   const { auth } = useAdminServices();
-  const [activeTab, setActiveTab] = useState<TabId>("packages");
+  const [activeTab, setActiveTab] = useAdminTab();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -45,15 +45,15 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
 
   const renderPanel = () => {
     switch (activeTab) {
-      case "packages":
+      case "tour-packages":
         return <TourPackagesPanel />;
-      case "rates":
+      case "private-tours":
         return <PrivateRatesPanel />;
       case "offers":
         return <OffersPanel />;
       case "destinations":
         return <DestinationsPanel />;
-      case "screenshots":
+      case "review-screenshots":
         return <ReviewScreenshotsPanel />;
     }
   };

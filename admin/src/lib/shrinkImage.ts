@@ -1,10 +1,10 @@
-/** Image types the website and Supabase bucket accept. */
+/* Image types the site and the Supabase bucket accept. */
 export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
-/** Bigger files are refused before upload (the bucket's own limit is 5 MB after shrinking). */
+/* Refuse anything bigger before even trying. The bucket allows 5 MB after shrinking. */
 export const MAX_ORIGINAL_BYTES = 20 * 1024 * 1024;
 
-/** Readable problem with a chosen file, or null when it can be uploaded. */
+/* What's wrong with the picked file, or null if it's fine to upload. */
 export function checkImageFile(file: File): string | null {
   if (!(ACCEPTED_IMAGE_TYPES as readonly string[]).includes(file.type)) {
     return `"${file.name}" isn't a JPG, PNG or WebP image.`;
@@ -13,11 +13,11 @@ export function checkImageFile(file: File): string | null {
   return null;
 }
 
-/**
- * Makes photos web-sized before upload: at most `maxSide` pixels on the long side, saved as
- * WebP. Saves storage (Supabase's free plan has 1 GB) and makes the website load faster.
- * If the browser can't do it, the original file is uploaded instead.
- */
+/*
+  Resizes photos before upload so the long side is at most maxSide px, saved as WebP. Saves space on
+  the free Supabase plan (1 GB) and the site loads faster. If the browser can't do it we just upload
+  the original.
+*/
 export async function shrinkImage(file: File, maxSide: number, quality = 0.85): Promise<Blob> {
   try {
     const bitmap = await createImageBitmap(file);
@@ -36,7 +36,7 @@ export async function shrinkImage(file: File, maxSide: number, quality = 0.85): 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/webp", quality),
     );
-    // Some browsers fall back to PNG, which can be bigger than the original.
+    /* Some browsers give us PNG back, which can end up bigger than the original. */
     return blob && blob.type === "image/webp" && blob.size < file.size ? blob : file;
   } catch {
     return file;

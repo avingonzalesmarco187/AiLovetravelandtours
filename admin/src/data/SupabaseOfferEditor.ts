@@ -1,10 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { toOfferRow } from "@/data/supabase/offerRows";
-import { describeSupabaseError } from "@/data/supabase/supabaseConfig";
-import { SupabaseOfferRepository } from "@/data/supabase/SupabaseOfferRepository";
-import { TABLES } from "@/data/supabase/supabaseRows";
-import type { Offer } from "@/domain/entities/Offer";
-import type { OfferEditor } from "@/domain/repositories/AdminRepositories";
+import { toOfferRow } from "@shared/data/supabase/offerRows";
+import { describeSupabaseError } from "@shared/data/supabase/supabaseConfig";
+import { SupabaseOfferRepository } from "@shared/data/supabase/SupabaseOfferRepository";
+import { TABLES } from "@shared/data/supabase/supabaseRows";
+import type { Offer } from "@shared/domain/entities/Offer";
+import type { OfferEditor } from "@admin/domain/AdminRepositories";
 
 export class SupabaseOfferEditor implements OfferEditor {
   private readonly supabase: SupabaseClient;

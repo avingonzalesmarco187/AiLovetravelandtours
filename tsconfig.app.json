@@ -22,9 +22,10 @@
     "noUncheckedSideEffectImports": true,
 
     "paths": {
-      "@/*": ["./src/*"],
-      "@admin/*": ["./admin/src/*"]
+      "@website/*": ["./website/src/*"],
+      "@admin/*": ["./admin/src/*"],
+      "@shared/*": ["./shared/*"]
     }
   },
-  "include": ["src", "admin/src"]
+  "include": ["website/src", "admin/src", "shared"]
 }

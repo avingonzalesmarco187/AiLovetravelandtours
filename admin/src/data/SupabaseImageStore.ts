@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { IMAGE_BUCKET, storagePathFromUrl } from "@/data/supabase/supabaseRows";
-import type { ImageFolder, ImageStore, StoredImage } from "@/domain/repositories/AdminRepositories";
+import { IMAGE_BUCKET, storagePathFromUrl } from "@shared/data/supabase/supabaseRows";
+import type { ImageFolder, ImageStore, StoredImage } from "@admin/domain/AdminRepositories";
 import { slugify } from "@admin/lib/slugify";
 
 const EXTENSIONS: Record<string, string> = {
@@ -9,7 +9,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
 };
 
-/** Photos and screenshots in the public "site-images" bucket. */
+/* Photos and screenshots go in the public site-images bucket. */
 export class SupabaseImageStore implements ImageStore {
   private readonly supabase: SupabaseClient;
 
@@ -25,7 +25,7 @@ export class SupabaseImageStore implements ImageStore {
 
     const { error } = await bucket.upload(path, file, {
       contentType: file.type,
-      // Every upload gets a new name, so browsers may keep it for a year.
+      /* Each upload gets a new file name, so it's fine for browsers to cache it for a year. */
       cacheControl: "31536000",
       upsert: false,
     });

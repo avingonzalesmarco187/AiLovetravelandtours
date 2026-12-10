@@ -1,11 +1,11 @@
 import { NOTICE_ERROR } from "./adminStyles";
 
 export interface SetupNeededProps {
-  /** What's wrong with the settings, when they are set but broken. */
+  /* What's wrong with the settings, if they're filled in but broken. */
   problem?: string;
 }
 
-/** Shown when the Supabase settings are missing or broken, so the dashboard can't connect. */
+/* Shown when the Supabase settings are missing or broken and the dashboard can't connect. */
 export function SetupNeeded({ problem }: SetupNeededProps) {
   return (
     <main className="grid min-h-svh place-items-center bg-ink p-6">
@@ -26,7 +26,7 @@ export function SetupNeeded({ problem }: SetupNeededProps) {
           the live website.
         </p>
         <p className="mt-3 text-sm text-muted">
-          Step-by-step: <code className="text-gold">admin-backend/README.md</code>
+          Step-by-step: <code className="text-gold">admin/backend/README.md</code>
         </p>
       </div>
     </main>

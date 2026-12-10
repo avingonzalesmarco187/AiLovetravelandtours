@@ -1,11 +1,11 @@
-import type { Destination } from "@/domain/entities/Destination";
+import type { Destination } from "@shared/domain/entities/Destination";
 import { uniqueSlug } from "./slugify";
 
-/** What the destination form holds while the owner types. */
+/* Destination form values while the owner is typing. */
 export interface DestinationFormValues {
   name: string;
   description: string;
-  /** One highlight per line. */
+  /* One highlight per line. */
   highlights: string;
 }
 
@@ -26,7 +26,7 @@ export function splitHighlights(highlights: string): string[] {
     .filter(Boolean);
 }
 
-/** Problems to fix before saving; empty when the destination can be saved. */
+/* What needs fixing before we can save. Empty object means good to go. */
 export function validateDestinationForm(
   values: DestinationFormValues,
   hasPhoto: boolean,
@@ -51,7 +51,7 @@ export function validateDestinationForm(
   return errors;
 }
 
-/** An id for a new destination that no other destination uses. */
+/* New destination id that nothing else is using yet. */
 export function uniqueDestinationId(name: string, takenIds: readonly string[]): string {
   return uniqueSlug(name, takenIds, "destination");
 }

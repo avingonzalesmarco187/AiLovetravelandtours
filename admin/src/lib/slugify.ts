@@ -1,4 +1,4 @@
-/** An id made from a name that no other item uses ("twin-lagoon", "twin-lagoon-2", …). */
+/* Id from a name that nothing else uses yet, like twin-lagoon or twin-lagoon-2. */
 export function uniqueSlug(name: string, takenIds: readonly string[], fallback: string): string {
   const base = slugify(name) || fallback;
   let id = base;
@@ -6,7 +6,10 @@ export function uniqueSlug(name: string, takenIds: readonly string[], fallback: 
   return id;
 }
 
-/** "Coron Island Tour A!" → "coron-island-tour-a" (lowercase, a–z, 0–9 and dashes, max 60). */
+/*
+  "Coron Island Tour A!" becomes coron-island-tour-a. Lowercase letters, digits and dashes, 60 chars
+  max.
+*/
 export function slugify(text: string): string {
   return text
     .normalize("NFKD")

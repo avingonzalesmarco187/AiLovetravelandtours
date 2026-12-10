@@ -1,14 +1,14 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
-import type { Destination } from "@/domain/entities/Destination";
-import { assetUrl } from "@/lib/assetUrl";
-import { AppButton } from "@/presentation/components/ui/AppButton";
+import type { Destination } from "@shared/domain/entities/Destination";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { AppButton } from "@shared/components/ui/AppButton";
 import {
   FIELD_INPUT,
   FIELD_LABEL,
   FIELD_TEXTAREA,
   FormField,
-} from "@/presentation/components/ui/FormField";
-import { toError } from "@/types/asyncState";
+} from "@shared/components/ui/FormField";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import {
   type DestinationFormErrors,
@@ -22,26 +22,26 @@ import { ACCEPTED_IMAGE_TYPES, checkImageFile, shrinkImage } from "@admin/lib/sh
 import { AdminNotice, type Notice } from "./AdminNotice";
 import { SMALL_BUTTON } from "./adminStyles";
 
-/** Longest side of uploaded destination photos, in pixels (they are shown large). */
+/* Max size of the long side for destination photos, in px. These show big on the page. */
 const PHOTO_MAX_SIDE = 1920;
 
 interface ChosenPhoto {
   file: File;
-  /** Temporary preview URL, freed when replaced or when the form closes. */
+  /* Temporary preview URL, we free it once it's replaced or the form closes. */
   previewUrl: string;
 }
 
 export interface DestinationFormProps {
-  /** The destination to edit; leave out to add a new one. */
+  /* Pass a destination to edit it, or nothing to add a new one. */
   initial?: Destination;
   sortOrder: number;
-  /** Ids already used, so a new destination gets its own. */
+  /* Ids that are already taken, so a new destination doesn't clash. */
   takenIds: readonly string[];
   onSaved: (name: string) => void;
   onCancel: () => void;
 }
 
-/** Add or edit one destination: its photo, name, description and highlights. */
+/* Form for adding or editing a destination: photo, name, description, highlights. */
 export function DestinationForm({
   initial,
   sortOrder,
@@ -59,7 +59,7 @@ export function DestinationForm({
   const [notice, setNotice] = useState<Notice>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Free the temporary preview when it's replaced or the form closes.
+  /* Release the preview URL when it gets replaced or the form closes. */
   useEffect(
     () => () => {
       if (chosen) URL.revokeObjectURL(chosen.previewUrl);
@@ -124,11 +124,14 @@ export function DestinationForm({
         sortOrder,
       );
 
-      // A replaced photo is deleted from storage (only ones uploaded here, never images/…).
+      /*
+        Delete the old photo from storage once it's been replaced. Only uploaded ones, never the
+        images/ folder.
+      */
       if (initial && chosen) await images.remove([initial.image]).catch(() => undefined);
       onSaved(name);
     } catch (error) {
-      // Don't leave a half-saved upload behind.
+      /* Upload worked but the save didn't, so clean up the file. */
       if (uploadedPath) await images.remove([uploadedPath]).catch(() => undefined);
       setNotice({ kind: "error", text: toError(error).message });
       setIsSaving(false);

@@ -1,11 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describeSupabaseError, isNetworkFailure } from "@/data/supabase/supabaseConfig";
-import type { AdminAuth, AdminUser } from "@/domain/repositories/AdminRepositories";
+import { describeSupabaseError, isNetworkFailure } from "@shared/data/supabase/supabaseConfig";
+import type { AdminAuth, AdminUser } from "@admin/domain/AdminRepositories";
 
 const NOT_AN_ADMIN =
-  "This account isn't an admin yet. Add it to the admins table (see admin-backend/README.md).";
+  "This account isn't an admin yet. Add it to the admins table (see admin/backend/README.md).";
 
-/** Email + password sign-in (Supabase Auth). Only accounts in public.admins get in. */
+/* Email and password login through Supabase Auth. Only accounts in public.admins get in. */
 export class SupabaseAdminAuth implements AdminAuth {
   private readonly supabase: SupabaseClient;
 

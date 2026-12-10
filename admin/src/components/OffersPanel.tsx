@@ -1,14 +1,19 @@
 import { useState } from "react";
-import { OFFERS } from "@/data/content/offers";
-import { type Offer, OFFER_KINDS, type OfferKind, offersOfKind } from "@/domain/entities/Offer";
-import { assetUrl } from "@/lib/assetUrl";
-import { formatPeso } from "@/lib/formatPeso";
-import { EmptyState } from "@/presentation/components/states/EmptyState";
-import { ErrorState } from "@/presentation/components/states/ErrorState";
-import { LoadingState } from "@/presentation/components/states/LoadingState";
-import { AppButton } from "@/presentation/components/ui/AppButton";
-import { Modal } from "@/presentation/components/ui/Modal";
-import { toError } from "@/types/asyncState";
+import { OFFERS } from "@shared/data/content/offers";
+import {
+  type Offer,
+  OFFER_KINDS,
+  type OfferKind,
+  offersOfKind,
+} from "@shared/domain/entities/Offer";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { formatPeso } from "@shared/lib/formatPeso";
+import { EmptyState } from "@shared/components/states/EmptyState";
+import { ErrorState } from "@shared/components/states/ErrorState";
+import { LoadingState } from "@shared/components/states/LoadingState";
+import { AppButton } from "@shared/components/ui/AppButton";
+import { Modal } from "@shared/components/ui/Modal";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { useEditableList } from "@admin/hooks/useEditableList";
 import { AdminNotice, type Notice } from "./AdminNotice";
@@ -36,7 +41,7 @@ function _priceText(offer: Offer): string {
   return `${formatPeso(offer.price)}${offer.priceUnit ? ` ${offer.priceUnit}` : ""}`;
 }
 
-/** The Offers page: vans, ferry tickets and extra services. */
+/* Offers tab: vans, ferry tickets and extra services. */
 export function OffersPanel() {
   const { offers, images } = useAdminServices();
   const { state, reload } = useEditableList(offers);

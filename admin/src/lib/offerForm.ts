@@ -1,6 +1,6 @@
-import type { IconLabel, Offer, OfferKind } from "@/domain/entities/Offer";
+import type { IconLabel, Offer, OfferKind } from "@shared/domain/entities/Offer";
 
-/** What the offer form holds while the owner types (lists are one item per line). */
+/* Offer form values while typing. Lists are one item per line. */
 export interface OfferFormValues {
   kind: OfferKind;
   title: string;
@@ -12,15 +12,15 @@ export interface OfferFormValues {
   description: string;
   from: string;
   to: string;
-  /** "✈ Airport → Coron Town" per line. */
+  /* One route per line, like "✈ Airport → Coron Town". */
   routes: string;
-  /** "❄ Air-conditioned" per line. */
+  /* One feature per line, like "❄ Air-conditioned". */
   features: string;
 }
 
 export type OfferFormErrors = Partial<Record<keyof OfferFormValues | "image", string>>;
 
-/** "❄ Air-conditioned" → { icon: "❄", label: "Air-conditioned" }; a line without an icon keeps "". */
+/* Splits "❄ Air-conditioned" into icon and label. No icon means an empty string. */
 export function linesToIconLabels(lines: string): IconLabel[] {
   return lines.split("\n").flatMap((line) => {
     const text = line.trim();
@@ -74,7 +74,7 @@ export function toOfferFormValues(kind: OfferKind, offer?: Offer): OfferFormValu
   }
 }
 
-/** Problems to fix before saving; empty when the offer can be saved. */
+/* What needs fixing before we can save. Empty object means good to go. */
 export function validateOfferForm(values: OfferFormValues, hasImage: boolean): OfferFormErrors {
   const errors: OfferFormErrors = {};
   if (!values.title.trim()) errors.title = "Give the offer a title.";
@@ -95,7 +95,7 @@ export function validateOfferForm(values: OfferFormValues, hasImage: boolean): O
   return errors;
 }
 
-/** The offer to save from valid form values. */
+/* Builds the offer to save from form values that already passed validation. */
 export function fromOfferFormValues(id: string, values: OfferFormValues, image: string): Offer {
   const title = values.title.trim();
   const base = { id, title, image, imageAlt: values.imageAlt.trim() || title };

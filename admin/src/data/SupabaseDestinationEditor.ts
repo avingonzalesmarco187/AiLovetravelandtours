@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describeSupabaseError } from "@/data/supabase/supabaseConfig";
-import { SupabaseDestinationRepository } from "@/data/supabase/SupabaseDestinationRepository";
-import { TABLES, toDestinationRow } from "@/data/supabase/supabaseRows";
-import type { Destination } from "@/domain/entities/Destination";
-import type { DestinationEditor } from "@/domain/repositories/AdminRepositories";
+import { describeSupabaseError } from "@shared/data/supabase/supabaseConfig";
+import { SupabaseDestinationRepository } from "@shared/data/supabase/SupabaseDestinationRepository";
+import { TABLES, toDestinationRow } from "@shared/data/supabase/supabaseRows";
+import type { Destination } from "@shared/domain/entities/Destination";
+import type { DestinationEditor } from "@admin/domain/AdminRepositories";
 
 const NOT_SAVED = "Nothing was saved: this account may not be allowed to edit the website.";
 

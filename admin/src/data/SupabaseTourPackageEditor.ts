@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describeSupabaseError } from "@/data/supabase/supabaseConfig";
-import { SupabaseTourPackageRepository } from "@/data/supabase/SupabaseTourPackageRepository";
-import { TABLES, toTourPackageRow } from "@/data/supabase/supabaseRows";
-import type { TourPackage } from "@/domain/entities/TourPackage";
-import type { TourPackageEditor } from "@/domain/repositories/AdminRepositories";
+import { describeSupabaseError } from "@shared/data/supabase/supabaseConfig";
+import { SupabaseTourPackageRepository } from "@shared/data/supabase/SupabaseTourPackageRepository";
+import { TABLES, toTourPackageRow } from "@shared/data/supabase/supabaseRows";
+import type { TourPackage } from "@shared/domain/entities/TourPackage";
+import type { TourPackageEditor } from "@admin/domain/AdminRepositories";
 
 const NOT_SAVED = "Nothing was saved: this account may not be allowed to edit the website.";
 

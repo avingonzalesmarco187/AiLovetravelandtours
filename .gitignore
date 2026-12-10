@@ -19,4 +19,4 @@ public/data/google-reviews.json
 public/data/google-reviews.json.tmp
 
 # Real mailbox settings for the PHP form sender; they live on the server, never here.
-backend/form-mail-config.php
+website/backend/form-mail-config.php

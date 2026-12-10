@@ -1,9 +1,9 @@
-// Shared helpers for the Google Business Profile scripts. Node 24, no packages needed.
+/* Helpers for the Google Business Profile scripts. Plain Node 24, no packages. */
 
 export const SCOPE = "https://www.googleapis.com/auth/business.manage";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
-/** Reads required environment variables, or returns the names that are missing. */
+/* Reads the env vars we need, or tells us which ones are missing. */
 export function readEnv(names) {
   const values = {};
   const missing = [];
@@ -15,7 +15,7 @@ export function readEnv(names) {
   return { values, missing };
 }
 
-/** POSTs a form to Google's token endpoint and returns the JSON answer. */
+/* POSTs a form to Google's token endpoint and returns the JSON. */
 export async function requestToken(fields) {
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -31,7 +31,7 @@ export async function requestToken(fields) {
   return body;
 }
 
-/** GETs a Google API URL with the access token and returns the JSON answer. */
+/* GETs a Google API URL with the access token and returns the JSON. */
 export async function getJson(url, accessToken) {
   const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
   const body = await response.json().catch(() => ({}));
@@ -42,7 +42,7 @@ export async function getJson(url, accessToken) {
   return body;
 }
 
-/** Every location the signed-in Google account manages: [{ account, location, title, ... }]. */
+/* All the locations this Google account manages. */
 export async function listLocations(accessToken) {
   const { accounts = [] } = await getJson(
     "https://mybusinessaccountmanagement.googleapis.com/v1/accounts",
@@ -61,7 +61,7 @@ export async function listLocations(accessToken) {
       const page = await getJson(url, accessToken);
       for (const location of page.locations ?? []) {
         found.push({
-          // "accounts/123/locations/456": what GOOGLE_BUSINESS_LOCATION needs.
+          /* Looks like accounts/123/locations/456, which is what GOOGLE_BUSINESS_LOCATION wants. */
           id: `${account.name}/${location.name}`,
           title: location.title,
           mapsUri: location.metadata?.mapsUri,

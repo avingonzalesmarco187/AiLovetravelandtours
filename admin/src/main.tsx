@@ -1,13 +1,24 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createSupabase, readSupabaseConfigCheck } from "@/data/supabase/supabaseConfig";
+import { createSupabase, readSupabaseConfigCheck } from "@shared/data/supabase/supabaseConfig";
 import { AdminApp } from "./AdminApp";
 import { AdminServicesContext } from "./AdminServicesContext";
 import { SetupNeeded } from "./components/SetupNeeded";
 import { createAdminServices } from "./data/createAdminServices";
+import { adminBasePath, REDIRECT_PARAM } from "./lib/adminRoutes";
 import "./admin.css";
 
-// Composition root of the admin dashboard (served at /admin/).
+/*
+  The website hands deep links over as /admin/?page=destinations because GitHub Pages can only serve
+  /admin/ itself. Swap it back to /admin/destinations.
+*/
+const handedOver = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
+if (handedOver) {
+  const path = adminBasePath(import.meta.env.BASE_URL) + handedOver.replace(/^\/+/, "");
+  window.history.replaceState(null, "", path);
+}
+
+/* Dashboard entry point, served at /admin/. */
 const configCheck = readSupabaseConfigCheck();
 const services =
   configCheck.status === "ok"

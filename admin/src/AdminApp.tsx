@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { AdminUser } from "@/domain/repositories/AdminRepositories";
-import { ErrorState } from "@/presentation/components/states/ErrorState";
-import { toError } from "@/types/asyncState";
+import type { AdminUser } from "@admin/domain/AdminRepositories";
+import { ErrorState } from "@shared/components/states/ErrorState";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "./AdminServicesContext";
 import { AdminDashboard } from "./components/AdminDashboard";
 import { AdminLogin } from "./components/AdminLogin";
@@ -12,7 +12,7 @@ type Session =
   | { status: "signed-in"; admin: AdminUser }
   | { status: "error"; error: Error };
 
-/** Checks whether the owner is already signed in, then shows the sign-in or the dashboard. */
+/* Checks if the owner is already signed in and shows either the login or the dashboard. */
 export function AdminApp() {
   const { auth } = useAdminServices();
   const [session, setSession] = useState<Session>({ status: "checking" });

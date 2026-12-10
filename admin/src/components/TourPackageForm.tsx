@@ -1,14 +1,14 @@
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
-import type { TourPackage, TourPhoto } from "@/domain/entities/TourPackage";
-import { assetUrl } from "@/lib/assetUrl";
-import { AppButton } from "@/presentation/components/ui/AppButton";
+import type { TourPackage, TourPhoto } from "@shared/domain/entities/TourPackage";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { AppButton } from "@shared/components/ui/AppButton";
 import {
   FIELD_INPUT,
   FIELD_LABEL,
   FIELD_TEXTAREA,
   FormField,
-} from "@/presentation/components/ui/FormField";
-import { toError } from "@/types/asyncState";
+} from "@shared/components/ui/FormField";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { ACCEPTED_IMAGE_TYPES, checkImageFile, shrinkImage } from "@admin/lib/shrinkImage";
 import {
@@ -22,23 +22,23 @@ import {
 import { AdminNotice, type Notice } from "./AdminNotice";
 import { ICON_BUTTON, SMALL_BUTTON } from "./adminStyles";
 
-/** Longest side of uploaded tour photos, in pixels. */
+/* Max size of the long side for tour photos, in px. */
 const PHOTO_MAX_SIDE = 1600;
 
 interface PhotoItem {
   key: string;
-  /** Saved photo path/URL, or a temporary preview for a file not uploaded yet. */
+  /* Saved photo path or URL, or a temporary preview if it isn't uploaded yet. */
   src: string;
   caption: string;
-  /** Set for photos chosen in this form: uploaded when the owner presses Save. */
+  /* Only set for photos picked in this form. They get uploaded when you hit Save. */
   file?: File;
 }
 
 export interface TourPackageFormProps {
-  /** The package to edit; leave out to add a new one. */
+  /* Pass a package to edit it, or nothing to add a new one. */
   initial?: TourPackage;
   sortOrder: number;
-  /** Ids already used, so a new package gets its own. */
+  /* Ids that are already taken, so a new package doesn't clash. */
   takenIds: readonly string[];
   onSaved: (name: string) => void;
   onCancel: () => void;
@@ -51,7 +51,7 @@ function _captionFromFile(file: File): string {
     .trim();
 }
 
-/** Add or edit one joiner tour package, including its photos. */
+/* Form for adding or editing a joiner tour package, photos included. */
 export function TourPackageForm({
   initial,
   sortOrder,
@@ -69,7 +69,7 @@ export function TourPackageForm({
   const [notice, setNotice] = useState<Notice>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Free the temporary previews when the form closes.
+  /* Release the preview URLs when the form closes. */
   const photosRef = useRef(photos);
   useEffect(() => {
     photosRef.current = photos;
@@ -166,13 +166,13 @@ export function TourPackageForm({
         sortOrder,
       );
 
-      // Photos the owner took out are deleted from storage (only ones uploaded here).
+      /* Delete photos the owner removed from storage (only ones we uploaded). */
       const kept = new Set(savedPhotos.map((photo) => photo.src));
       const removed = (initial?.photos ?? []).filter((photo) => !kept.has(photo.src));
       await images.remove(removed.map((photo) => photo.src)).catch(() => undefined);
       onSaved(name);
     } catch (error) {
-      // Don't leave half-saved uploads behind.
+      /* Save failed, so remove what we just uploaded. */
       await images.remove(uploaded).catch(() => undefined);
       setNotice({ kind: "error", text: toError(error).message });
       setIsSaving(false);

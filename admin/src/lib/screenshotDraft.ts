@@ -1,6 +1,6 @@
-import type { ReviewScreenshotDraft } from "@/domain/entities/ReviewScreenshot";
+import type { ReviewScreenshotDraft } from "@shared/domain/entities/ReviewScreenshot";
 
-/** A blank "add a screenshot" form: five stars is the usual case. */
+/* Empty screenshot form. Most reviews are five stars so that's the default. */
 export const EMPTY_SCREENSHOT_DRAFT: ReviewScreenshotDraft = {
   authorName: "",
   rating: 5,
