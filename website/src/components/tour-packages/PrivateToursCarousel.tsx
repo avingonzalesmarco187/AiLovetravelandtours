@@ -79,8 +79,8 @@ export function PrivateToursCarousel() {
     <section id="private-tours" className="border-b border-hairline py-16 md:py-24 xl:py-32">
       <Container size="md">
         <PrivateToursSectionHeading title="Coron private tours & rates">
-          All rates are in Philippine pesos, per person, and drop as your group grows. Swipe through
-          the routes below or ask us to build a custom day around your must-sees.
+          All rates are in Philippine pesos and cover your whole group, based on its size. Swipe
+          through the routes below or ask us to build a custom day around your must-sees.
         </PrivateToursSectionHeading>
 
         {renderBody()}

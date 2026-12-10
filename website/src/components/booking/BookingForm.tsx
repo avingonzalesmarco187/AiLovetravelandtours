@@ -26,6 +26,8 @@ export interface BookingFormProps {
   catalogue: readonly TourPackage[];
   /* Only private tours, when opened from a private tour card. */
   isPrivateOnly?: boolean;
+  /* Text for each tour in the dropdown, see TourBookingRows. */
+  tourOptionLabel?: (tour: TourPackage) => string;
   actions: BookingFormActions;
   isSubmitting: boolean;
   /* Validates and sends. Returns false if there are still errors. */
@@ -79,6 +81,7 @@ export function BookingForm({
   errors,
   catalogue,
   isPrivateOnly = false,
+  tourOptionLabel,
   actions,
   isSubmitting,
   onSubmit,
@@ -189,6 +192,7 @@ export function BookingForm({
               lines={values.tours}
               catalogue={catalogue}
               isPrivateOnly={isPrivateOnly}
+              tourOptionLabel={tourOptionLabel}
               errors={errors}
               onChange={actions.setTourLine}
               onAdd={actions.addTourLine}

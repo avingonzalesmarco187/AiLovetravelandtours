@@ -66,10 +66,13 @@ describe("priceTourBookings for private tours", () => {
   };
   const privateLine = line({ bookingType: "Private" });
 
-  it("uses the group-size price when the tour has private rates", () => {
+  it("charges the group size price once for the whole group", () => {
+    expect(priceTourBookings([privateLine], [TOUR_A], 1, [RATE])[0]?.subtotal).toBe(6100);
+    expect(priceTourBookings([privateLine], [TOUR_A], 2, [RATE])[0]?.subtotal).toBe(3800);
     const [priced] = priceTourBookings([privateLine], [TOUR_A], 3, [RATE]);
-    expect(priced?.pricePerPax).toBe(3800);
-    expect(priced?.subtotal).toBe(11400);
+    expect(priced?.subtotal).toBe(3800);
+    expect(priced?.pricePerPax).toBeNull();
+    expect(priceTourBookings([privateLine], [TOUR_A], 10, [RATE])[0]?.subtotal).toBe(2400);
   });
 
   it("leaves groups over 10, and tours without private rates, to be quoted", () => {

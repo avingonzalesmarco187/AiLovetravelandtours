@@ -173,7 +173,7 @@ export function PrivateRatesPanel() {
         <div>
           <h2 className="font-serif text-2xl text-white">Private tour prices</h2>
           <p className="mt-1 text-sm text-muted">
-            Per-person rates on the Tour Packages page, in this order. Changes show on the website
+            Group prices on the Tour Packages page, in this order. Changes show on the website
             straight away.
           </p>
         </div>

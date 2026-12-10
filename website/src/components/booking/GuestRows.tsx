@@ -9,7 +9,7 @@ import {
 import { cx } from "@shared/lib/classnames";
 import { pickOption } from "@website/lib/pickOption";
 import { AppButton } from "@shared/components/ui/AppButton";
-import { FIELD_INPUT, FormField } from "@shared/components/ui/FormField";
+import { FIELD_INPUT, FIELD_SELECT, FormField } from "@shared/components/ui/FormField";
 import type { BookingFormActions } from "@website/hooks/useBookingForm";
 import { REMOVE_ROW_BUTTON, ROW_CARD, ROW_TITLE } from "./bookingRowStyles";
 
@@ -74,7 +74,11 @@ export function GuestRows({ guests, errors, onChange, onAdd, onRemove }: GuestRo
                     value={guest.age}
                     aria-invalid={Boolean(errorFor("age"))}
                     aria-describedby={errorFor("age") ? errorId : undefined}
-                    onChange={(event) => onChange(index, "age", event.target.value)}
+                    pattern="[0-9]*"
+                    /* Digits only. Letters and symbols just don't get typed in. */
+                    onChange={(event) =>
+                      onChange(index, "age", event.target.value.replace(/\D/g, ""))
+                    }
                     className={cx(FIELD_INPUT, invalidClass)}
                   />
                 )}
@@ -87,7 +91,7 @@ export function GuestRows({ guests, errors, onChange, onAdd, onRemove }: GuestRo
                     onChange={(event) =>
                       onChange(index, "gender", pickOption(GENDERS, event.target.value))
                     }
-                    className={cx(FIELD_INPUT, "cursor-pointer", invalidClass)}
+                    className={cx(FIELD_INPUT, FIELD_SELECT, invalidClass)}
                   >
                     <option value="">Select gender</option>
                     {GENDERS.map((gender) => (

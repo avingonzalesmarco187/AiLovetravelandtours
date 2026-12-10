@@ -14,8 +14,11 @@ export function groupSizeFor(guestCount: number): GroupSize | null {
   return null;
 }
 
-/* Per person price for this group. Null if the group's too big and we have to quote it. */
-export function privatePricePerPax(rate: PrivateTourRate, guestCount: number): number | null {
+/*
+  What the whole group pays for this private tour. The price list has one price per group size, and
+  that's the total for the group, not per guest. Null if the group's too big and we quote it.
+*/
+export function privateGroupPrice(rate: PrivateTourRate, guestCount: number): number | null {
   const size = groupSizeFor(guestCount);
   return size ? rate.ratesPerPax[size] : null;
 }

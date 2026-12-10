@@ -5,6 +5,7 @@ import {
   calculateBookingTotal,
   priceTourBookings,
 } from "@website/domain/use-cases/calculateBookingTotal";
+import { privateGroupPrice } from "@website/domain/use-cases/privateTourPrice";
 import { bookingSubject, summarizeBooking } from "@website/domain/use-cases/summarizeBooking";
 import { SITE_INFO } from "@website/data/content/siteInfo";
 import { formatPeso } from "@shared/lib/formatPeso";
@@ -61,6 +62,7 @@ export function BookingModal({
   const { state, submit } = useBookingSubmit();
 
   const guestCount = values.guests.length;
+  const guestLabel = `${guestCount} guest${guestCount === 1 ? "" : "s"}`;
   const pricedTours = priceTourBookings(values.tours, catalogue, guestCount, privateRates);
   const request: BookingRequest = {
     values,
@@ -71,10 +73,22 @@ export function BookingModal({
   const headline = pricedTours[0];
   const headlineTour = headline?.tour ?? tour;
   const subtitle = isPrivateOnly
-    ? headline?.pricePerPax != null
-      ? `Private tour · ${formatPeso(headline.pricePerPax)} php/Pax for ${guestCount} guest${guestCount === 1 ? "" : "s"}`
-      : "Private tour · price per person drops as your group grows"
+    ? headline?.subtotal != null
+      ? `Private tour · ${formatPeso(headline.subtotal)} for ${guestLabel}`
+      : "Private tour · one price for your whole group"
     : `${formatPeso(headlineTour.pricePerPax)} php/Pax · Pick-up ${headlineTour.pickupWindow}`;
+
+  /*
+    Private tours have one price for the whole group, picked by group size. The dropdown shows the
+    price for the group as it is right now, the same one the total uses.
+  */
+  const privateOptionLabel = (option: TourPackage) => {
+    const rate = privateRates?.find((candidate) => candidate.id === option.id);
+    const price = rate ? privateGroupPrice(rate, guestCount) : null;
+    return price === null
+      ? `${option.name} — price quoted by our team`
+      : `${option.name} — ${formatPeso(price)} for ${guestLabel}`;
+  };
 
   const handleSubmit = () => {
     const isValid = validate(todayIsoDate());
@@ -120,6 +134,7 @@ export function BookingModal({
             errors={errors}
             catalogue={catalogue}
             isPrivateOnly={isPrivateOnly}
+            tourOptionLabel={isPrivateOnly ? privateOptionLabel : undefined}
             actions={actions}
             isSubmitting={state.status === "loading"}
             onSubmit={handleSubmit}

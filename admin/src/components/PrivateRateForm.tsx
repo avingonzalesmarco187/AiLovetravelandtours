@@ -56,7 +56,7 @@ export function PrivateRateForm({ initial, sortOrder, onSaved, onCancel }: Priva
 
       <fieldset>
         <legend className={FIELD_LABEL}>
-          Price per person (₱) by group size <span className="text-danger">*</span>
+          Price for the whole group (₱) by group size <span className="text-danger">*</span>
         </legend>
         <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {GROUP_SIZES.map((size) => (

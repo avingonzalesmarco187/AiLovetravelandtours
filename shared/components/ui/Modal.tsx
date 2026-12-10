@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useEffectEvent, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { cx } from "@shared/lib/classnames";
 import { useBodyScrollLock } from "@shared/hooks/useBodyScrollLock";
 
@@ -15,6 +16,7 @@ export interface ModalProps {
 /*
   Accessible dialog. Closes on Escape, clicking the backdrop or the ✕. Locks page scroll and puts
   focus back where it was. Animates in when it mounts or opens, and out when it closes.
+  Rendered straight into <body> so the page's sticky header can never cover it.
 */
 export function Modal({
   isOpen,
@@ -46,7 +48,7 @@ export function Modal({
     };
   }, [isOpen]);
 
-  return (
+  return createPortal(
     <div
       inert={!isOpen}
       onClick={(event) => event.target === event.currentTarget && onClose()}
@@ -62,7 +64,7 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cx(
-          "relative max-h-[92vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl border border-gold/40 bg-linear-170 from-[#1c1810] to-[#0f0d09] to-60% shadow-[0_40px_100px_rgb(0_0_0/0.7)] transition-[translate,scale] duration-500 ease-luxe outline-none",
+          "relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-gold/40 bg-linear-170 from-[#1c1810] to-[#0f0d09] to-60% shadow-[0_40px_100px_rgb(0_0_0/0.7)] transition-[translate,scale] duration-500 ease-luxe outline-none",
           isOpen
             ? "translate-y-0 scale-100 starting:translate-y-10 starting:scale-95"
             : "translate-y-10 scale-95",
@@ -79,7 +81,7 @@ export function Modal({
 
         <header
           className={cx(
-            "rounded-t-3xl border-b border-gold/20 bg-linear-135 from-gold/12 to-transparent to-60% px-6 pt-8 pr-16 pb-6 sm:px-8 sm:pr-16",
+            "shrink-0 border-b border-gold/20 bg-linear-135 from-gold/12 to-transparent to-60% px-6 pt-8 pr-16 pb-6 sm:px-8 sm:pr-16",
             hideHeader && "sr-only",
           )}
         >
@@ -93,8 +95,12 @@ export function Modal({
           )}
         </header>
 
-        <div className="px-6 pt-8 pb-10 sm:px-8">{children}</div>
+        {/* Only the content scrolls, so the title and ✕ always stay in view */}
+        <div className="min-h-0 flex-1 scrollbar-gold overflow-y-auto overscroll-contain px-6 pt-8 pb-10 sm:px-8">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

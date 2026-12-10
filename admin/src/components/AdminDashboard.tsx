@@ -14,7 +14,7 @@ import { TourPackagesPanel } from "./TourPackagesPanel";
 
 const TABS: Record<AdminTab, { label: string; hint: string }> = {
   "tour-packages": { label: "Tour packages", hint: "Joiner tours: prices, stops, photos" },
-  "private-tours": { label: "Private tour prices", hint: "Per-person rates by group size" },
+  "private-tours": { label: "Private tour prices", hint: "Group prices by group size" },
   offers: { label: "Offers", hint: "Vans, ferry tickets, extra services" },
   destinations: { label: "Destinations", hint: "Coron's most beautiful places" },
   "review-screenshots": { label: "Review screenshots", hint: "Shown on the home page review ring" },

@@ -35,9 +35,6 @@ export const ISSUED_EQUIPMENT = [
   "GoPro Battery & Charger",
   "Dry Bag",
   "Other",
-  "Additional Item 1",
-  "Additional Item 2",
-  "Additional Item 3",
 ] as const;
 export type IssuedEquipment = (typeof ISSUED_EQUIPMENT)[number];
 
@@ -108,7 +105,7 @@ export interface PricedTourBooking {
   tour: TourPackage;
   tourDate: string;
   bookingType: BookingType;
-  /* Per person price we used. For private tours it depends on the group size. */
+  /* Per person price for joiners. Null for private tours, they pay one price for the whole group. */
   pricePerPax: number | null;
   subtotal: number | null;
 }

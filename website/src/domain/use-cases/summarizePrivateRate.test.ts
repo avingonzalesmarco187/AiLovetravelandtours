@@ -21,10 +21,6 @@ describe("summarizePrivateRate", () => {
     expect(summary.fromPrice).toBe(1600);
   });
 
-  it("works out the saving versus going solo", () => {
-    expect(summary.maxSavingsPercent).toBe(57);
-  });
-
   it("sizes each bar against the solo price, in group-size order", () => {
     expect(summary.lines.map((line) => line.size)).toEqual([
       "1 pax",

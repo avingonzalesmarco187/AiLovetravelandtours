@@ -17,10 +17,9 @@ export interface PrivateTourRateCardProps {
 /* One delay per group size so the bars grow in one after the other. */
 const BAR_DELAY = ["delay-150", "delay-225", "delay-300", "delay-375", "delay-450"] as const;
 
-/* One private tour: from price, a price bar per group size, and how much a group saves. */
+/* One private tour: from price and a price bar per group size. Prices are for the whole group. */
 export function PrivateTourRateCard({ rate, number, isActive, onBook }: PrivateTourRateCardProps) {
-  const { fromPrice, maxSavingsPercent, lines } = summarizePrivateRate(rate);
-  const largestGroup = lines.at(-1)?.size ?? "";
+  const { fromPrice, lines } = summarizePrivateRate(rate);
 
   return (
     <article
@@ -62,11 +61,11 @@ export function PrivateTourRateCard({ rate, number, isActive, onBook }: PrivateT
       <p className="relative mt-6 text-xs tracking-[0.16em] text-muted uppercase">From</p>
       <p className="relative text-gold-gradient font-serif text-4xl">
         {formatPeso(fromPrice)}
-        <span className="ml-1 font-sans text-sm text-muted">/ pax</span>
+        <span className="ml-1 font-sans text-sm text-muted">/ group</span>
       </p>
 
-      <ul className="relative mt-6 space-y-3" aria-label={`${rate.tour} rates per person`}>
-        {lines.map(({ size, pricePerPax, shareOfSoloPrice }, index) => (
+      <ul className="relative mt-6 space-y-3" aria-label={`${rate.tour} prices per group size`}>
+        {lines.map(({ size, price, shareOfSoloPrice }, index) => (
           <li
             key={size}
             className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-4 text-sm"
@@ -81,13 +80,13 @@ export function PrivateTourRateCard({ rate, number, isActive, onBook }: PrivateT
                 style={{ width: isActive ? `${shareOfSoloPrice}%` : "0%" }}
               />
             </span>
-            <span className="text-parchment tabular-nums">{formatPeso(pricePerPax)}</span>
+            <span className="text-parchment tabular-nums">{formatPeso(price)}</span>
           </li>
         ))}
       </ul>
 
       <p className="relative mt-6 rounded-2xl border border-gold/25 bg-gold/8 px-4 py-2 text-center text-xs text-gold-pale">
-        Save up to {maxSavingsPercent}% per person with {largestGroup}
+        One price for your whole group
       </p>
 
       <AppButton

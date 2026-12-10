@@ -6,7 +6,7 @@ import type {
 } from "@website/domain/entities/Booking";
 import type { PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
 import type { TourPackage } from "@shared/domain/entities/TourPackage";
-import { privatePricePerPax } from "./privateTourPrice";
+import { privateGroupPrice } from "./privateTourPrice";
 
 /*
   Price for one tour. Joiners pay per person times guests. Private tours return null since our team
@@ -23,9 +23,9 @@ export function priceTourLine(
 
 /*
   Matches each tour line to its package and works out the price. Joiners pay the package price per
-  person. A private booking for a tour in privateRates (same id) pays the group size price. Any
-  other private booking gets quoted by our team. Lines without a tour or booking type yet are
-  skipped.
+  person. A private booking for a tour in privateRates (same id) pays one price for the whole group,
+  picked by group size. Any other private booking gets quoted by our team. Lines without a tour or
+  booking type yet are skipped.
 */
 export function priceTourBookings(
   lines: readonly TourBookingLine[],
@@ -34,21 +34,25 @@ export function priceTourBookings(
   privateRates: readonly PrivateTourRate[] = [],
 ): PricedTourBooking[] {
   const guests = Math.max(0, Math.trunc(guestCount));
-  return lines.flatMap((line) => {
+  return lines.flatMap((line): PricedTourBooking[] => {
     const tour = catalogue.find((candidate) => candidate.id === line.tourId);
     if (!tour || line.bookingType === "") return [];
 
-    let pricePerPax: number | null = tour.pricePerPax;
     if (line.bookingType === "Private") {
       const rate = privateRates.find((candidate) => candidate.id === tour.id);
-      pricePerPax = rate ? privatePricePerPax(rate, guests) : null;
+      const subtotal = rate ? privateGroupPrice(rate, guests) : null;
+      return [
+        {
+          tour,
+          tourDate: line.tourDate,
+          bookingType: line.bookingType,
+          pricePerPax: null,
+          subtotal,
+        },
+      ];
     }
-    const subtotal =
-      pricePerPax === null
-        ? null
-        : line.bookingType === "Private"
-          ? pricePerPax * guests
-          : priceTourLine(pricePerPax, line.bookingType, guests);
+    const pricePerPax = tour.pricePerPax;
+    const subtotal = priceTourLine(pricePerPax, line.bookingType, guests);
     return [
       { tour, tourDate: line.tourDate, bookingType: line.bookingType, pricePerPax, subtotal },
     ];

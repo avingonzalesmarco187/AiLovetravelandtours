@@ -30,9 +30,11 @@ export function BookingTotalCard({ tours, guestCount, total }: BookingTotalCardP
             {tours.map(({ tour, bookingType, pricePerPax, subtotal }, index) => (
               <li key={`${tour.id}-${index}`}>
                 {tour.name} ({bookingType}) ·{" "}
-                {subtotal === null || pricePerPax === null
+                {subtotal === null
                   ? "quoted by our team"
-                  : `${formatPeso(pricePerPax)} × ${guestLabel}`}
+                  : pricePerPax === null
+                    ? `${formatPeso(subtotal)} for the group of ${guestCount}`
+                    : `${formatPeso(pricePerPax)} × ${guestLabel}`}
               </li>
             ))}
           </ul>

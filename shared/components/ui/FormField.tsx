@@ -4,6 +4,9 @@ import { cx } from "@shared/lib/classnames";
 export const FIELD_INPUT =
   "w-full rounded-xl border bg-ink/65 px-4 py-2 text-sm leading-8 text-cream transition-[border-color,box-shadow] duration-300 [color-scheme:dark] placeholder:text-muted/60 focus:border-gold focus:shadow-[0_0_0_3px_rgb(212_175_55/0.18)] focus:outline-none";
 
+/* Add to FIELD_INPUT on a select so it's as tall as the text boxes. */
+export const FIELD_SELECT = "field-select";
+
 export const FIELD_TEXTAREA = "min-h-24 resize-y py-3 leading-6";
 
 export const FIELD_LABEL = "text-xs font-semibold tracking-[0.08em] text-gold-light uppercase";

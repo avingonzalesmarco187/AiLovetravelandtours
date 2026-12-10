@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
-import { groupSizeFor, privatePricePerPax, privateRateAsTour } from "./privateTourPrice";
+import { groupSizeFor, privateGroupPrice, privateRateAsTour } from "./privateTourPrice";
 
 const RATE: PrivateTourRate = {
   id: "r1",
@@ -35,11 +35,11 @@ describe("groupSizeFor", () => {
   });
 });
 
-describe("privatePricePerPax", () => {
+describe("privateGroupPrice", () => {
   it("reads the price for the group size", () => {
-    expect(privatePricePerPax(RATE, 1)).toBe(3700);
-    expect(privatePricePerPax(RATE, 7)).toBe(1800);
-    expect(privatePricePerPax(RATE, 12)).toBeNull();
+    expect(privateGroupPrice(RATE, 1)).toBe(3700);
+    expect(privateGroupPrice(RATE, 7)).toBe(1800);
+    expect(privateGroupPrice(RATE, 12)).toBeNull();
   });
 });
 

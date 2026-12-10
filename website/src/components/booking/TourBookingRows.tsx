@@ -13,19 +13,25 @@ import { formatPeso } from "@shared/lib/formatPeso";
 import { pickOption } from "@website/lib/pickOption";
 import { todayIsoDate } from "@shared/lib/todayIsoDate";
 import { AppButton } from "@shared/components/ui/AppButton";
-import { FIELD_INPUT, FormField } from "@shared/components/ui/FormField";
+import { FIELD_INPUT, FIELD_SELECT, FormField } from "@shared/components/ui/FormField";
 import type { BookingFormActions } from "@website/hooks/useBookingForm";
 import { REMOVE_ROW_BUTTON, ROW_CARD, ROW_TITLE } from "./bookingRowStyles";
 
 export interface TourBookingRowsProps {
   lines: readonly TourBookingLine[];
   catalogue: readonly TourPackage[];
-  /* Private tours only. Type is always Private and prices are from prices. */
+  /* Private tours only. Type is always Private. */
   isPrivateOnly?: boolean;
+  /* Text for each tour in the dropdown. Without it we show the package price per person. */
+  tourOptionLabel?: (tour: TourPackage) => string;
   errors: BookingErrors;
   onChange: BookingFormActions["setTourLine"];
   onAdd: () => void;
   onRemove: (index: number) => void;
+}
+
+function packageOptionLabel(tour: TourPackage): string {
+  return `${tour.name} — ${formatPeso(tour.pricePerPax)}/pax`;
 }
 
 /* Date, tour and booking type for each tour in the booking, plus add and remove. */
@@ -33,6 +39,7 @@ export function TourBookingRows({
   lines,
   catalogue,
   isPrivateOnly = false,
+  tourOptionLabel = packageOptionLabel,
   errors,
   onChange,
   onAdd,
@@ -73,13 +80,12 @@ export function TourBookingRows({
                     aria-invalid={Boolean(errorFor("tourId"))}
                     aria-describedby={errorFor("tourId") ? errorId : undefined}
                     onChange={(event) => onChange(index, "tourId", event.target.value)}
-                    className={cx(FIELD_INPUT, "cursor-pointer", invalidClass)}
+                    className={cx(FIELD_INPUT, FIELD_SELECT, invalidClass)}
                   >
                     <option value="">Select tour</option>
                     {catalogue.map((tour) => (
                       <option key={tour.id} value={tour.id}>
-                        {tour.name} — {isPrivateOnly ? "from " : ""}
-                        {formatPeso(tour.pricePerPax)}/pax
+                        {tourOptionLabel(tour)}
                       </option>
                     ))}
                   </select>
@@ -109,7 +115,7 @@ export function TourBookingRows({
                     onChange={(event) =>
                       onChange(index, "bookingType", pickOption(bookingTypes, event.target.value))
                     }
-                    className={cx(FIELD_INPUT, "cursor-pointer", invalidClass)}
+                    className={cx(FIELD_INPUT, FIELD_SELECT, invalidClass)}
                   >
                     {!isPrivateOnly && <option value="">Select type</option>}
                     {bookingTypes.map((type) => (

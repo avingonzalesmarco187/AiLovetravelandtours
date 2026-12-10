@@ -3,7 +3,7 @@ export const GROUP_SIZES = ["1 pax", "2-3 pax", "4-5 pax", "6-8 pax", "9-10 pax"
 
 export type GroupSize = (typeof GROUP_SIZES)[number];
 
-/* A private tour with a per person price for each group size. */
+/* A private tour with one price for the whole group, for each group size. */
 export interface PrivateTourRate {
   /* Stable id, like coron-town-tour, or a UUID from the database. */
   id: string;
