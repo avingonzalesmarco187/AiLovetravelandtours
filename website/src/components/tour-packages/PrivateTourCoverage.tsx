@@ -30,7 +30,7 @@ const DASH_ICON = (
   </svg>
 );
 
-/* What a private tour includes and what it doesn't. */
+/* What a private tour includes and what it does not. */
 export function PrivateTourCoverage() {
   return (
     <section className="border-b border-hairline py-16 md:py-24 xl:py-32">

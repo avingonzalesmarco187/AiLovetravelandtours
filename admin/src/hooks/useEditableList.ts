@@ -3,11 +3,11 @@ import { type AsyncState, toError } from "@shared/types/asyncState";
 
 export interface EditableList<TItem> {
   state: AsyncState<TItem[]>;
-  /* Reload the list, after a save or a retry. The old list stays on screen meanwhile. */
+  /* Reloads the list after a save or a retry. The current list stays visible while loading. */
   reload: () => void;
 }
 
-/* Loads one of the dashboard lists and tracks loading, error and success. */
+/* Loads one dashboard list and tracks its loading, error and success states. */
 export function useEditableList<TItem>(source: {
   getAll(): Promise<TItem[]>;
 }): EditableList<TItem> {

@@ -13,7 +13,7 @@ import { isRecord, readNumber, readString } from "@shared/lib/jsonGuards";
 
 /*
   Converts database rows (snake_case, see admin/backend/schema.sql) to the app's types and back.
-  Each field is checked, and a broken row gets skipped instead of showing up half empty.
+  Every field is validated, and invalid rows are skipped instead of being shown incomplete.
 */
 
 export const TABLES = {
@@ -79,7 +79,7 @@ function _readPhotos(value: unknown): TourPhoto[] {
   });
 }
 
-/* Parsed rows in order, broken ones dropped. */
+/* Parsed rows in their original order, with invalid rows removed. */
 export function parseRows<TEntity>(
   rows: unknown,
   parse: (row: unknown) => TEntity | null,
@@ -135,7 +135,7 @@ export function parsePrivateTourRateRow(row: unknown): PrivateTourRate | null {
   const ratesPerPax = {} as Record<GroupSize, number>;
   for (const size of GROUP_SIZES) {
     const rate = readNumber(rates[size]);
-    /* Every group size needs a price, otherwise the card would say ₱NaN. */
+    /* Every group size needs a price, otherwise the card would display ₱NaN. */
     if (rate === undefined) return null;
     ratesPerPax[size] = rate;
   }
@@ -157,7 +157,7 @@ export function parseDestinationRow(row: unknown): Destination | null {
   const id = readString(row.id);
   const name = readString(row.name);
   const image = readString(row.image);
-  /* No photo, no destination. It wouldn't look right without one. */
+  /* A destination without a photo is skipped because it cannot be displayed properly. */
   if (!id || !name || !image) return null;
   return {
     id,
@@ -211,7 +211,7 @@ export function toReviewScreenshotRow(draft: ReviewScreenshotDraft): ReviewScree
   };
 }
 
-/* Folders the dashboard uploads to. Keep this in sync with ImageFolder. */
+/* Folders the dashboard uploads to. Keep in sync with ImageFolder. */
 const UPLOAD_FOLDERS = [
   "tour-photos/",
   "review-screenshots/",
@@ -220,8 +220,8 @@ const UPLOAD_FOLDERS = [
 ];
 
 /*
-  Storage path of an uploaded image from its path or public URL. Undefined for anything else, like
-  the site's own photos in images/packages/, which we never delete.
+  Storage path of an uploaded image, from its path or public URL. Returns undefined for any other
+  image, such as the site's own photos in images/packages/, which are never deleted.
 */
 export function storagePathFromUrl(
   pathOrUrl: string,

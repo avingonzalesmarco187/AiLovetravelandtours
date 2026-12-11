@@ -22,19 +22,19 @@ import { usePrefersReducedMotion } from "@shared/hooks/usePrefersReducedMotion";
 import { PrivateToursSectionHeading } from "./PrivateToursSectionHeading";
 import { PrivateTourRateCard } from "./PrivateTourRateCard";
 
-/* How quickly it settles on a card, in ms. Lower is snappier. */
+/* Time to settle on a card, in ms. Lower values feel more responsive. */
 const SETTLE_MS = 180;
-/* How far you have to move before it counts as a drag, so taps and the Book button still work. */
+/* Minimum movement before input counts as a drag, so taps and the Book button still work. */
 const DRAG_THRESHOLD_PX = 6;
-/* How far a flick carries on, in ms worth of its release speed. */
+/* How far a flick continues, in milliseconds of its release speed. */
 const FLICK_CARRY_MS = 260;
-/* A flick never moves more than this many cards. */
+/* Maximum number of cards a single flick can move. */
 const MAX_FLICK_CARDS = 3;
-/* Same breakpoint as Tailwind's sm. That's where the side cards spread out. */
+/* Same breakpoint as Tailwind's sm, where the side cards spread out. */
 const WIDE_QUERY = "(min-width: 640px)";
 
 const ROUND_BUTTON =
-  "grid size-12 shrink-0 place-items-center rounded-full border border-gold/45 text-lg text-gold transition-all duration-300 ease-luxe hover:-translate-y-0.5 hover:border-gold hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-95";
+  "grid size-12 shrink-0 place-items-center rounded-full border border-gold/45 text-lg text-gold transition-all duration-150 hover:-translate-y-0.5 active:scale-90 hover:border-gold hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-95";
 
 interface Drag {
   pointerId: number;
@@ -42,11 +42,19 @@ interface Drag {
   startPosition: number;
   lastX: number;
   lastTime: number;
-  /* Cards per ms. Positive goes towards the next card. */
+  /* Cards per millisecond. Positive values move towards the next card. */
   velocity: number;
 }
 
-/* Private tours section: the heading, then the carousel once the rates load. */
+function _setIfChanged(
+  card: HTMLElement,
+  property: "filter" | "zIndex" | "pointerEvents",
+  value: string,
+): void {
+  if (card.style[property] !== value) card.style[property] = value;
+}
+
+/* Private tours section: the heading, followed by the carousel once the rates have loaded. */
 export function PrivateToursCarousel() {
   const { state, retry } = usePrivateTourRates();
 
@@ -95,12 +103,13 @@ export function PrivateToursCarousel() {
 }
 
 /*
-  Private tour rates as a 3D fan of cards. The cards follow your finger or mouse while dragging,
-  keep gliding after a flick and settle on the nearest card. It also turns by itself every few
-  seconds, and the arrows, dots, arrow keys or tapping a side card turn it too. Auto turning stops
-  on hover, keyboard focus, off screen, while dragging and while the booking form is open.
+  Private tour rates shown as a 3D fan of cards. The cards follow the finger or mouse while
+  dragging, continue after a flick and settle on the nearest card. The carousel also advances
+  automatically every few seconds, and the arrows, dots, arrow keys or a tap on a side card rotate
+  it as well. Automatic rotation pauses on hover, on keyboard focus, when off screen, while dragging
+  and while the booking form is open.
 
-  Card positions are set directly every frame, no React re-render.
+  Card positions are set directly on every frame without re-rendering React.
 */
 function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
   const count = rates.length;
@@ -112,15 +121,13 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
   const [isPausedByUser, setIsPausedByUser] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocusInside, setHasFocusInside] = useState(false);
-  /*
-    Keep the booked tour after closing so the dialog can animate out with its content still there.
-  */
+  /* Keeps the booked tour after closing, so the dialog can animate out with its content intact. */
   const [bookedRate, setBookedRate] = useState<PrivateTourRate | null>(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
-  /* Goes up on every Book Now. New key means the booking form remounts empty. */
+  /* Incremented on every Book Now. A new key remounts the booking form with empty fields. */
   const [bookingSession, setBookingSession] = useState(0);
 
-  /* Animation state the frame loop reads without causing re-renders. */
+  /* Animation state read by the frame loop without triggering re-renders. */
   const motion = useRef({
     position: 0,
     target: 0,
@@ -146,17 +153,25 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
     cardRefs.current.forEach((card, index) => {
       if (!card) return;
       const pose = fanPose(circularOffset(index, state.position, count), state.isWide);
-      card.style.transform = `translateX(${pose.xPercent}%) rotateY(${pose.rotateYDeg}deg) scale(${pose.scale})`;
-      card.style.opacity = String(pose.opacity);
-      card.style.filter = pose.brightness < 1 ? `brightness(${pose.brightness})` : "";
-      card.style.zIndex = String(pose.zIndex);
-      card.style.pointerEvents = pose.opacity < 0.05 ? "none" : "auto";
+      card.style.transform = `translateX(${pose.xPercent.toFixed(2)}%) rotateY(${pose.rotateYDeg.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`;
+      card.style.opacity = pose.opacity.toFixed(3);
+      /*
+        These properties are more expensive for the browser to update, so they are only written when
+        their value changes.
+      */
+      _setIfChanged(
+        card,
+        "filter",
+        pose.brightness < 0.995 ? `brightness(${pose.brightness.toFixed(2)})` : "",
+      );
+      _setIfChanged(card, "zIndex", String(pose.zIndex));
+      _setIfChanged(card, "pointerEvents", pose.opacity < 0.05 ? "none" : "auto");
     });
     state.painted = state.position;
     setActiveIndex(frontCard(state.position, count));
   }, [count]);
 
-  /* Side cards spread out more from tablet size up. */
+  /* Side cards spread out further from tablet size upwards. */
   useEffect(() => {
     const query = window.matchMedia(WIDE_QUERY);
     const update = () => {
@@ -168,7 +183,7 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
     return () => query.removeEventListener("change", update);
   }, [paint]);
 
-  /* Frame loop. Glide to the target card, except while a finger is holding the cards. */
+  /* Frame loop. Glides to the target card, except while the cards are being held. */
   useEffect(() => {
     if (!isOnScreen) return;
     const state = motion.current;
@@ -211,7 +226,7 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
     setIsBookingOpen(true);
   };
 
-  /* How many px a finger moves to shift one card. */
+  /* Pixels of pointer movement that shift the carousel by one card. */
   const pixelsPerCard = () => {
     const width = cardRefs.current[0]?.offsetWidth ?? 320;
     return width * (motion.current.isWide ? 0.72 : 0.64);
@@ -244,7 +259,7 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     const perCard = pixelsPerCard();
-    /* Dragging right brings the left card to the front. */
+    /* Dragging to the right brings the left card to the front. */
     state.position = drag.startPosition - distance / perCard;
     state.target = state.position;
     const elapsed = Math.max(1, event.timeStamp - drag.lastTime);
@@ -259,7 +274,7 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
     if (!drag || drag.pointerId !== event.pointerId) return;
     state.drag = null;
     if (!state.didDrag) return;
-    /* Finger held still before letting go, so don't fling the cards. */
+    /* The pointer was held still before release, so no flick is applied. */
     const velocity = event.timeStamp - drag.lastTime > 80 ? 0 : drag.velocity;
     const carried = Math.max(
       -MAX_FLICK_CARDS,
@@ -283,16 +298,19 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
         role="region"
         aria-roledescription="carousel"
         aria-label="Private tour rates"
-        /* Only pause on hover for a real mouse. On phones a tap "enters" but never leaves. */
+        /*
+          Pause on hover only for a real mouse. On touch screens a tap triggers enter but never
+          leave.
+        */
         onPointerEnter={(event) => setIsHovered(event.pointerType === "mouse")}
         onPointerLeave={() => setIsHovered(false)}
-        /* Only pause for keyboard focus. Clicking an arrow shouldn't stop it turning. */
+        /* Pause only for keyboard focus. Clicking an arrow should not stop the rotation. */
         onFocus={(event) => setHasFocusInside(event.target.matches(":focus-visible"))}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setHasFocusInside(false);
         }}
       >
-        {/* Every card sits in the same grid cell and gets moved into place each frame */}
+        {/* All cards share the same grid cell and are positioned on every frame */}
         <div
           ref={stageRef}
           tabIndex={0}
@@ -302,7 +320,7 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
-          /* Ending a drag on top of a button shouldn't press it. */
+          /* Releasing a drag over a button must not trigger it. */
           onClickCapture={(event) => {
             if (!motion.current.didDrag) return;
             motion.current.didDrag = false;
@@ -364,14 +382,14 @@ function RatesCarousel({ rates }: { rates: readonly PrivateTourRate[] }) {
                   aria-current={index === activeIndex}
                   onClick={() => goTo(index)}
                   className={cx(
-                    "h-2 rounded-full transition-all duration-500 ease-luxe focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+                    "h-2 rounded-full transition-all duration-300 ease-luxe focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
                     index === activeIndex ? "w-8 bg-gold" : "w-2 bg-gold/30 hover:bg-gold/60",
                   )}
                 />
               ))}
             </div>
 
-            {/* Fills up over 5 s, then the carousel turns. Pausing freezes it. */}
+            {/* Fills over 5 seconds, then the carousel advances. Pausing freezes the progress. */}
             {canAutoPlay && (
               <div aria-hidden className="h-0.5 w-32 overflow-hidden rounded-full bg-hairline">
                 <span

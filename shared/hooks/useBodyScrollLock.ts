@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-/* Stops the page behind a modal from scrolling while isLocked is true. */
+/* Prevents the page behind a modal from scrolling while isLocked is true. */
 export function useBodyScrollLock(isLocked: boolean): void {
   useEffect(() => {
     if (!isLocked) return;
@@ -8,7 +8,7 @@ export function useBodyScrollLock(isLocked: boolean): void {
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
 
     document.body.style.overflow = "hidden";
-    /* Stop the layout jumping when the scrollbar goes away. */
+    /* Prevents a layout shift when the scrollbar disappears. */
     if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
 
     return () => {

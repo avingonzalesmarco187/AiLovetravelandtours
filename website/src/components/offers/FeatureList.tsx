@@ -5,7 +5,7 @@ export interface FeatureListProps {
   features: IconLabel[];
 }
 
-/* Row of small gold pills, like "❄ Air-conditioned". */
+/* Row of small gold pills, for example "❄ Air-conditioned". */
 export function FeatureList({ features }: FeatureListProps) {
   return (
     <ul className="flex flex-wrap gap-2">

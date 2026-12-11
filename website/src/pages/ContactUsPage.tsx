@@ -60,7 +60,7 @@ export function ContactUsPage() {
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
-              className="h-80 w-full rounded-xl border-0 md:h-112"
+              className="h-112 w-full rounded-xl border-0 md:h-160"
             />
           </Reveal>
         </Container>

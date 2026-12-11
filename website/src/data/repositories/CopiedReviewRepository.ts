@@ -10,13 +10,13 @@ export interface CopiedReviewRepositoryConfig {
   copy: { rating: number; totalReviews: number; reviews: readonly CopiedReview[] };
   mapsUrl: string;
   writeReviewUrl: string;
-  /* Today's date, for "2 weeks ago". Passed in so tests can pin it. */
+  /* Today's date, used for relative times such as "2 weeks ago". Injected so tests can fix it. */
   now?: () => Date;
 }
 
 /*
-  Reviews copied by hand from the Google listing (data/content/googleReviews.ts). Last fallback, so
-  the site has real reviews even before the automatic download is set up.
+  Reviews copied manually from the Google listing (data/content/googleReviews.ts). Used as the final
+  fallback, so the site shows real reviews before the automatic download is set up.
 */
 export class CopiedReviewRepository implements ReviewRepository {
   private readonly config: CopiedReviewRepositoryConfig;

@@ -1,14 +1,14 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 interface UseInViewOptions {
-  /* How much of the element has to be visible, 0 to 1. */
+  /* Fraction of the element that must be visible, from 0 to 1. */
   threshold?: number;
   rootMargin?: string;
 }
 
 /*
-  Turns true the first time the element scrolls into view and stays true, for one time animations.
-  Uses IntersectionObserver so nothing runs on every scroll.
+  Becomes true the first time the element scrolls into view and stays true. Intended for one-time
+  animations. Uses IntersectionObserver, so no code runs on every scroll event.
 */
 export function useInView<TElement extends Element>({
   threshold = 0.12,

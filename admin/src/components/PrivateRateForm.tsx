@@ -8,14 +8,16 @@ import { fromRateDraft, type PrivateRateDraft, toRateDraft } from "@admin/lib/pr
 import { AdminNotice, type Notice } from "./AdminNotice";
 
 export interface PrivateRateFormProps {
-  /* Pass a tour to edit it, or nothing to add a new one. */
+  /* Pass an existing tour to edit it, or leave empty to create a new one. */
   initial?: PrivateTourRate;
   sortOrder: number;
   onSaved: (tour: string) => void;
   onCancel: () => void;
 }
 
-/* Form for adding or editing a private tour: name, price per group size, best value badge. */
+/*
+  Form for adding or editing a private tour: name, price per group size and the best value badge.
+*/
 export function PrivateRateForm({ initial, sortOrder, onSaved, onCancel }: PrivateRateFormProps) {
   const { privateTourRates } = useAdminServices();
   const [draft, setDraft] = useState<PrivateRateDraft>(() => toRateDraft(initial));

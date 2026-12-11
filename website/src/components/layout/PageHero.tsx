@@ -7,7 +7,7 @@ export interface PageHeroProps {
   children: ReactNode;
 }
 
-/* Title band at the top of the inner pages (About, Destinations, Contact). */
+/* Title banner at the top of the inner pages (About, Destinations, Contact). */
 export function PageHero({ title, children }: PageHeroProps) {
   return (
     <section className="relative overflow-hidden pt-24 pb-16 md:pt-32">

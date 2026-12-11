@@ -108,7 +108,7 @@ export function OffersPage() {
         <Container>
           <Reveal
             effect="zoom"
-            className="rounded-3xl border border-gold/18 bg-white/3 bg-[radial-gradient(ellipse_at_top,rgb(212_175_55/0.1),transparent_60%)] px-6 py-16 text-center shadow-[0_10px_40px_rgb(0_0_0/0.45)] backdrop-blur-lg sm:px-10"
+            className="rounded-3xl border border-gold/18 bg-white/3 bg-[radial-gradient(ellipse_at_top,rgb(212_175_55/0.1),transparent_60%)] px-6 py-16 text-center shadow-[0_10px_40px_rgb(0_0_0/0.45)] sm:px-10"
           >
             <h2 className="mb-4 text-3xl font-semibold text-white sm:text-4xl">
               Your Coron Adventure <span className="text-gold-gradient">Starts Here</span>

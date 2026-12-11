@@ -10,8 +10,8 @@ import {
 import { isRecord, readNumber, readString } from "@shared/lib/jsonGuards";
 
 /*
-  A row from public.offers (see admin/backend/schema.sql). Columns a kind doesn't use are left
-  empty.
+  A row from public.offers (see admin/backend/schema.sql). Columns that an offer type does not use
+  are left empty.
 */
 export interface OfferRow {
   id: string;
@@ -44,7 +44,7 @@ function _readKind(value: unknown): OfferKind | undefined {
   return OFFER_KINDS.find((kind) => kind === value);
 }
 
-/* Turns a row into an offer. Null if something the page needs is missing. */
+/* Converts a row into an offer. Returns null if a field required by the page is missing. */
 export function parseOfferRow(row: unknown): Offer | null {
   if (!isRecord(row)) return null;
   const id = readString(row.id);
@@ -60,7 +60,7 @@ export function parseOfferRow(row: unknown): Offer | null {
 
   switch (kind) {
     case "van": {
-      /* Van cards always show a price. */
+      /* Van offers always display a price. */
       if (price === undefined) return null;
       const badge = readString(row.badge);
       const van: VanOffer = {

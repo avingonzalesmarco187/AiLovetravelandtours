@@ -6,13 +6,13 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-/* Where npm run dev starts PHP. Vite forwards /api/* to it. */
+/* Address of the PHP server started by npm run dev. Vite forwards /api/* requests to it. */
 const PHP_DEV_ADDRESS = "127.0.0.1:8099";
 
 /*
-  Starts the website's PHP backend (website/backend/) alongside the dev server, so forms go through
-  the same /api/send-form.php as on Hostinger. For local mailbox settings use
-  website/backend/form-mail-config.php (it's git ignored), see website/backend/README.md.
+  Starts the website's PHP backend (website/backend/) together with the dev server, so forms use the
+  same /api/send-form.php as on Hostinger. Local mailbox settings go in
+  website/backend/form-mail-config.php, which is git-ignored. See website/backend/README.md.
 */
 function phpBackend(): Plugin {
   let php: ChildProcess | undefined;
@@ -43,19 +43,28 @@ function phpBackend(): Plugin {
 }
 
 /*
-  Serves the dashboard for its tab URLs (/admin/destinations etc.) in npm run dev and npm run
-  preview. Same job public/.htaccess does on Hostinger.
+  Serves the dashboard for its tab URLs (such as /admin/destinations) and the booking system for
+  its pages (such as /ailovebookingforecast/bookings/AL2612-00042) in npm run dev and npm run
+  preview. public/.htaccess does the same on Hostinger.
 */
 function adminTabPages(): Plugin {
   const rewrite = (base: string) => (request: { url?: string }, _: unknown, next: () => void) => {
     const adminPath = `${base}admin/`;
+    const forecastPath = `${base}ailovebookingforecast/`;
     const path = request.url?.split("?")[0] ?? "";
     /*
-      Just one extra path part with no dot, so /admin/destinations matches but /admin/src/main.tsx
-      doesn't.
+      Matches a single extra path segment without a dot, so /admin/destinations matches and
+      /admin/src/main.tsx does not.
     */
     if (path.startsWith(adminPath) && /^[\w-]+\/?$/.test(path.slice(adminPath.length))) {
       request.url = `${adminPath}index.html`;
+    }
+    /* Booking system pages can be several segments deep. Source files always contain a dot. */
+    if (
+      path.startsWith(forecastPath) &&
+      /^[\w-]+(\/[\w-]+)*\/?$/.test(path.slice(forecastPath.length))
+    ) {
+      request.url = `${forecastPath}index.html`;
     }
     next();
   };
@@ -75,21 +84,23 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), phpBackend(), adminTabPages()],
   resolve: {
     alias: {
-      /* The website, the dashboard, and the code they share. */
+      /* The website, the dashboard and their shared code. */
       "@website": fileURLToPath(new URL("./website/src", import.meta.url)),
       "@admin": fileURLToPath(new URL("./admin/src", import.meta.url)),
       "@shared": fileURLToPath(new URL("./shared", import.meta.url)),
+      "@forecast": fileURLToPath(new URL("./ailovebookingforecast/src", import.meta.url)),
     },
   },
   build: {
     rollupOptions: {
       /*
-        Two separate pages, the website and the dashboard at /admin/. Visitors never load the
-        dashboard code.
+        Three separate entry pages: the website, the dashboard at /admin/ and the booking system at
+        /ailovebookingforecast/. Visitors never download the dashboard or booking system code.
       */
       input: {
         site: fileURLToPath(new URL("./index.html", import.meta.url)),
         admin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
+        forecast: fileURLToPath(new URL("./ailovebookingforecast/index.html", import.meta.url)),
       },
     },
   },
@@ -99,8 +110,9 @@ export default defineConfig({
         target: `http://${PHP_DEV_ADDRESS}`,
         changeOrigin: true,
         /*
-          The PHP backend only accepts requests from its own site. In dev the page runs on
-          localhost:5173 and PHP on another port, so make local pages look same site. Dev only.
+          The PHP backend only accepts requests from its own site. In development the page runs on
+          localhost:5173 and PHP on a different port, so local pages are treated as the same site.
+          Development only.
         */
         configure: (proxy) =>
           proxy.on("proxyReq", (request) => {
@@ -117,6 +129,11 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["website/src/**/*.test.ts", "admin/src/**/*.test.ts", "shared/**/*.test.ts"],
+    include: [
+      "website/src/**/*.test.ts",
+      "admin/src/**/*.test.ts",
+      "ailovebookingforecast/src/**/*.test.ts",
+      "shared/**/*.test.ts",
+    ],
   },
 });

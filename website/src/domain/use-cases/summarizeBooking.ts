@@ -1,12 +1,12 @@
 import type { BookingRequest, BookingTotal, GuestDetails } from "@website/domain/entities/Booking";
 import { formatPeso } from "@shared/lib/formatPeso";
 
-/* Label and value pairs in the order the business wants to read them. */
+/* Label and value pairs, in the order the business prefers to read them. */
 export type BookingSummary = [label: string, value: string][];
 
 const EMPTY = "—";
 
-/* Writes the date out in full. Parsed as a local date so 2026-12-24 doesn't shift a day. */
+/* Formats the date in full. It is parsed as a local date so 2026-12-24 does not shift by a day. */
 export function formatTourDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(year ?? 0, (month ?? 1) - 1, day ?? 1);
@@ -42,16 +42,25 @@ function _describeGuest({ name, age, gender, nationality }: GuestDetails): strin
   return details.length > 0 ? `${name.trim()} — ${details.join(", ")}` : name.trim();
 }
 
-export function bookingSubject({ tours, guestCount }: BookingRequest): string {
+/* Adds the booking reference, such as [AL2612-00042], when the booking system saved the booking. */
+export function bookingSubject(
+  { tours, guestCount }: BookingRequest,
+  reference: string | null = null,
+): string {
   const [first, ...others] = tours;
   const tourLabel = first
     ? `${first.tour.name}${others.length > 0 ? ` + ${others.length} more` : ""}`
     : "Tour";
-  return `🌴 New Booking Request — ${tourLabel} (${guestCount} Pax)`;
+  const prefix = reference ? `[${reference}] ` : "";
+  return `${prefix}🌴 New Booking Request — ${tourLabel} (${guestCount} Pax)`;
 }
 
-/* Turns a booking into the lines of the email the business gets. */
-export function summarizeBooking(request: BookingRequest, submittedAt: Date): BookingSummary {
+/* Converts a booking into the lines of the email sent to the business. */
+export function summarizeBooking(
+  request: BookingRequest,
+  submittedAt: Date,
+  reference: string | null = null,
+): BookingSummary {
   const { values, tours, guestCount, total } = request;
 
   const tourLines = tours.map(({ tour, tourDate, bookingType, subtotal }) => {
@@ -60,6 +69,7 @@ export function summarizeBooking(request: BookingRequest, submittedAt: Date): Bo
   });
 
   return [
+    ...(reference ? ([["Booking Reference", reference]] as BookingSummary) : []),
     ["Guest Email Address", values.email.trim()],
     ["Guests", _numbered(values.guests.map(_describeGuest))],
     ["Number of Guests (Pax)", String(guestCount)],

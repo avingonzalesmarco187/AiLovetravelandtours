@@ -11,11 +11,11 @@ export interface ChoiceGroupProps<T extends string> {
   error?: string;
   isRequired?: boolean;
   className?: string;
-  /* Override the label style, handy for a full sentence question. */
+  /* Overrides the label style, for example for a question written as a full sentence. */
   legendClassName?: string;
 }
 
-/* Row of pill shaped radio buttons, like Viber / WhatsApp or Yes / No. */
+/* Row of pill-shaped radio buttons, such as Viber / WhatsApp or Yes / No. */
 export function ChoiceGroup<T extends string>({
   legend,
   name,
@@ -51,7 +51,7 @@ export function ChoiceGroup<T extends string>({
             />
             <span
               className={cx(
-                "inline-block rounded-full border px-6 py-2 text-sm text-text transition-all duration-300 peer-checked:border-gold peer-checked:bg-linear-135 peer-checked:from-gold-light peer-checked:to-gold peer-checked:font-semibold peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-gold",
+                "inline-block rounded-full border px-6 py-2 text-sm text-text transition-all duration-150 peer-checked:border-gold peer-checked:bg-linear-135 peer-checked:from-gold-light peer-checked:to-gold peer-checked:font-semibold peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-gold",
                 error ? "border-danger/70" : "border-gold/35",
               )}
             >

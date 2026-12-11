@@ -1,7 +1,7 @@
 import type { Destination } from "@shared/domain/entities/Destination";
 import { uniqueSlug } from "./slugify";
 
-/* Destination form values while the owner is typing. */
+/* Destination form values while the owner is editing. */
 export interface DestinationFormValues {
   name: string;
   description: string;
@@ -26,7 +26,7 @@ export function splitHighlights(highlights: string): string[] {
     .filter(Boolean);
 }
 
-/* What needs fixing before we can save. Empty object means good to go. */
+/* Fields that must be corrected before saving. An empty object means the form is valid. */
 export function validateDestinationForm(
   values: DestinationFormValues,
   hasPhoto: boolean,
@@ -51,7 +51,7 @@ export function validateDestinationForm(
   return errors;
 }
 
-/* New destination id that nothing else is using yet. */
+/* New destination id that is not used yet. */
 export function uniqueDestinationId(name: string, takenIds: readonly string[]): string {
   return uniqueSlug(name, takenIds, "destination");
 }

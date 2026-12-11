@@ -1,5 +1,5 @@
 <?php
-/* Reads the incoming form and checks it. */
+/* Reads and validates the incoming form. */
 
 declare(strict_types=1);
 
@@ -7,14 +7,14 @@ final class InvalidForm extends RuntimeException
 {
 }
 
-/* One line with no control characters, so it's safe in email headers and table labels. */
+/* A single line without control characters, safe to use in email headers and table labels. */
 function cleanLine(string $text, int $maxLength): string
 {
     $text = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $text) ?? '';
     return mb_substr(trim($text), 0, $maxLength);
 }
 
-/* Keeps line breaks and tabs, drops the other control characters. */
+/* Keeps line breaks and tabs and removes all other control characters. */
 function cleanText(string $text, int $maxLength): string
 {
     $text = str_replace(["\r\n", "\r"], "\n", $text);
@@ -27,7 +27,7 @@ function requestHost(): string
     return strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '') ?? '');
 }
 
-/* Only our own pages can post here. Browsers always send Origin on a POST. */
+/* Only pages on this site may post here. Browsers always send the Origin header with a POST request. */
 function isSameSite(): bool
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -38,7 +38,7 @@ function isSameSite(): bool
 }
 
 /*
-  Turns the JSON body into a subject, cleaned up fields and the guest's email for Reply-To.
+  Converts the JSON body into a subject, sanitized fields and the guest's email address for Reply-To.
 
   @return array{subject: string, fields: list<array{0: string, 1: string}>, replyTo: ?string, isBot: bool}
 */
@@ -48,7 +48,7 @@ function parseForm(string $raw): array
     $request = json_decode($raw, true);
     if (!is_array($request)) throw new InvalidForm('Invalid form data.');
 
-    /* Hidden field, only bots fill it in. */
+    /* Hidden field that only bots fill in. */
     $isBot = trim((string) ($request['botcheck'] ?? '')) !== '';
 
     $subject = cleanLine(is_string($request['subject'] ?? null) ? $request['subject'] : '', MAX_SUBJECT_LENGTH);
@@ -67,7 +67,7 @@ function parseForm(string $raw): array
         if ($label === '') continue;
         $value = cleanText($field[1], MAX_VALUE_LENGTH);
         $fields[] = [$label, $value];
-        /* So the business can just hit Reply to answer the guest. */
+        /* Lets the business answer the guest directly with Reply. */
         if ($replyTo === null && stripos($label, 'email') !== false && filter_var($value, FILTER_VALIDATE_EMAIL)) {
             $replyTo = $value;
         }

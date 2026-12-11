@@ -3,7 +3,7 @@ import { Container } from "@shared/components/ui/Container";
 import { ParallaxBackground } from "@shared/components/ui/ParallaxBackground";
 import { Reveal } from "@shared/components/ui/Reveal";
 
-const ORB = "pointer-events-none absolute z-[1] animate-orb rounded-full opacity-35 blur-[60px]";
+const ORB = "pointer-events-none absolute z-[1] animate-orb rounded-full opacity-35";
 
 export function OffersHero() {
   return (

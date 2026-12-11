@@ -7,12 +7,12 @@ export interface QuotedVisualProps {
   imageAlt: string;
   quote: string;
   attribution: string;
-  /* CSS background behind the photo, visible while it loads. */
+  /* CSS background behind the photo, visible while the photo loads. */
   backdrop: string;
   className?: string;
 }
 
-/* Photo with a slight parallax drift and a glass quote card on top. */
+/* Photo with a subtle parallax drift and a glass quote card on top. */
 export function QuotedVisual({
   image,
   imageAlt,
@@ -43,7 +43,7 @@ export function QuotedVisual({
           className="size-full object-cover"
         />
       </div>
-      <figcaption className="absolute inset-x-4 bottom-4 z-10 rounded-2xl border border-gold/35 bg-ink/78 px-6 py-4 backdrop-blur-md sm:inset-x-6 sm:bottom-6">
+      <figcaption className="absolute inset-x-4 bottom-4 z-10 rounded-2xl border border-gold/35 bg-ink/88 px-6 py-4 sm:inset-x-6 sm:bottom-6">
         <p className="mb-2 font-serif text-base text-cream italic">“{quote}”</p>
         <span className="text-xs tracking-[0.12em] text-gold uppercase">— {attribution}</span>
       </figcaption>

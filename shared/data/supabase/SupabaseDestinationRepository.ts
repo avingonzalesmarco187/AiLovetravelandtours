@@ -4,7 +4,7 @@ import type { DestinationRepository } from "@shared/domain/repositories/Destinat
 import { describeSupabaseError, READ_TIMEOUT_MS } from "./supabaseConfig";
 import { parseDestinationRow, parseRows, TABLES } from "./supabaseRows";
 
-/* Destinations as last saved in the dashboard, in the same order. */
+/* Destinations as last saved in the dashboard, in display order. */
 export class SupabaseDestinationRepository implements DestinationRepository {
   private readonly supabase: SupabaseClient;
 

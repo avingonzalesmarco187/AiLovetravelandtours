@@ -22,26 +22,29 @@ import { ACCEPTED_IMAGE_TYPES, checkImageFile, shrinkImage } from "@admin/lib/sh
 import { AdminNotice, type Notice } from "./AdminNotice";
 import { SMALL_BUTTON } from "./adminStyles";
 
-/* Max size of the long side for destination photos, in px. These show big on the page. */
+/*
+  Maximum length of the long side of destination photos, in pixels. These photos are displayed
+  large.
+*/
 const PHOTO_MAX_SIDE = 1920;
 
 interface ChosenPhoto {
   file: File;
-  /* Temporary preview URL, we free it once it's replaced or the form closes. */
+  /* Temporary preview URL. It is released when replaced or when the form closes. */
   previewUrl: string;
 }
 
 export interface DestinationFormProps {
-  /* Pass a destination to edit it, or nothing to add a new one. */
+  /* Pass an existing destination to edit it, or leave empty to create a new one. */
   initial?: Destination;
   sortOrder: number;
-  /* Ids that are already taken, so a new destination doesn't clash. */
+  /* Ids already in use, so a new destination gets a unique one. */
   takenIds: readonly string[];
   onSaved: (name: string) => void;
   onCancel: () => void;
 }
 
-/* Form for adding or editing a destination: photo, name, description, highlights. */
+/* Form for adding or editing a destination: photo, name, description and highlights. */
 export function DestinationForm({
   initial,
   sortOrder,
@@ -59,7 +62,7 @@ export function DestinationForm({
   const [notice, setNotice] = useState<Notice>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  /* Release the preview URL when it gets replaced or the form closes. */
+  /* Releases the preview URL when it is replaced or the form closes. */
   useEffect(
     () => () => {
       if (chosen) URL.revokeObjectURL(chosen.previewUrl);
@@ -125,13 +128,13 @@ export function DestinationForm({
       );
 
       /*
-        Delete the old photo from storage once it's been replaced. Only uploaded ones, never the
-        images/ folder.
+        Removes the previous photo from storage after it has been replaced. Only uploaded photos are
+        removed, never files from the images/ folder.
       */
       if (initial && chosen) await images.remove([initial.image]).catch(() => undefined);
       onSaved(name);
     } catch (error) {
-      /* Upload worked but the save didn't, so clean up the file. */
+      /* The upload succeeded but saving failed, so the uploaded file is removed. */
       if (uploadedPath) await images.remove([uploadedPath]).catch(() => undefined);
       setNotice({ kind: "error", text: toError(error).message });
       setIsSaving(false);

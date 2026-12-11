@@ -16,7 +16,7 @@ import { DestinationForm } from "./DestinationForm";
 
 type Editing = { mode: "new" } | { mode: "edit"; destination: Destination; index: number } | null;
 
-/* Destinations tab: add, edit, delete and reorder places. */
+/* Destinations tab: add, edit, delete and reorder destinations. */
 export function DestinationsPanel() {
   const { destinations, images } = useAdminServices();
   const { state, reload } = useEditableList(destinations);
@@ -54,7 +54,7 @@ export function DestinationsPanel() {
     if (!isSure) return;
     void run(destination.id, async () => {
       await destinations.remove(destination.id);
-      /* Delete its uploaded photo too. Photos from the images/ folder are left alone. */
+      /* Also deletes the uploaded photo. Photos from the images/ folder are kept. */
       await images.remove([destination.image]).catch(() => undefined);
       return `Deleted "${destination.name}".`;
     });

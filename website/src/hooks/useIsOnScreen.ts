@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 /*
-  true while the element is on screen and false again once it scrolls away. Unlike useInView (which
-  fires once) this keeps watching, use it to pause stuff off screen.
+  true while the element is on screen and false once it scrolls out of view. Unlike useInView, which
+  fires only once, this keeps observing. Use it to pause work that is off screen.
 */
 export function useIsOnScreen<TElement extends Element>(
   threshold = 0.2,

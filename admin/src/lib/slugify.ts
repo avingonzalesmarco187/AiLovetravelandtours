@@ -1,4 +1,4 @@
-/* Id from a name that nothing else uses yet, like twin-lagoon or twin-lagoon-2. */
+/* Unique id based on a name, for example twin-lagoon or twin-lagoon-2. */
 export function uniqueSlug(name: string, takenIds: readonly string[], fallback: string): string {
   const base = slugify(name) || fallback;
   let id = base;
@@ -7,8 +7,8 @@ export function uniqueSlug(name: string, takenIds: readonly string[], fallback: 
 }
 
 /*
-  "Coron Island Tour A!" becomes coron-island-tour-a. Lowercase letters, digits and dashes, 60 chars
-  max.
+  Converts "Coron Island Tour A!" to coron-island-tour-a: lowercase letters, digits and dashes, up
+  to 60 characters.
 */
 export function slugify(text: string): string {
   return text

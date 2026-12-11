@@ -13,7 +13,7 @@ export function ExtraServiceCard({ service, delay = 0 }: ExtraServiceCardProps) 
     <Reveal
       as="article"
       delay={delay}
-      className="group overflow-hidden rounded-3xl border border-gold/14 bg-linear-160 from-onyx-card to-onyx-deep shadow-[0_10px_40px_rgb(0_0_0/0.45)] transition-all duration-500 ease-luxe hover:-translate-y-2 hover:border-gold/45 hover:shadow-[0_24px_60px_rgb(0_0_0/0.6),0_12px_40px_rgb(212_175_55/0.18)]"
+      className="group overflow-hidden rounded-3xl border border-gold/14 bg-linear-160 from-onyx-card to-onyx-deep shadow-[0_10px_40px_rgb(0_0_0/0.45)] transition-all duration-300 ease-luxe hover:-translate-y-2 hover:border-gold/45 hover:shadow-[0_24px_60px_rgb(0_0_0/0.6),0_12px_40px_rgb(212_175_55/0.18)]"
     >
       <div className="h-48 overflow-hidden">
         <img
@@ -28,7 +28,7 @@ export function ExtraServiceCard({ service, delay = 0 }: ExtraServiceCardProps) 
         {service.icon && (
           <span
             aria-hidden
-            className="absolute -top-8 left-6 grid size-14 place-items-center rounded-2xl border border-gold/40 bg-onyx-card/85 text-2xl shadow-[0_12px_40px_rgb(212_175_55/0.18)] backdrop-blur-md transition-transform duration-400 ease-luxe group-hover:-translate-y-2 group-hover:-rotate-6"
+            className="absolute -top-8 left-6 grid size-14 place-items-center rounded-2xl border border-gold/40 bg-onyx-card text-2xl shadow-[0_12px_40px_rgb(212_175_55/0.18)] transition-transform duration-400 ease-luxe group-hover:-translate-y-2 group-hover:-rotate-6"
           >
             {service.icon}
           </span>

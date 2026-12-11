@@ -12,7 +12,7 @@ const VARIANT: Record<EyebrowVariant, string> = {
   plain: "text-sm tracking-[0.2em] text-gold-soft",
 };
 
-/* Small uppercase label that sits above a heading. */
+/* Small uppercase label shown above a heading. */
 export function Eyebrow({ variant = "pill", className, ...props }: EyebrowProps) {
   return (
     <span className={cx("mb-4 inline-block uppercase", VARIANT[variant], className)} {...props} />

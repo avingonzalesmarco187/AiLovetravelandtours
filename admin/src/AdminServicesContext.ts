@@ -3,7 +3,7 @@ import type { AdminServices } from "@admin/domain/AdminRepositories";
 
 export const AdminServicesContext = createContext<AdminServices | null>(null);
 
-/* Dashboard data sources, set up in admin/src/main.tsx. */
+/* Data sources for the dashboard. They are created in admin/src/main.tsx. */
 export function useAdminServices(): AdminServices {
   const services = useContext(AdminServicesContext);
   if (!services) throw new Error("useAdminServices must be used inside AdminServicesContext.");

@@ -26,7 +26,7 @@ export interface AdminDashboardProps {
   admin: AdminUser;
 }
 
-/* The dashboard after sign in. Header plus one tab for each thing you can edit. */
+/* Main dashboard shown after sign-in: a header and one tab per editable section. */
 export function AdminDashboard({ admin }: AdminDashboardProps) {
   const { auth } = useAdminServices();
   const [activeTab, setActiveTab] = useAdminTab();
@@ -60,7 +60,7 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
 
   return (
     <div className="min-h-svh bg-ink bg-[radial-gradient(circle_at_top,rgb(212_175_55/0.08),transparent_50%)]">
-      <header className="sticky top-0 z-30 border-b border-gold/15 bg-ink/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-gold/15 bg-ink/95">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <img

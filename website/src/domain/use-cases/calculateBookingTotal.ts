@@ -9,8 +9,8 @@ import type { TourPackage } from "@shared/domain/entities/TourPackage";
 import { privateGroupPrice } from "./privateTourPrice";
 
 /*
-  Price for one tour. Joiners pay per person times guests. Private tours return null since our team
-  quotes them.
+  Price for a joiner tour: price per person multiplied by the number of guests. Returns null for
+  private tours, which priceTourBookings prices per group.
 */
 export function priceTourLine(
   pricePerPax: number,
@@ -22,10 +22,10 @@ export function priceTourLine(
 }
 
 /*
-  Matches each tour line to its package and works out the price. Joiners pay the package price per
-  person. A private booking for a tour in privateRates (same id) pays one price for the whole group,
-  picked by group size. Any other private booking gets quoted by our team. Lines without a tour or
-  booking type yet are skipped.
+  Matches each tour line to its package and calculates the price. Joiners pay the package price per
+  person. A private booking for a tour in privateRates (matched by id) pays one price for the whole
+  group, based on group size. Any other private booking is quoted by our team. Lines without a tour
+  or booking type are skipped.
 */
 export function priceTourBookings(
   lines: readonly TourBookingLine[],
@@ -59,7 +59,7 @@ export function priceTourBookings(
   });
 }
 
-/* Adds up the priced tours and flags whether any still need a quote. */
+/* Adds up the priced tours and indicates whether any tour still requires a quote. */
 export function calculateBookingTotal(tours: readonly PricedTourBooking[]): BookingTotal {
   return tours.reduce<BookingTotal>(
     (total, { subtotal }) =>

@@ -9,8 +9,8 @@ import { adminBasePath, REDIRECT_PARAM } from "./lib/adminRoutes";
 import "./admin.css";
 
 /*
-  The website hands deep links over as /admin/?page=destinations because GitHub Pages can only serve
-  /admin/ itself. Swap it back to /admin/destinations.
+  The website passes deep links as /admin/?page=destinations because GitHub Pages can only serve
+  /admin/ itself. This restores the original URL, /admin/destinations.
 */
 const handedOver = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
 if (handedOver) {

@@ -1,11 +1,11 @@
 /*
-  Reviews copied by hand from our Google listing on 8 December 2026. They show until the daily
+  Reviews copied manually from the Google listing on 8 December 2026. They are shown until the daily
   download (docs/google-reviews.md) is set up. After that the downloaded list takes over and this
   file can be emptied.
 
-  Copy reviews word for word. If Google cut the text off at "... More", keep only the part you can
-  see, end it with … and set isExcerpt so the card links to the full review. publishedAt is worked
-  out from Google's "a week ago" on the copy date, so it's approximate.
+  Copy reviews word for word. If Google truncated the text at "... More", keep only the visible
+  part, end it with … and set isExcerpt so the card links to the full review. publishedAt is derived
+  from Google's relative date (such as "a week ago") on the copy date, so it is approximate.
 */
 export interface CopiedReview {
   id: string;
@@ -17,7 +17,7 @@ export interface CopiedReview {
 }
 
 export const COPIED_GOOGLE_REVIEWS = {
-  /* Overall rating and review count on the day we copied them. */
+  /* Overall rating and review count on the date the reviews were copied. */
   rating: 5,
   totalReviews: 27,
   reviews: [

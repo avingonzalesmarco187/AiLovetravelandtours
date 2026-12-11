@@ -29,7 +29,7 @@ export function PackageCard({ tour, delay = 0, onViewDetails, onBook }: PackageC
             🔥 {tour.badge}
           </span>
         )}
-        <span className="absolute top-4 right-4 z-20 rounded-full border border-gold/40 bg-ink/72 px-4 py-1 text-[0.7rem] font-semibold tracking-wide text-gold-light backdrop-blur-sm">
+        <span className="absolute top-4 right-4 z-20 rounded-full border border-gold/40 bg-ink/85 px-4 py-1 text-[0.7rem] font-semibold tracking-wide text-gold-light">
           🕐 {tour.pickupWindow}
         </span>
         <PackageSlideshow photos={tour.photos} fallbackCaption={tour.name} />

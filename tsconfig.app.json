@@ -24,8 +24,9 @@
     "paths": {
       "@website/*": ["./website/src/*"],
       "@admin/*": ["./admin/src/*"],
-      "@shared/*": ["./shared/*"]
+      "@shared/*": ["./shared/*"],
+      "@forecast/*": ["./ailovebookingforecast/src/*"]
     }
   },
-  "include": ["website/src", "admin/src", "shared"]
+  "include": ["website/src", "admin/src", "ailovebookingforecast/src", "shared"]
 }

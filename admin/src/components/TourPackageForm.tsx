@@ -22,23 +22,23 @@ import {
 import { AdminNotice, type Notice } from "./AdminNotice";
 import { ICON_BUTTON, SMALL_BUTTON } from "./adminStyles";
 
-/* Max size of the long side for tour photos, in px. */
+/* Maximum length of the long side of tour photos, in pixels. */
 const PHOTO_MAX_SIDE = 1600;
 
 interface PhotoItem {
   key: string;
-  /* Saved photo path or URL, or a temporary preview if it isn't uploaded yet. */
+  /* Saved photo path or URL, or a temporary preview for photos not uploaded yet. */
   src: string;
   caption: string;
-  /* Only set for photos picked in this form. They get uploaded when you hit Save. */
+  /* Set only for photos selected in this form. They are uploaded when the form is saved. */
   file?: File;
 }
 
 export interface TourPackageFormProps {
-  /* Pass a package to edit it, or nothing to add a new one. */
+  /* Pass an existing package to edit it, or leave empty to create a new one. */
   initial?: TourPackage;
   sortOrder: number;
-  /* Ids that are already taken, so a new package doesn't clash. */
+  /* Ids already in use, so a new package gets a unique one. */
   takenIds: readonly string[];
   onSaved: (name: string) => void;
   onCancel: () => void;
@@ -51,7 +51,7 @@ function _captionFromFile(file: File): string {
     .trim();
 }
 
-/* Form for adding or editing a joiner tour package, photos included. */
+/* Form for adding or editing a joiner tour package, including its photos. */
 export function TourPackageForm({
   initial,
   sortOrder,
@@ -69,7 +69,7 @@ export function TourPackageForm({
   const [notice, setNotice] = useState<Notice>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  /* Release the preview URLs when the form closes. */
+  /* Releases the preview URLs when the form closes. */
   const photosRef = useRef(photos);
   useEffect(() => {
     photosRef.current = photos;
@@ -166,13 +166,13 @@ export function TourPackageForm({
         sortOrder,
       );
 
-      /* Delete photos the owner removed from storage (only ones we uploaded). */
+      /* Deletes photos the owner removed from the package. Only uploaded photos are deleted. */
       const kept = new Set(savedPhotos.map((photo) => photo.src));
       const removed = (initial?.photos ?? []).filter((photo) => !kept.has(photo.src));
       await images.remove(removed.map((photo) => photo.src)).catch(() => undefined);
       onSaved(name);
     } catch (error) {
-      /* Save failed, so remove what we just uploaded. */
+      /* Saving failed, so the photos uploaded in this attempt are removed. */
       await images.remove(uploaded).catch(() => undefined);
       setNotice({ kind: "error", text: toError(error).message });
       setIsSaving(false);

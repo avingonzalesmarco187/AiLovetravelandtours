@@ -1,11 +1,11 @@
 import { NOTICE_ERROR } from "./adminStyles";
 
 export interface SetupNeededProps {
-  /* What's wrong with the settings, if they're filled in but broken. */
+  /* Describes the problem when the settings are present but invalid. */
   problem?: string;
 }
 
-/* Shown when the Supabase settings are missing or broken and the dashboard can't connect. */
+/* Shown when the Supabase settings are missing or invalid and the dashboard cannot connect. */
 export function SetupNeeded({ problem }: SetupNeededProps) {
   return (
     <main className="grid min-h-svh place-items-center bg-ink p-6">

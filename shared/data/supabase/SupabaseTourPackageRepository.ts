@@ -4,7 +4,7 @@ import type { TourPackageRepository } from "@shared/domain/repositories/TourPack
 import { describeSupabaseError, READ_TIMEOUT_MS } from "./supabaseConfig";
 import { parseRows, parseTourPackageRow, TABLES } from "./supabaseRows";
 
-/* Tour packages as last saved in the dashboard, in the same order. */
+/* Tour packages as last saved in the dashboard, in display order. */
 export class SupabaseTourPackageRepository implements TourPackageRepository {
   private readonly supabase: SupabaseClient;
 

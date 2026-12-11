@@ -12,8 +12,8 @@ export interface RatingSummaryProps {
 }
 
 /*
-  Rating summary like Google's. Shows the average, plus a bar per star count when we have every
-  review. With just Google's 5 picks the bars would be misleading, so they're hidden.
+  Google-style rating summary. Shows the average and, when every review is available, a bar per star
+  rating. With only Google's 5 selected reviews the bars would be misleading, so they are hidden.
 */
 export function RatingSummary({ placeReviews }: RatingSummaryProps) {
   const { rating, totalReviews, reviews } = placeReviews;

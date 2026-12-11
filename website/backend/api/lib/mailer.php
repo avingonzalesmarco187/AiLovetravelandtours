@@ -1,5 +1,5 @@
 <?php
-/* Builds the email and sends it through the Hostinger mailbox (SMTP), or PHP's mail() if there's none. */
+/* Builds the email and sends it through the Hostinger mailbox (SMTP), or through PHP's mail() when no mailbox is configured. */
 
 declare(strict_types=1);
 
@@ -9,7 +9,7 @@ function encodeHeader(string $text): string
 }
 
 /*
-  The whole email: headers, plain text and an HTML table, like FormSubmit's table emails.
+  The complete email: headers, a plain text part and an HTML table, similar to FormSubmit's table emails.
 
   @param list<array{0: string, 1: string}> $fields
 */
@@ -56,7 +56,7 @@ function smtpExpect($socket, int $code): void
     $reply = '';
     while (($line = fgets($socket, 1024)) !== false) {
         $reply .= $line;
-        /* Multi line replies start with "250-", the last line with "250 ". */
+        /* In multi-line replies every line starts with "250-" except the last, which starts with "250 ". */
         if (strlen($line) < 4 || $line[3] !== '-') break;
     }
     if ((int) substr($reply, 0, 3) !== $code) {
@@ -71,7 +71,7 @@ function smtpCommand($socket, string $command, int $code): void
     smtpExpect($socket, $code);
 }
 
-/* Sends through a mailbox. On Hostinger that's smtp.hostinger.com, port 465, ssl. */
+/* Sends through a mailbox. On Hostinger this is smtp.hostinger.com, port 465, with SSL. */
 function sendWithSmtp(array $config, string $message): void
 {
     $isSsl = ($config['secure'] ?? 'ssl') === 'ssl';
@@ -88,7 +88,7 @@ function sendWithSmtp(array $config, string $message): void
         smtpCommand($socket, 'MAIL FROM:<' . $config['from'] . '>', 250);
         smtpCommand($socket, 'RCPT TO:<' . RECIPIENT . '>', 250);
         smtpCommand($socket, 'DATA', 354);
-        /* Double up a leading "." or the server thinks the message ended. */
+        /* A leading "." is doubled, otherwise the server would treat the line as the end of the message. */
         $body = preg_replace('/^\./m', '..', $message) ?? $message;
         smtpCommand($socket, rtrim($body, "\r\n") . "\r\n.", 250);
         fwrite($socket, "QUIT\r\n");
@@ -97,7 +97,7 @@ function sendWithSmtp(array $config, string $message): void
     }
 }
 
-/* No mailbox set up, so use PHP's mail(). Works on Hostinger but Gmail might put it in spam. */
+/* Fallback when no mailbox is configured. PHP's mail() works on Hostinger, but Gmail may classify the message as spam. */
 function sendWithMailFunction(string $from, string $message): void
 {
     [$headerBlock, $body] = explode("\r\n\r\n", $message, 2);

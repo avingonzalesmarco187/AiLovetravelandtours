@@ -5,7 +5,7 @@ export interface BookingFormSectionProps {
   children: ReactNode;
 }
 
-/* One titled part of the booking form, like Guest Information or Contact & Tour Details. */
+/* A titled section of the booking form, such as Guest Information or Contact & Tour Details. */
 export function BookingFormSection({ title, children }: BookingFormSectionProps) {
   return (
     <section className="rounded-2xl border border-gold/20 bg-ink/40 p-4 sm:p-6">

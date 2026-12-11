@@ -1,12 +1,12 @@
 <?php
 /*
   Emails the website's booking form to AiLove Travel & Tours.
-  On Hostinger it's at /api/send-form.php, the deploy workflow copies it there.
+  Served on Hostinger at /api/send-form.php; the deploy workflow copies it there.
 
-  Request (JSON):  { "subject": "...", "fields": [["Label", "Value"], ...], "botcheck": "" }
-  Answer  (JSON):  { "success": true }  or  { "success": false, "message": "..." }
+  Request (JSON):   { "subject": "...", "fields": [["Label", "Value"], ...], "botcheck": "" }
+  Response (JSON):  { "success": true }  or  { "success": false, "message": "..." }
 
-  Setup and testing are in website/backend/README.md.
+  Setup and testing instructions: website/backend/README.md.
 */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ try {
     respond(400, false, $error->getMessage());
 }
 
-/* Tell bots it worked so they don't try again. */
+/* Report success to bots so they do not retry. */
 if ($form['isBot']) respond(200, true);
 
 if (isRateLimited($_SERVER['REMOTE_ADDR'] ?? 'unknown')) {

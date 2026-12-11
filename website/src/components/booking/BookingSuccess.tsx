@@ -2,10 +2,12 @@ import { SITE_INFO } from "@website/data/content/siteInfo";
 import { AppButton } from "@shared/components/ui/AppButton";
 
 export interface BookingSuccessProps {
+  /* Booking reference from the booking system, such as AL2612-00042. Null when not available. */
+  reference: string | null;
   onBackToPackages: () => void;
 }
 
-export function BookingSuccess({ onBackToPackages }: BookingSuccessProps) {
+export function BookingSuccess({ reference, onBackToPackages }: BookingSuccessProps) {
   return (
     <div role="status" className="animate-fade-up px-2 pt-6 pb-2 text-center">
       <div className="mx-auto mb-6 grid size-24 animate-pop-in place-items-center rounded-full bg-[radial-gradient(circle_at_30%_25%,#4cd97b,#1e9e50)] shadow-[0_0_0_10px_rgb(46_180_96/0.15),0_0_46px_rgb(46_180_96/0.45)]">
@@ -27,6 +29,15 @@ export function BookingSuccess({ onBackToPackages }: BookingSuccessProps) {
           We have{" "}
           <span className="text-gold-light">successfully received your booking request</span>.
         </p>
+        {reference && (
+          <p className="mx-auto my-4 w-fit rounded-xl border border-gold/40 bg-gold/10 px-5 py-3">
+            <span className="block text-xs tracking-widest text-muted uppercase">
+              Your booking reference
+            </span>
+            <span className="font-serif text-2xl tracking-wider text-gold-light">{reference}</span>
+            <span className="block text-xs text-muted">Please keep it for your records.</span>
+          </p>
+        )}
         <p>
           Our team will review your reservation and contact you shortly via your preferred
           communication method to confirm your booking details.

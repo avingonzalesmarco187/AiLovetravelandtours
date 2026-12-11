@@ -8,7 +8,7 @@ import { BrandLogo } from "./BrandLogo";
 
 function _navLinkClasses({ isActive }: { isActive: boolean }) {
   return cx(
-    "block rounded-full px-4 py-2 text-sm transition-all duration-300 ease-luxe",
+    "block rounded-full px-4 py-2 text-sm transition-colors duration-150",
     isActive
       ? "bg-linear-135 from-gold to-gold-soft text-ink shadow-[0_0_20px_rgb(212_175_55/0.25)]"
       : "text-white hover:bg-linear-135 hover:from-gold hover:to-gold-soft hover:text-ink",
@@ -17,7 +17,9 @@ function _navLinkClasses({ isActive }: { isActive: boolean }) {
 
 export function SiteHeader() {
   const { pathname } = useLocation();
-  /* Remember which page the mobile menu opened on, so going to another page closes it. */
+  /*
+    Stores the page on which the mobile menu was opened, so navigating to another page closes it.
+  */
   const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null);
   const isMenuOpen = menuOpenedOn === pathname;
   const isScrolled = useScrolledPast(8);
@@ -25,8 +27,8 @@ export function SiteHeader() {
   return (
     <header
       className={cx(
-        "sticky top-0 z-40 border-b border-gold/18 backdrop-blur-xl transition-[background-color,box-shadow] duration-300",
-        isScrolled ? "bg-black/88 shadow-[0_8px_32px_rgb(0_0_0/0.4)]" : "bg-black/72",
+        "sticky top-0 z-40 border-b border-gold/18 transition-[background-color,box-shadow] duration-300",
+        isScrolled ? "bg-black/95 shadow-[0_8px_32px_rgb(0_0_0/0.4)]" : "bg-black/85",
       )}
     >
       <Container className="flex min-h-20 items-center justify-between gap-4 py-2">
@@ -67,8 +69,8 @@ export function SiteHeader() {
           aria-label="Main navigation"
           className={cx(
             /*
-              Dropdown panel on mobile, a normal row on desktop. invisible also takes the hidden
-              links out of the Tab order on phones.
+              Dropdown panel on mobile and a regular row on desktop. invisible also removes the
+              hidden links from the tab order on phones.
             */
             "absolute inset-x-4 top-full grid transition-[grid-template-rows,opacity,visibility] duration-400 ease-luxe sm:inset-x-6 lg:visible lg:static lg:block lg:opacity-100",
             isMenuOpen

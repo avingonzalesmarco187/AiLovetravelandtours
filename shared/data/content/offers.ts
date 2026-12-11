@@ -7,8 +7,8 @@ import type {
 } from "@shared/domain/entities/Offer";
 
 /*
-  Built in offers. The Offers page uses these until the dashboard has its own list in Supabase, see
-  admin/backend/README.md. Photos are in public/images/offers/.
+  Built-in offers. The Offers page uses this list until offers are managed in the dashboard
+  (Supabase), see admin/backend/README.md. Photos are stored in public/images/offers/.
 */
 
 const VAN_FEATURES: IconLabel[] = [
@@ -99,5 +99,5 @@ const EXTRA_SERVICES: ExtraService[] = [
   },
 ];
 
-/* All offers, grouped by kind in page order. */
+/* All offers, grouped by type in page order. */
 export const OFFERS: Offer[] = [...VAN_OFFERS, ...FERRY_OFFERS, ...EXTRA_SERVICES];

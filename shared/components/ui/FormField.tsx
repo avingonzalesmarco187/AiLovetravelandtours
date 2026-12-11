@@ -4,7 +4,7 @@ import { cx } from "@shared/lib/classnames";
 export const FIELD_INPUT =
   "w-full rounded-xl border bg-ink/65 px-4 py-2 text-sm leading-8 text-cream transition-[border-color,box-shadow] duration-300 [color-scheme:dark] placeholder:text-muted/60 focus:border-gold focus:shadow-[0_0_0_3px_rgb(212_175_55/0.18)] focus:outline-none";
 
-/* Add to FIELD_INPUT on a select so it's as tall as the text boxes. */
+/* Add to FIELD_INPUT on a select so it matches the height of the text inputs. */
 export const FIELD_SELECT = "field-select";
 
 export const FIELD_TEXTAREA = "min-h-24 resize-y py-3 leading-6";
@@ -16,16 +16,16 @@ export const FIELD_INVALID = "border-danger shadow-[0_0_0_3px_rgb(227_93_93/0.15
 export interface FormFieldProps {
   label: string;
   error?: string;
-  /* Little help text under the input. */
+  /* Short help text shown below the input. */
   hint?: string;
   isRequired?: boolean;
   isFullWidth?: boolean;
   className?: string;
-  /* Renders the input. Gets the ids it needs to link up the label and error. */
+  /* Renders the input. Receives the ids needed to link the label and error message. */
   children: (field: { id: string; errorId: string; invalidClass: string }) => ReactNode;
 }
 
-/* Label, input and error message with the aria ids wired together. */
+/* Label, input and error message, connected through aria ids. */
 export function FormField({
   label,
   error,

@@ -1,14 +1,15 @@
 /*
-  Ways to turn a website form into an email to the business. Each sender resolves once the email is
-  accepted and throws otherwise.
+  Services that deliver a website form to the business by email. Each sender resolves once the email
+  has been accepted and throws otherwise.
 */
 export type FormFields = readonly (readonly [label: string, value: string])[];
 
 export type FormEmailSender = (subject: string, fields: FormFields) => Promise<void>;
 
 /*
-  Every service answers { success, message }, and success can be the string "true". Only a clear
-  success counts. An HTML page back (like a host without PHP) is a fail.
+  Every service responds with { success, message }, where success may be the string "true". Only an
+  explicit success counts. An HTML response, for example from a host without PHP, is treated as a
+  failure.
 */
 function _rejection(body: unknown): string | undefined {
   if (typeof body !== "object" || body === null || !("success" in body)) return "Unexpected answer";
@@ -28,8 +29,8 @@ async function _post(url: string, payload: Record<string, string>): Promise<void
 }
 
 /*
-  Our own PHP backend on Hostinger (website/backend/api/send-form.php). The recipient is set on the
-  server. botcheck is a hidden field real visitors never fill in.
+  Our own PHP backend on Hostinger (website/backend/api/send-form.php). The recipient is configured
+  on the server. botcheck is a hidden field that real visitors never fill in.
 */
 export function createOwnBackendSender(endpointUrl: string): FormEmailSender {
   return async (subject, fields) => {
@@ -43,7 +44,7 @@ export function createOwnBackendSender(endpointUrl: string): FormEmailSender {
   };
 }
 
-/* FormSubmit (https://formsubmit.co). No account needed, it sends to the address in the URL. */
+/* FormSubmit (https://formsubmit.co). Requires no account and sends to the address in the URL. */
 export function createFormSubmitSender(recipientEmail: string): FormEmailSender {
   return (subject, fields) =>
     _post(`https://formsubmit.co/ajax/${recipientEmail}`, {
@@ -54,7 +55,7 @@ export function createFormSubmitSender(recipientEmail: string): FormEmailSender 
     });
 }
 
-/* Tries each service in turn, so one being down never loses a guest's form. */
+/* Tries each service in turn, so an outage of one service never loses a guest's form. */
 export function firstWorkingSender(senders: readonly FormEmailSender[]): FormEmailSender {
   return async (subject, fields) => {
     let lastError: unknown = new Error("No email service is set up.");

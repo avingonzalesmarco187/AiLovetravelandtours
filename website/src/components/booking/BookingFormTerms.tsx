@@ -1,6 +1,6 @@
 import { BOOKING_FORM_TERMS } from "@website/data/content/bookingTerms";
 
-/* Terms and conditions in a scroll box, above the agree questions. */
+/* Terms and conditions in a scrollable box, shown above the agreement questions. */
 export function BookingFormTerms() {
   return (
     <div

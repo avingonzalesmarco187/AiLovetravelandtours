@@ -9,14 +9,14 @@ export interface ModalProps {
   title: ReactNode;
   subtitle?: ReactNode;
   children: ReactNode;
-  /* Hide the gold header but keep the title for screen readers (used on the success view). */
+  /* Hides the gold header but keeps the title for screen readers (used on the success view). */
   hideHeader?: boolean;
 }
 
 /*
-  Accessible dialog. Closes on Escape, clicking the backdrop or the ✕. Locks page scroll and puts
-  focus back where it was. Animates in when it mounts or opens, and out when it closes.
-  Rendered straight into <body> so the page's sticky header can never cover it.
+  Accessible dialog. Closes on Escape, a click on the backdrop or the ✕ button. Locks page scrolling
+  and returns focus to the previously focused element. Animates in when it mounts or opens and out
+  when it closes. Rendered directly into <body> so the sticky site header can never cover it.
 */
 export function Modal({
   isOpen,
@@ -28,7 +28,7 @@ export function Modal({
 }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  /* Always call the latest onClose without re-running the effect below. */
+  /* Always calls the latest onClose without re-running the effect below. */
   const onEscape = useEffectEvent(onClose);
 
   useBodyScrollLock(isOpen);
@@ -53,7 +53,7 @@ export function Modal({
       inert={!isOpen}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       className={cx(
-        "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md transition-opacity duration-400 ease-luxe sm:p-6",
+        "fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4 transition-opacity duration-400 ease-luxe sm:p-6",
         isOpen ? "opacity-100 starting:opacity-0" : "pointer-events-none opacity-0",
       )}
     >
@@ -74,7 +74,7 @@ export function Modal({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full border border-gold/40 bg-ink/60 text-gold transition-all duration-300 hover:rotate-90 hover:bg-gold hover:text-ink"
+          className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full border border-gold/40 bg-ink/60 text-gold transition-all duration-200 hover:rotate-90 hover:bg-gold hover:text-ink active:scale-90"
         >
           ✕
         </button>
@@ -95,7 +95,7 @@ export function Modal({
           )}
         </header>
 
-        {/* Only the content scrolls, so the title and ✕ always stay in view */}
+        {/* Only the content scrolls, so the title and the ✕ button always stay visible */}
         <div className="min-h-0 flex-1 scrollbar-gold overflow-y-auto overscroll-contain px-6 pt-8 pb-10 sm:px-8">
           {children}
         </div>

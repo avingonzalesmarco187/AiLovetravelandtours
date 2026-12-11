@@ -6,18 +6,21 @@ import { AppButton } from "@shared/components/ui/AppButton";
 
 export interface PrivateTourRateCardProps {
   rate: PrivateTourRate;
-  /* Position in the list, shown as 01, 02 and so on. */
+  /* Position in the list, displayed as 01, 02 and so on. */
   number: number;
-  /* The front card. Its price bars grow in and it gets the gold glow. */
+  /* The front card. Its price bars animate in and it receives the gold glow. */
   isActive: boolean;
   /* Opens the booking form for this tour. Only the front card can be booked. */
   onBook: (rate: PrivateTourRate) => void;
 }
 
-/* One delay per group size so the bars grow in one after the other. */
+/* One delay per group size, so the bars animate in one after another. */
 const BAR_DELAY = ["delay-150", "delay-225", "delay-300", "delay-375", "delay-450"] as const;
 
-/* One private tour: from price and a price bar per group size. Prices are for the whole group. */
+/*
+  A single private tour: the starting price and a price bar per group size. Prices are for the whole
+  group.
+*/
 export function PrivateTourRateCard({ rate, number, isActive, onBook }: PrivateTourRateCardProps) {
   const { fromPrice, lines } = summarizePrivateRate(rate);
 
@@ -34,7 +37,7 @@ export function PrivateTourRateCard({ rate, number, isActive, onBook }: PrivateT
       <div
         aria-hidden
         className={cx(
-          "pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-gold/20 blur-3xl transition-opacity duration-700",
+          "pointer-events-none absolute -top-40 -right-40 size-96 bg-[radial-gradient(circle,rgb(212_175_55/0.2),transparent_65%)] transition-opacity duration-700",
           isActive ? "opacity-100" : "opacity-0",
         )}
       />
@@ -91,7 +94,7 @@ export function PrivateTourRateCard({ rate, number, isActive, onBook }: PrivateT
 
       <AppButton
         className="relative mt-5 w-full"
-        /* Tapping a side card turns the carousel instead. Only the front card books. */
+        /* Tapping a side card rotates the carousel instead. Only the front card can be booked. */
         tabIndex={isActive ? 0 : -1}
         onClick={() => isActive && onBook(rate)}
       >

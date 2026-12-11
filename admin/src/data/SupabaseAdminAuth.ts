@@ -5,7 +5,10 @@ import type { AdminAuth, AdminUser } from "@admin/domain/AdminRepositories";
 const NOT_AN_ADMIN =
   "This account isn't an admin yet. Add it to the admins table (see admin/backend/README.md).";
 
-/* Email and password login through Supabase Auth. Only accounts in public.admins get in. */
+/*
+  Email and password sign-in through Supabase Auth. Only accounts listed in public.admins are
+  allowed.
+*/
 export class SupabaseAdminAuth implements AdminAuth {
   private readonly supabase: SupabaseClient;
 

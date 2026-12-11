@@ -11,7 +11,7 @@ export interface AdminLoginProps {
   onSignedIn: (admin: AdminUser) => void;
 }
 
-/* Owner login with email and password. */
+/* Owner sign-in with email and password. */
 export function AdminLogin({ onSignedIn }: AdminLoginProps) {
   const { auth } = useAdminServices();
   const [email, setEmail] = useState("");
@@ -99,7 +99,7 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
   );
 }
 
-/* Eye icon. Gets a line through it while the password is showing. */
+/* Eye icon. A line is drawn through it while the password is visible. */
 function EyeIcon({ isCrossed }: { isCrossed: boolean }) {
   return (
     <svg

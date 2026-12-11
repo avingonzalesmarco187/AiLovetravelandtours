@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { usePrefersReducedMotion } from "@shared/hooks/usePrefersReducedMotion";
 
 /*
-  Cycles through count slides. Each slideshow runs at a slightly different speed (like the old site)
-  so cards next to each other don't change together. Pauses while isPaused is true or when reduced
-  motion is on.
+  Cycles through count slides. Each slideshow runs at a slightly different speed, so neighbouring
+  cards do not change at the same moment. Pauses while isPaused is true or when reduced motion is
+  preferred.
 */
 export function useAutoSlideshow(count: number, isPaused = false): number {
   const [activeIndex, setActiveIndex] = useState(0);

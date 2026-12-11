@@ -2,12 +2,12 @@ import { cx } from "@shared/lib/classnames";
 
 export interface LoadingStateProps {
   label?: string;
-  /* How many placeholder cards to show. */
+  /* Number of placeholder cards to show. */
   placeholders?: number;
   className?: string;
 }
 
-/* Grey placeholder cards while things load. */
+/* Grey placeholder cards shown while content loads. */
 export function LoadingState({
   label = "Loading…",
   placeholders = 3,

@@ -4,7 +4,7 @@ import { OceanBackdrop } from "./OceanBackdrop";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
-/* Layout for every page: background, header, content, footer. */
+/* Shared layout for every page: background, header, content and footer. */
 export function SiteLayout() {
   const { pathname } = useLocation();
 
@@ -12,8 +12,8 @@ export function SiteLayout() {
     <>
       <OceanBackdrop />
       <SiteHeader />
-      {/* key replays the fade in on every page change */}
-      {/* overflow-x-clip hides slide in animations still waiting off screen, so phones don't scroll sideways */}
+      {/* key replays the fade-in animation on every page change */}
+      {/* overflow-x-clip hides slide-in animations that are still off screen, which prevents horizontal scrolling on phones */}
       <main key={pathname} className="relative z-10 animate-page-in overflow-x-clip">
         <Outlet />
       </main>

@@ -7,7 +7,7 @@ type RevealEffect = "up" | "fade" | "zoom" | "left" | "right";
 export type RevealProps = HTMLAttributes<HTMLElement> & {
   as?: ElementType;
   effect?: RevealEffect;
-  /* Delay step from 0 to 4, each step adds 120 ms. Anything above 4 counts as 4. */
+  /* Delay step from 0 to 4, where each step adds 120 ms. Values above 4 are treated as 4. */
   delay?: number;
   children: ReactNode;
 };

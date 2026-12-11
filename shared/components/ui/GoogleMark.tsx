@@ -4,7 +4,7 @@ export interface GoogleMarkProps {
   className?: string;
 }
 
-/* Google's G logo, to show the reviews come from Google. Just decoration. */
+/* Google "G" logo indicating that the reviews come from Google. Decorative only. */
 export function GoogleMark({ className }: GoogleMarkProps) {
   return (
     <svg viewBox="0 0 48 48" aria-hidden className={cx("size-6", className)}>

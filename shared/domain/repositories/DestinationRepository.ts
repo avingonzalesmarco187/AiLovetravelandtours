@@ -1,6 +1,6 @@
 import type { Destination } from "@shared/domain/entities/Destination";
 
-/* Where the Destinations page gets its places. */
+/* Source of the places shown on the Destinations page. */
 export interface DestinationRepository {
   /* All destinations in page order. */
   getAll(): Promise<Destination[]>;

@@ -12,7 +12,7 @@ type Session =
   | { status: "signed-in"; admin: AdminUser }
   | { status: "error"; error: Error };
 
-/* Checks if the owner is already signed in and shows either the login or the dashboard. */
+/* Shows the login screen or the dashboard, depending on whether the owner is already signed in. */
 export function AdminApp() {
   const { auth } = useAdminServices();
   const [session, setSession] = useState<Session>({ status: "checking" });

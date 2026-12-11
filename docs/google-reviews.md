@@ -1,7 +1,8 @@
 # Showing every Google review on the website
 
-The home page panel "Customer Reviews" shows **all** reviews of the AiLove Travel & Tours
-Google listing. The rating bars, the 3 rotating reviews and "See all reviews" all use them.
+The "Customer Reviews" panel on the home page shows **all** reviews of the AiLove Travel & Tours
+Google listing. The rating summary, the 3D review ring and the "See all reviews" window all use
+them.
 
 ## How it works
 
@@ -81,7 +82,7 @@ After that, the workflow updates them every morning.
 ### Try it on your computer
 
 With all four values in `.env.local`, run `npm run reviews:fetch` and then `npm run dev`.
-The panel shows every review.
+The review ring and the "See all reviews" window then show every review.
 
 ## Troubleshooting
 

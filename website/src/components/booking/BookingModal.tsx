@@ -19,13 +19,13 @@ import { buildMailtoUrl } from "@website/lib/mailtoUrl";
 import { BookingTotalCard } from "./BookingTotalCard";
 
 export interface BookingModalProps {
-  /* The tour they clicked Book Now on. It goes in the first tour row. */
+  /* The tour selected with Book Now. It is preselected in the first tour row. */
   tour: TourPackage;
   /* All tours that can be added to the booking. */
   catalogue: readonly TourPackage[];
   /*
-    Set when booking from a private tour card. Then the list is the private tours (see
-    privateRateAsTour), every row is Private, and the price depends on group size.
+    Set when booking from a private tour card. The list then contains the private tours (see
+    privateRateAsTour), every row is Private, and the price depends on the group size.
   */
   privateRates?: readonly PrivateTourRate[];
   isOpen: boolean;
@@ -33,7 +33,7 @@ export interface BookingModalProps {
   onBackToPackages: () => void;
 }
 
-/* mailto: link with the whole booking in it, offered if sending online fails. */
+/* mailto: link containing the full booking, offered when online sending fails. */
 function _buildMailtoFallback(request: BookingRequest): string {
   return buildMailtoUrl(
     SITE_INFO.email,
@@ -43,8 +43,8 @@ function _buildMailtoFallback(request: BookingRequest): string {
 }
 
 /*
-  The booking flow: guests, tours, live total, the other details, send, done. The parent changes the
-  key every time it opens so each booking starts empty.
+  The booking flow: guests, tours, live total, remaining details, submission and confirmation. The
+  parent changes the key each time the modal opens, so every booking starts empty.
 */
 export function BookingModal({
   tour,
@@ -79,8 +79,8 @@ export function BookingModal({
     : `${formatPeso(headlineTour.pricePerPax)} php/Pax · Pick-up ${headlineTour.pickupWindow}`;
 
   /*
-    Private tours have one price for the whole group, picked by group size. The dropdown shows the
-    price for the group as it is right now, the same one the total uses.
+    Private tours have one price for the whole group, based on group size. The dropdown shows the
+    price for the current group, the same price used in the total.
   */
   const privateOptionLabel = (option: TourPackage) => {
     const rate = privateRates?.find((candidate) => candidate.id === option.id);
@@ -105,7 +105,7 @@ export function BookingModal({
       hideHeader={state.status === "success"}
     >
       {state.status === "success" ? (
-        <BookingSuccess onBackToPackages={onBackToPackages} />
+        <BookingSuccess reference={state.data.reference} onBackToPackages={onBackToPackages} />
       ) : (
         <>
           <BookingTotalCard tours={pricedTours} guestCount={guestCount} total={request.total} />

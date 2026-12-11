@@ -6,6 +6,7 @@ import { GOOGLE_BUSINESS } from "@website/data/content/googleBusiness";
 import { COPIED_GOOGLE_REVIEWS } from "@website/data/content/googleReviews";
 import { CopiedReviewRepository } from "@website/data/repositories/CopiedReviewRepository";
 import { EmailBookingRepository } from "@website/data/repositories/EmailBookingRepository";
+import { createSupabaseBookingRecorder } from "@website/data/repositories/SupabaseBookingRecorder";
 import {
   createFormSubmitSender,
   createOwnBackendSender,
@@ -32,8 +33,9 @@ import { RepositoriesProvider } from "@website/providers/RepositoriesProvider";
 import "@shared/styles/index.css";
 
 /*
-  Forms get emailed by our own PHP backend (website/backend/), served at /api/ on Hostinger and by
-  npm run dev. FormSubmit is just a backup, like on the GitHub Pages preview where there's no PHP.
+  Forms are emailed by our own PHP backend (website/backend/), served at /api/ on Hostinger and by
+  npm run dev. FormSubmit is only a fallback, for example on the GitHub Pages preview where PHP is
+  not available.
 */
 const sendFormEmail = firstWorkingSender([
   createOwnBackendSender(assetUrl("api/send-form.php")),
@@ -41,8 +43,9 @@ const sendFormEmail = firstWorkingSender([
 ]);
 
 /*
-  Prices, packages, offers, destinations and review screenshots edited in the dashboard live in
-  Supabase. Without the Supabase settings the site uses the built in lists in shared/data/content/.
+  Prices, packages, offers, destinations and review screenshots edited in the dashboard are stored
+  in Supabase. Without the Supabase settings the site uses the built-in lists in
+  shared/data/content/.
 */
 const supabaseConfig = readSupabaseConfig();
 const supabase = supabaseConfig ? createSupabase(supabaseConfig, false) : null;
@@ -76,10 +79,17 @@ const repositories = {
   reviewScreenshots: supabase
     ? new SupabaseReviewScreenshotRepository(supabase)
     : new NoReviewScreenshotRepository(),
-  bookings: new EmailBookingRepository(sendFormEmail),
   /*
-    First every review the daily build downloads (scripts/google-reviews/fetch.mjs). If that's not
-    there, the reviews copied by hand into data/content/googleReviews.ts.
+    Bookings are saved in the booking system (ailovebookingforecast/) when Supabase is connected,
+    and always emailed to the business.
+  */
+  bookings: new EmailBookingRepository(
+    sendFormEmail,
+    supabase ? createSupabaseBookingRecorder(supabase) : undefined,
+  ),
+  /*
+    First, every review downloaded by the daily build (scripts/google-reviews/fetch.mjs). If that
+    file is unavailable, the reviews copied manually into data/content/googleReviews.ts.
   */
   reviews: new FirstAvailableReviewRepository([
     new SnapshotReviewRepository({

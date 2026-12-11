@@ -5,7 +5,7 @@ import { parseOfferRow } from "./offerRows";
 import { describeSupabaseError, READ_TIMEOUT_MS } from "./supabaseConfig";
 import { parseRows, TABLES } from "./supabaseRows";
 
-/* Offers as last saved in the dashboard, in the same order. */
+/* Offers as last saved in the dashboard, in display order. */
 export class SupabaseOfferRepository implements OfferRepository {
   private readonly supabase: SupabaseClient;
 

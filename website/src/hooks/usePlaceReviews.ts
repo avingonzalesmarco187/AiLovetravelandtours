@@ -4,7 +4,7 @@ import { ReviewsUnavailableError } from "@website/domain/repositories/ReviewRepo
 import { useRepositories } from "@website/providers/RepositoriesContext";
 import { type AsyncState, toError } from "@shared/types/asyncState";
 
-/* Loading, error and success, plus not-configured when there are no reviews to show yet. */
+/* Loading, error and success states, plus not-configured when no reviews are available yet. */
 export type PlaceReviewsState = AsyncState<PlaceReviews> | { status: "not-configured" };
 
 interface UsePlaceReviewsResult {

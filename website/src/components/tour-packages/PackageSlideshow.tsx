@@ -11,8 +11,8 @@ export interface PackageSlideshowProps {
 }
 
 /*
-  Photo slideshow that cross fades with a slow Ken Burns zoom. Only runs while it's on screen and
-  pauses on hover, so 12 cards aren't all animating at the same time.
+  Photo slideshow with cross-fades and a slow Ken Burns zoom. It only runs while visible and pauses
+  on hover, so the 12 cards are not all animating at once.
 */
 export function PackageSlideshow({ photos, fallbackCaption }: PackageSlideshowProps) {
   const [ref, isInView] = useInView<HTMLDivElement>({ threshold: 0 });
@@ -50,7 +50,7 @@ export function PackageSlideshow({ photos, fallbackCaption }: PackageSlideshowPr
             <img
               src={assetUrl(photo.src)}
               alt={photo.caption}
-              /* First photo loads right away, the rest can wait. */
+              /* The first photo loads immediately; the rest load lazily. */
               loading={index === 0 ? "eager" : "lazy"}
               decoding="async"
               className="absolute inset-0 size-full object-cover"
@@ -68,7 +68,7 @@ export function PackageSlideshow({ photos, fallbackCaption }: PackageSlideshowPr
             <i
               key={`${photo.src}-dot-${index}`}
               className={cx(
-                "size-2 rounded-full transition-all duration-300",
+                "size-2 rounded-full transition-all duration-200",
                 index === activeIndex
                   ? "bg-gold shadow-[0_0_8px_var(--color-gold)]"
                   : "bg-white/40",

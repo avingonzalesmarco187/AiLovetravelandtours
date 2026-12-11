@@ -3,7 +3,7 @@ export interface TermsSection {
   paragraphs: string[];
 }
 
-/* Terms and conditions shown in the booking form before the guest agrees. */
+/* Terms and conditions shown in the booking form before the guest agrees to them. */
 export const BOOKING_FORM_TERMS: TermsSection[] = [
   {
     title: "Equipment Responsibility",

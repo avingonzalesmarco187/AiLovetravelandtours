@@ -1,9 +1,9 @@
 <?php
-/* Simple limit per visitor so nobody can flood the inbox through the form. */
+/* Simple per-visitor rate limit that prevents the form from being used to flood the inbox. */
 
 declare(strict_types=1);
 
-/* True if this visitor already sent RATE_LIMIT_COUNT forms in the window. We only store hashed IPs. */
+/* True if this visitor has already sent RATE_LIMIT_COUNT forms within the window. Only hashed IP addresses are stored. */
 function isRateLimited(string $visitor): bool
 {
     $dir = sys_get_temp_dir() . '/ailove-form-limits';

@@ -15,7 +15,7 @@ export const CHECKBOX_TILE =
 
 export const CHECKBOX_INPUT = "size-4 shrink-0 cursor-pointer accent-gold";
 
-/* Checkbox list in two columns. Selected values keep the same order as the options. */
+/* Two-column checkbox list. Selected values keep the same order as the options. */
 export function CheckboxGroup<T extends string>({
   legend,
   name,

@@ -1,10 +1,10 @@
-/* Shared look for AppButton and AppLinkButton. */
+/* Shared styles for AppButton and AppLinkButton. */
 
 export type ButtonVariant = "primary" | "outline" | "light";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export const BUTTON_BASE =
-  "group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border font-semibold tracking-wide transition-all duration-300 ease-luxe select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60";
+  "group/btn relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border font-semibold tracking-wide transition-[translate,scale,box-shadow,background-color,border-color,color] duration-200 ease-out select-none hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] active:duration-75 disabled:pointer-events-none disabled:opacity-60";
 
 export const BUTTON_VARIANT: Record<ButtonVariant, string> = {
   primary:
@@ -19,6 +19,6 @@ export const BUTTON_SIZE: Record<ButtonSize, string> = {
   lg: "h-14 px-10 text-base",
 };
 
-/* Light sweep across the gold buttons on hover. */
+/* Light sweep across gold buttons on hover. */
 export const BUTTON_SHINE =
   "pointer-events-none absolute inset-0 -left-full bg-linear-105 from-transparent from-30% via-white/35 to-transparent to-70% transition-[left] duration-700 ease-luxe group-hover/btn:left-full";

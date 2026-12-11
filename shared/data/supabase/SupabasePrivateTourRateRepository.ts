@@ -4,7 +4,7 @@ import type { PrivateTourRateRepository } from "@shared/domain/repositories/Priv
 import { describeSupabaseError, READ_TIMEOUT_MS } from "./supabaseConfig";
 import { parsePrivateTourRateRow, parseRows, TABLES } from "./supabaseRows";
 
-/* Private tour rates as last saved in the dashboard, in the same order. */
+/* Private tour rates as last saved in the dashboard, in display order. */
 export class SupabasePrivateTourRateRepository implements PrivateTourRateRepository {
   private readonly supabase: SupabaseClient;
 

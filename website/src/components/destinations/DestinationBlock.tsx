@@ -6,7 +6,7 @@ import { Reveal } from "@shared/components/ui/Reveal";
 
 export interface DestinationBlockProps {
   destination: Destination;
-  /* Photo on the right instead of the left (tablet and up). */
+  /* Places the photo on the right instead of the left (tablet and larger). */
   isReversed?: boolean;
 }
 

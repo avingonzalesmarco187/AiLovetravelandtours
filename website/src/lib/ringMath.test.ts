@@ -24,7 +24,10 @@ describe("angleForIndex", () => {
   it("takes the shortest way round", () => {
     expect(angleForIndex(1, 0, 6)).toBe(-60);
     expect(angleForIndex(5, 0, 6)).toBe(60);
-    /* Already spun three times, so stay near the current angle instead of unwinding. */
+    /*
+      The ring has already turned three times, so it should stay near the current angle instead of
+      unwinding.
+    */
     expect(angleForIndex(0, 1080 + 10, 6)).toBe(1080);
   });
 });

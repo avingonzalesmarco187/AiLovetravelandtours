@@ -2,7 +2,7 @@ import { NOTICE_ERROR, NOTICE_SUCCESS } from "./adminStyles";
 
 export type Notice = { kind: "success" | "error"; text: string } | null;
 
-/* Shows "Saved ✓" or the error. Screen readers read it out too. */
+/* Shows "Saved ✓" or an error message. Screen readers announce it as well. */
 export function AdminNotice({ notice }: { notice: Notice }) {
   return (
     <div aria-live="polite" role="status">

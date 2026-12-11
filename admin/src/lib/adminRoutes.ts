@@ -1,6 +1,6 @@
 /*
-  One URL per dashboard tab, like /admin/tour-packages. No browser stuff in here so it's easy to
-  test. useAdminTab hooks it up to the address bar.
+  One URL per dashboard tab, for example /admin/tour-packages. This module has no browser
+  dependencies so it can be unit tested. useAdminTab connects it to the address bar.
 */
 
 export const ADMIN_TABS = [
@@ -15,15 +15,15 @@ export type AdminTab = (typeof ADMIN_TABS)[number];
 
 export const DEFAULT_ADMIN_TAB: AdminTab = "tour-packages";
 
-/* The website passes deep links over in this query param, since GitHub Pages can't rewrite URLs. */
+/* Query parameter the website uses to pass deep links, because GitHub Pages cannot rewrite URLs. */
 export const REDIRECT_PARAM = "page";
 
-/* /admin/ on Hostinger, /AiLovetravelandtours/admin/ on GitHub Pages. */
+/* /admin/ on Hostinger and /AiLovetravelandtours/admin/ on GitHub Pages. */
 export function adminBasePath(baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, "")}/admin/`;
 }
 
-/* So Tour-Packages, tourpackage and tour_packages all open the same tab. */
+/* Normalizes the name so Tour-Packages, tourpackage and tour_packages all open the same tab. */
 function _loose(text: string): string {
   return text
     .toLowerCase()
@@ -31,7 +31,7 @@ function _loose(text: string): string {
     .replace(/s$/, "");
 }
 
-/* Which tab the URL points at. Null for plain /admin/ or a name we don't know. */
+/* The tab the URL points to. Null for plain /admin/ or an unknown tab name. */
 export function tabFromPath(pathname: string, basePath: string): AdminTab | null {
   const lowerPath = pathname.toLowerCase();
   const lowerBase = basePath.toLowerCase();

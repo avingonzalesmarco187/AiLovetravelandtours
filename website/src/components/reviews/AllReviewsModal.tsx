@@ -21,8 +21,8 @@ const CHIP_ACTIVE = "border-gold bg-gold text-ink font-semibold";
 const CHIP_IDLE = "border-white/15 text-sand/85 hover:border-gold/60 hover:text-gold";
 
 /*
-  All the reviews we have, laid out like Google: rating bars, star filters, full list. Rendered into
-  <body> so the hero's animation and clipping can't mess with it.
+  All available reviews in a Google-style layout: rating bars, star filters and the full list.
+  Rendered into <body> so the hero's animation and clipping do not affect it.
 */
 export function AllReviewsModal({ isOpen, onClose, placeReviews }: AllReviewsModalProps) {
   const [filter, setFilter] = useState<StarFilter>("all");

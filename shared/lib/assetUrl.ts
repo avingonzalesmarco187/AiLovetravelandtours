@@ -1,7 +1,6 @@
 /*
-  URL for a file in /public with the right base path. That's / on Hostinger and
-  /AiLovetravelandtours/ on GitHub Pages. Full URLs, like photos uploaded in the dashboard, come
-  back as they are.
+  URL of a file in /public with the correct base path: / on Hostinger and /AiLovetravelandtours/ on
+  GitHub Pages. Absolute URLs, such as photos uploaded in the dashboard, are returned unchanged.
 
     assetUrl("images/brand/official-logo.jpg")
 */

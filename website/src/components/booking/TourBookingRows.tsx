@@ -20,9 +20,9 @@ import { REMOVE_ROW_BUTTON, ROW_CARD, ROW_TITLE } from "./bookingRowStyles";
 export interface TourBookingRowsProps {
   lines: readonly TourBookingLine[];
   catalogue: readonly TourPackage[];
-  /* Private tours only. Type is always Private. */
+  /* Private tours only. The booking type is always Private. */
   isPrivateOnly?: boolean;
-  /* Text for each tour in the dropdown. Without it we show the package price per person. */
+  /* Text for each tour in the dropdown. Defaults to the package price per person. */
   tourOptionLabel?: (tour: TourPackage) => string;
   errors: BookingErrors;
   onChange: BookingFormActions["setTourLine"];
@@ -34,7 +34,7 @@ function packageOptionLabel(tour: TourPackage): string {
   return `${tour.name} — ${formatPeso(tour.pricePerPax)}/pax`;
 }
 
-/* Date, tour and booking type for each tour in the booking, plus add and remove. */
+/* Date, tour and booking type for each tour in the booking, with add and remove controls. */
 export function TourBookingRows({
   lines,
   catalogue,

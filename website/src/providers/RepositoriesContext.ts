@@ -13,15 +13,15 @@ export interface Repositories {
   offers: OfferRepository;
   destinations: DestinationRepository;
   bookings: BookingRepository;
-  /* Google reviews, the downloaded list or the hand copied ones. */
+  /* Google reviews: the downloaded list or the manually copied reviews. */
   reviews: ReviewRepository;
-  /* Review screenshots from the dashboard. None without Supabase. */
+  /* Review screenshots from the dashboard. Empty without Supabase. */
   reviewScreenshots: ReviewScreenshotRepository;
 }
 
 export const RepositoriesContext = createContext<Repositories | null>(null);
 
-/* Gives components the data sources picked in main.tsx (as interfaces). */
+/* Provides components with the data sources selected in main.tsx (as interfaces). */
 export function useRepositories(): Repositories {
   const repositories = useContext(RepositoriesContext);
   if (!repositories) {

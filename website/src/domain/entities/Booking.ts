@@ -6,7 +6,9 @@ export type ContactMethod = (typeof CONTACT_METHODS)[number];
 export const GENDERS = ["Male", "Female", "Prefer not to say"] as const;
 export type Gender = (typeof GENDERS)[number];
 
-/* Joiners share the boat with other guests at the per person rate. Private tours get quoted. */
+/*
+  Joiners share the boat with other guests and pay per person. Private tours are priced per group.
+*/
 export const BOOKING_TYPES = ["Joiners", "Private"] as const;
 export type BookingType = (typeof BOOKING_TYPES)[number];
 
@@ -43,7 +45,7 @@ export const MAX_GUESTS = 100;
 export const MIN_TOUR_BOOKINGS = 1;
 export const MAX_TOUR_BOOKINGS = 10;
 
-/* One guest. id is only there so list rows stay stable while editing. */
+/* A single guest. id only keeps list rows stable while editing. */
 export interface GuestDetails {
   id: string;
   name: string;
@@ -52,7 +54,7 @@ export interface GuestDetails {
   nationality: string;
 }
 
-/* One tour on one date. A booking can have several. */
+/* One tour on one date. A booking can include several. */
 export interface TourBookingLine {
   id: string;
   tourDate: string;
@@ -60,7 +62,7 @@ export interface TourBookingLine {
   bookingType: BookingType | "";
 }
 
-/* Everything the guest fills in on the booking form. */
+/* Everything the guest enters in the booking form. */
 export interface BookingFormValues {
   /* Guest information */
   email: string;
@@ -73,7 +75,7 @@ export interface BookingFormValues {
   /* Special requirements */
   foodAllergy: string;
   specialRequests: string;
-  /* Free equipment and rental add-ons */
+  /* Complimentary equipment and rental add-ons */
   maskAndSnorkel: YesNo | "";
   rentalAddOns: RentalAddOn[];
   /* Additional information */
@@ -90,22 +92,30 @@ export interface BookingFormValues {
 
 export type GuestField = Exclude<keyof GuestDetails, "id">;
 export type TourLineField = Exclude<keyof TourBookingLine, "id">;
-/* Fields with a single value. Guests and tours are edited row by row. */
+/* Single-value fields. Guests and tours are edited row by row. */
 export type BookingField = Exclude<keyof BookingFormValues, "guests" | "tours">;
 
-/* Where an error goes: a field, or a field in one guest or tour row like guests.0.name. */
+/*
+  Target of an error message: a field, or a field in a specific guest or tour row, such as
+  guests.0.name.
+*/
 export type BookingErrorKey =
   BookingField | "guests" | `guests.${number}.${GuestField}` | `tours.${number}.${TourLineField}`;
 
-/* Error message for each invalid field. Valid fields aren't in here. */
+/* Error message for each invalid field. Valid fields are omitted. */
 export type BookingErrors = Partial<Record<BookingErrorKey, string>>;
 
-/* A tour line matched to its package with a price. Prices are null when our team has to quote. */
+/*
+  A tour line matched to its package and priced. Prices are null when the tour has to be quoted by
+  our team.
+*/
 export interface PricedTourBooking {
   tour: TourPackage;
   tourDate: string;
   bookingType: BookingType;
-  /* Per person price for joiners. Null for private tours, they pay one price for the whole group. */
+  /*
+    Price per person for joiners. Null for private tours, which have one price for the whole group.
+  */
   pricePerPax: number | null;
   subtotal: number | null;
 }
@@ -113,11 +123,11 @@ export interface PricedTourBooking {
 export interface BookingTotal {
   /* Total of all priced tours, in pesos. */
   amount: number;
-  /* True if at least one tour (a private one) still needs a quote. */
+  /* True if at least one tour still requires a quote. */
   hasQuotedTours: boolean;
 }
 
-/* A finished, validated booking ready to send. */
+/* A complete, validated booking ready to be sent. */
 export interface BookingRequest {
   values: BookingFormValues;
   tours: PricedTourBooking[];
@@ -129,7 +139,7 @@ export function createGuest(id: string): GuestDetails {
   return { id, name: "", age: "", gender: "", nationality: "" };
 }
 
-/* A tour row. A picked tour starts as Joiners unless bookingType says something else. */
+/* A tour row. A selected tour defaults to Joiners unless bookingType specifies otherwise. */
 export function createTourLine(
   id: string,
   tourId = "",
@@ -138,7 +148,7 @@ export function createTourLine(
   return { id, tourDate: "", tourId, bookingType: bookingType ?? (tourId ? "Joiners" : "") };
 }
 
-/* Empty form with one guest row and one tour row, with the chosen tour filled in. */
+/* Empty form with one guest row and one tour row, with the selected tour prefilled. */
 export function createEmptyBookingForm(
   rowIds: { guest: string; tour: string },
   tourId: string,

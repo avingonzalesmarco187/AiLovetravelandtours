@@ -1,2 +1,2 @@
-/* The dashboard uses the website's colours, fonts and Tailwind setup. */
+/* The dashboard shares the website's colours, fonts and Tailwind configuration. */
 @import "@shared/styles/index.css";

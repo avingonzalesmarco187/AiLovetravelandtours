@@ -8,8 +8,8 @@ import {
 export type StarFill = "full" | "half" | "empty";
 
 /*
-  Five stars for a rating, rounded to the nearest half. 4.7 gives ★★★★½, 4.8 rounds up to ★★★★★.
-  Values out of range get clamped.
+  Five stars for a rating, rounded to the nearest half. 4.7 gives ★★★★½ and 4.8 rounds up to ★★★★★.
+  Out-of-range values are clamped.
 */
 export function starsFor(rating: number): StarFill[] {
   const safe = Number.isFinite(rating) ? Math.min(MAX_RATING, Math.max(0, rating)) : 0;
@@ -22,7 +22,7 @@ export function starsFor(rating: number): StarFill[] {
   });
 }
 
-/* Always one decimal like Google shows it, e.g. 4.9. */
+/* Always one decimal place, as Google displays it, for example 4.9. */
 export function formatRating(rating: number): string {
   return rating.toFixed(1);
 }
@@ -32,7 +32,7 @@ export function formatReviewCount(count: number): string {
   return `${count.toLocaleString("en-PH")} review${count === 1 ? "" : "s"}`;
 }
 
-/* How many reviews gave each star count, like { 5: 25, 4: 2, 3: 0, 2: 0, 1: 0 }. */
+/* Number of reviews per star rating, for example { 5: 25, 4: 2, 3: 0, 2: 0, 1: 0 }. */
 export function countRatings(
   reviews: readonly Pick<Review, "rating">[],
 ): Record<StarCount, number> {
@@ -46,7 +46,7 @@ export function countRatings(
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/* [days per unit, unit name], biggest first. */
+/* [days per unit, unit name], largest unit first. */
 const AGE_UNITS: readonly [number, string][] = [
   [365, "year"],
   [30, "month"],
@@ -55,8 +55,8 @@ const AGE_UNITS: readonly [number, string][] = [
 ];
 
 /*
-  Age of a review the way Google says it: today, a day ago, 3 weeks ago, a year ago. Future dates
-  (clocks out of sync) just say today.
+  Age of a review in Google's wording: today, a day ago, 3 weeks ago, a year ago. Future dates
+  (caused by clock differences) show as today.
 */
 export function describeReviewAge(publishedAt: Date, now: Date): string {
   const days = Math.floor((now.getTime() - publishedAt.getTime()) / DAY_MS);

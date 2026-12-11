@@ -2,27 +2,27 @@ import type { PlaceReviews, Review, StarCount } from "@shared/domain/entities/Re
 import { describeReviewAge } from "@shared/domain/use-cases/describeRating";
 import { isRecord, readNumber, readString } from "@shared/lib/jsonGuards";
 
-/* Google's write a review form for a Place ID. */
+/* Google's "write a review" form for a Place ID. */
 function _writeReviewUrl(placeId: string): string {
   return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`;
 }
 
 /*
-  Where the build puts the downloaded reviews inside /public. scripts/google-reviews/fetch.mjs
-  writes it, keep the two in sync.
+  Location of the downloaded reviews inside /public. Written by scripts/google-reviews/fetch.mjs;
+  keep both paths in sync.
 */
 export const REVIEWS_SNAPSHOT_PATH = "data/google-reviews.json";
 
-/* Google Business Profile sends star ratings as words. */
+/* Google Business Profile returns star ratings as words. */
 const STAR_WORDS: Record<string, StarCount> = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 
 const TRANSLATED_MARK = "(Translated by Google)";
 const ORIGINAL_MARK = "(Original)";
 
 /*
-  Google adds machine translations to reviews that aren't in English, and the order varies.
+  Google adds machine translations to reviews that are not in English, in varying order.
   "(Translated by Google) Very nice\n\n(Original)\nNapakaganda" and "Napakaganda\n\n(Translated by
-  Google)\nVery nice" both become "Very nice". Text without a translation comes back as is.
+  Google)\nVery nice" both become "Very nice". Text without a translation is returned unchanged.
 */
 export function cleanReviewText(text: string): string {
   const trimmed = text.trim();
@@ -66,10 +66,10 @@ function _newestFirst(a: Review, b: Review): number {
 }
 
 /*
-  Reads the reviews file the build downloads from Google Business Profile. That's every review, not
-  just Google's 5 picks. Broken reviews get skipped, and a file with no usable reviews is rejected.
-  fallbackMapsUrl is used when the file has no Maps link. now is today's date for "2 weeks ago",
-  passed in so tests can pin it.
+  Reads the reviews file the build downloads from Google Business Profile. It contains every review,
+  not just the 5 selected by Google. Invalid reviews are skipped, and a file without any usable
+  review is rejected. fallbackMapsUrl is used when the file has no Maps link. now is today's date
+  for relative times such as "2 weeks ago", injected so tests can fix it.
 */
 export function parseReviewsSnapshot(
   snapshot: unknown,

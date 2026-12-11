@@ -11,11 +11,11 @@ export interface ReviewRingCardProps {
   ref?: Ref<HTMLElement>;
   style?: CSSProperties;
   className?: string;
-  /* Screen readers hear "Review 2 of 6". */
+  /* Screen readers announce "Review 2 of 6". */
   label?: string;
 }
 
-/* One Google review on the ring: name, stars, date, and the text or the screenshot. */
+/* A single Google review on the ring: name, stars, date, and either the text or the screenshot. */
 export function ReviewRingCard({
   review,
   fallbackUrl,

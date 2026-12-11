@@ -1,11 +1,11 @@
 import type { TourPackage, TourPhoto } from "@shared/domain/entities/TourPackage";
 
 /*
-  Built in tour packages. Prices, stops, descriptions and photos. Photos are in
+  Built-in tour packages: prices, stops, descriptions and photos. Photos are stored in
   public/images/packages/.
 */
 
-/* Shortcut, e.g. photo("kayangan-lake.jpg", "Kayangan Lake"). */
+/* Shorthand, for example photo("kayangan-lake.jpg", "Kayangan Lake"). */
 function photo(file: string, caption: string): TourPhoto {
   return { src: `images/packages/${file}`, caption };
 }

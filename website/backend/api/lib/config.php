@@ -1,9 +1,9 @@
 <?php
-/* Settings for the form sender. The mailbox password isn't in here, see mailConfig. */
+/* Settings for the form sender. The mailbox password is stored separately, see mailConfig. */
 
 declare(strict_types=1);
 
-/* Every form goes to this address. It never comes from the request, so nobody can use us to spam. */
+/* Every form is sent to this address. It is never read from the request, which prevents misuse as a spam relay. */
 const RECIPIENT = 'ailovetravelandtours26@gmail.com';
 const SITE_NAME = 'AiLove Travel & Tours website';
 
@@ -13,14 +13,14 @@ const MAX_LABEL_LENGTH = 100;
 const MAX_VALUE_LENGTH = 5000;
 const MAX_SUBJECT_LENGTH = 200;
 
-/* Max sends per visitor in the time window. */
+/* Maximum number of submissions per visitor within the time window. */
 const RATE_LIMIT_COUNT = 5;
 const RATE_LIMIT_WINDOW_SECONDS = 600;
 
 /*
-  Private mailbox settings. They live outside public_html so nobody can download them:
-  /domains/<domain>/form-mail-config.php (three folders up from public_html/api/lib).
-  Copy website/backend/form-mail-config.example.php there and fill it in.
+  Private mailbox settings, stored outside public_html so they can never be downloaded:
+  /domains/<domain>/form-mail-config.php (three folders above public_html/api/lib).
+  Copy website/backend/form-mail-config.example.php to that location and fill it in.
 
   @return array{host: string, port?: int, secure?: string, username: string, password: string, from: string}|null
 */

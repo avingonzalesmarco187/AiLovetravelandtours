@@ -12,7 +12,7 @@ import { RatingPill } from "./RatingPill";
 import { ReviewRing } from "./ReviewRing";
 
 const PANEL =
-  "rounded-3xl border border-gold/25 bg-black/45 p-6 shadow-[0_30px_80px_rgb(0_0_0/0.5)] backdrop-blur-xl xl:p-8";
+  "rounded-3xl border border-gold/25 bg-black/70 p-6 shadow-[0_30px_80px_rgb(0_0_0/0.5)] xl:p-8";
 const ITEM = "rounded-2xl border border-white/10 bg-white/5 p-4 xl:p-5";
 const SKELETON_ROWS = 3;
 
@@ -46,13 +46,12 @@ function _renderMessage(title: string, body: string) {
 }
 
 /*
-  Customer Reviews in the home hero, the Google rating plus reviews on a 3D ring. New reviews have
-  to be written on Google itself (it's the only way Google allows), and they show up here on their
-  own.
+  Customer Reviews section in the home hero: the Google rating and reviews on a 3D ring. New reviews
+  must be written on Google itself, as Google requires, and they appear here automatically.
 */
 export function HeroReviews() {
   const { state, retry } = usePlaceReviews();
-  /* Screenshots are a bonus. If they fail, the written reviews still show. */
+  /* Screenshots are optional. If they fail to load, the written reviews are still shown. */
   const { state: screenshotsState } = useReviewScreenshots();
   const [isAllOpen, setIsAllOpen] = useState(false);
   const [now] = useState(() => new Date());
@@ -63,7 +62,10 @@ export function HeroReviews() {
   const mapsUrl = state.status === "success" ? state.data.mapsUrl : GOOGLE_BUSINESS.mapsUrl;
   const writeReviewUrl =
     state.status === "success" ? state.data.writeReviewUrl : GOOGLE_BUSINESS.writeReviewUrl;
-  /* Until the owner sync is set up we only have some reviews. The rest are on Google. */
+  /*
+    Until the owner's Google sync is set up, only some reviews are available. The rest are on
+    Google.
+  */
   const hasEveryReview =
     state.status === "success" && state.data.reviews.length >= state.data.totalReviews;
 

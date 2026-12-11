@@ -8,7 +8,7 @@ function _subscribe(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-/* True when the visitor turned on reduced motion on their device. */
+/* True when the visitor has enabled reduced motion on their device. */
 export function usePrefersReducedMotion(): boolean {
   return useSyncExternalStore(
     _subscribe,

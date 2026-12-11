@@ -1,12 +1,12 @@
-/* Anything with a list: tour packages, private rates, review screenshots. */
+/* Any list-based content: tour packages, private rates and review screenshots. */
 export interface ListSource<TItem> {
   getAll(): Promise<TItem[]>;
 }
 
 /*
-  Uses the dashboard's list from Supabase, but falls back to the built in list while that one is
-  still empty, like right after the database is created. If loading fails we don't hide it. Visitors
-  get Try again, not outdated prices.
+  Uses the dashboard list from Supabase, and falls back to the built-in list while the dashboard
+  list is still empty, for example right after the database is created. Load errors are not hidden:
+  visitors see Try again rather than outdated prices.
 */
 export class FirstNonEmptyListRepository<TItem> implements ListSource<TItem> {
   private readonly primary: ListSource<TItem>;

@@ -1,6 +1,6 @@
-/* One photo in a package slideshow. */
+/* A single photo in a package slideshow. */
 export interface TourPhoto {
-  /* Path inside /public, like images/packages/kayangan-lake.jpg. */
+  /* Path inside /public, for example images/packages/kayangan-lake.jpg. */
   src: string;
   caption: string;
 }
@@ -9,18 +9,18 @@ export interface TourPhoto {
 export interface TourPackage {
   id: string;
   name: string;
-  /* Price per person in pesos. */
+  /* Price per person, in pesos. */
   pricePerPax: number;
   pickupWindow: string;
   duration: string;
   badge?: string;
   description: string;
-  /* Stops in the order we visit them. */
+  /* Stops in the order they are visited. */
   stops: string[];
   photos: TourPhoto[];
 }
 
-/* What's included in every tour. */
+/* Inclusions that apply to every tour. */
 export const STANDARD_INCLUSIONS = [
   "Pick-up & Drop-off (Hotel)",
   "Entrance Fees",

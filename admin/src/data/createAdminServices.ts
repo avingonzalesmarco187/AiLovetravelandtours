@@ -8,7 +8,7 @@ import { SupabasePrivateTourRateEditor } from "./SupabasePrivateTourRateEditor";
 import { SupabaseReviewScreenshotEditor } from "./SupabaseReviewScreenshotEditor";
 import { SupabaseTourPackageEditor } from "./SupabaseTourPackageEditor";
 
-/* All the dashboard's data sources, sharing one signed in Supabase client. */
+/* All dashboard data sources, sharing a single signed-in Supabase client. */
 export function createAdminServices(supabase: SupabaseClient): AdminServices {
   return {
     auth: new SupabaseAdminAuth(supabase),

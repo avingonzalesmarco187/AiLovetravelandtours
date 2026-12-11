@@ -2,7 +2,7 @@ import type { Review } from "@shared/domain/entities/Review";
 import type { ReviewScreenshot } from "@shared/domain/entities/ReviewScreenshot";
 import { describeReviewAge } from "@shared/domain/use-cases/describeRating";
 
-/* A review screenshot as a card on the ring. */
+/* A review screenshot shown as a card on the ring. */
 export function screenshotToReview(screenshot: ReviewScreenshot, now: Date): Review {
   const publishedAt = screenshot.reviewedOn
     ? new Date(`${screenshot.reviewedOn}T12:00:00`)
@@ -25,8 +25,8 @@ function _time(review: Review): number {
 }
 
 /*
-  Cards for the review ring, written reviews and screenshots together, newest first. Star only
-  reviews are skipped since there's nothing to read (they still count in the rating).
+  Cards for the review ring, combining written reviews and screenshots, newest first. Star-only
+  reviews are skipped because they have no text to show (they still count towards the rating).
 */
 export function ringReviews(
   reviews: readonly Review[],
@@ -37,6 +37,6 @@ export function ringReviews(
     ...reviews.filter((review) => review.text !== ""),
     ...screenshots.map((screenshot) => screenshotToReview(screenshot, now)),
   ];
-  /* Stable sort, reviews without a date stay at the end. */
+  /* Stable sort; reviews without a date stay at the end. */
   return cards.sort((first, second) => _time(second) - _time(first));
 }

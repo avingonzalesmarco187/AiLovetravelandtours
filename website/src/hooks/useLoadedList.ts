@@ -10,7 +10,7 @@ export interface UseLoadedListResult<TItem> {
   retry: () => void;
 }
 
-/* Loads a list from a repository with loading, error and success state, plus retry. */
+/* Loads a list from a repository with loading, error and success states, plus retry. */
 export function useLoadedList<TItem>(source: ListSource<TItem>): UseLoadedListResult<TItem> {
   const [state, setState] = useState<AsyncState<TItem[]>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);

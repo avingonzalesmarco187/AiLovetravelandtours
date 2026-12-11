@@ -1,29 +1,32 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-/* Supabase settings from .env.local or the deploy workflow. Null if they aren't set. */
+/* Supabase settings from .env.local or the deploy workflow. Null when they are not set. */
 export interface SupabaseConfig {
   url: string;
-  /* The public anon key. Fine to have in the browser, row level security protects the writes. */
+  /*
+    The public anon key. It is safe to expose in the browser because row level security protects all
+    writes.
+  */
   anonKey: string;
 }
 
-/* Either the settings, a message about what's wrong, or missing if nothing is set. */
+/* Either the settings, a message describing the problem, or missing when nothing is configured. */
 export type SupabaseConfigCheck =
   | { status: "ok"; config: SupabaseConfig }
   | { status: "missing" }
   | { status: "invalid"; problem: string };
 
-/* Spaces, line breaks and invisible characters that come along when you copy a key. */
+/* Spaces, line breaks and invisible characters that are often copied along with a key. */
 const PASTE_NOISE = /[\s\u200B-\u200D\u2060\uFEFF]/g;
 
-/* When someone pastes the whole line, like VITE_SUPABASE_ANON_KEY=sb_publishable_... */
+/* Handles a pasted full line, such as VITE_SUPABASE_ANON_KEY=sb_publishable_... */
 const PASTED_NAME = /^[A-Z][A-Z0-9_]*=/;
 
 function _cleanPasted(raw: string | undefined): string {
   return (raw ?? "").replace(PASTE_NOISE, "").replace(PASTED_NAME, "");
 }
 
-/* Checks the URL and key as they were pasted. No side effects so it's easy to test. */
+/* Validates the URL and key as entered. Has no side effects, so it can be unit tested. */
 export function checkSupabaseConfig(
   rawUrl: string | undefined,
   rawKey: string | undefined,
@@ -38,8 +41,8 @@ export function checkSupabaseConfig(
     };
   }
   /*
-    Keys only contain letters, digits and _ - . and browsers won't send anything else in a header
-    anyway.
+    Keys contain only letters, digits and _ - . characters. Browsers reject other characters in a
+    header anyway.
   */
   if (!/^[A-Za-z0-9_.-]{20,}$/.test(anonKey)) {
     return {
@@ -60,7 +63,9 @@ export function readSupabaseConfigCheck(): SupabaseConfigCheck {
   );
 }
 
-/* Valid settings or null. If they're broken we log it and the site uses the built in lists. */
+/*
+  Valid settings or null. Invalid settings are logged and the site falls back to the built-in lists.
+*/
 export function readSupabaseConfig(): SupabaseConfig | null {
   const check = readSupabaseConfigCheck();
   if (check.status === "invalid") console.error(`Supabase is not used: ${check.problem}`);
@@ -68,8 +73,8 @@ export function readSupabaseConfig(): SupabaseConfig | null {
 }
 
 /*
-  Supabase client. The website never signs in so it doesn't keep a session. The dashboard does, so
-  the owner stays logged in.
+  Supabase client. The website never signs in, so it does not keep a session. The dashboard does, so
+  the owner stays signed in.
 */
 export function createSupabase(config: SupabaseConfig, keepSession: boolean): SupabaseClient {
   return createClient(config.url, config.anonKey, {
@@ -82,19 +87,19 @@ export function createSupabase(config: SupabaseConfig, keepSession: boolean): Su
   });
 }
 
-/* Longest we make visitors wait for prices and packages before showing Try again. */
+/* Maximum time visitors wait for prices and packages before Try again is shown. */
 export const READ_TIMEOUT_MS = 10_000;
 
 const OFFLINE = "Couldn't reach the database. Check your internet connection and try again.";
 
-/* True for no connection errors. Every browser words these differently. */
+/* True for connection errors. Each browser words these differently. */
 export function isNetworkFailure(message = ""): boolean {
   return /failed to fetch|fetch failed|networkerror|load failed|network request failed|aborted|timed out/i.test(
     message,
   );
 }
 
-/* Turns a database error into a message the owner or a visitor can do something about. */
+/* Converts a database error into a message the owner or a visitor can act on. */
 export function describeSupabaseError(error: { code?: string; message?: string }): Error {
   if (isNetworkFailure(error.message)) return new Error(OFFLINE);
   switch (error.code) {

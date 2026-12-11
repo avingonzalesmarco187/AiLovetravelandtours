@@ -17,7 +17,7 @@ import { TourPackageForm } from "./TourPackageForm";
 
 type Editing = { mode: "new" } | { mode: "edit"; tourPackage: TourPackage; index: number } | null;
 
-/* Tour packages tab: add, edit, delete and reorder. */
+/* Tour packages tab: add, edit, delete and reorder packages. */
 export function TourPackagesPanel() {
   const { tourPackages, images } = useAdminServices();
   const { state, reload } = useEditableList(tourPackages);
@@ -55,7 +55,7 @@ export function TourPackagesPanel() {
     if (!isSure) return;
     void run(tourPackage.id, async () => {
       await tourPackages.remove(tourPackage.id);
-      /* Delete its uploaded photos too. Photos from the images/ folder are left alone. */
+      /* Also deletes the uploaded photos. Photos from the images/ folder are kept. */
       await images.remove(tourPackage.photos.map((photo) => photo.src)).catch(() => undefined);
       return `Deleted "${tourPackage.name}".`;
     });

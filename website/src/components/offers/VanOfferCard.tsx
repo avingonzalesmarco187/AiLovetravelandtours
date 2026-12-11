@@ -18,7 +18,7 @@ export function VanOfferCard({ offer, delay = 0 }: VanOfferCardProps) {
       as="article"
       delay={delay}
       className={cx(
-        "group relative overflow-hidden rounded-3xl border bg-linear-160 from-onyx-card to-onyx-deep shadow-[0_10px_40px_rgb(0_0_0/0.45)] transition-all duration-500 ease-luxe hover:-translate-y-2 hover:border-gold/45 hover:shadow-[0_24px_60px_rgb(0_0_0/0.6),0_12px_40px_rgb(212_175_55/0.18)]",
+        "group relative overflow-hidden rounded-3xl border bg-linear-160 from-onyx-card to-onyx-deep shadow-[0_10px_40px_rgb(0_0_0/0.45)] transition-all duration-300 ease-luxe hover:-translate-y-2 hover:border-gold/45 hover:shadow-[0_24px_60px_rgb(0_0_0/0.6),0_12px_40px_rgb(212_175_55/0.18)]",
         isPremium ? "border-gold/40" : "border-gold/14",
       )}
     >

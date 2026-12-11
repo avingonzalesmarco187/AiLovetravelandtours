@@ -38,7 +38,7 @@ export function PackagesHero() {
             <div
               key={promise.title}
               className={cx(
-                "min-h-32 animate-floaty rounded-2xl border border-gold/28 bg-linear-145 from-gold/10 to-ink-2/85 p-6 shadow-[0_20px_60px_rgb(0_0_0/0.5)] backdrop-blur-sm",
+                "min-h-32 animate-floaty rounded-2xl border border-gold/28 bg-linear-145 from-gold/10 to-ink-2/85 p-6 shadow-[0_20px_60px_rgb(0_0_0/0.5)]",
                 FLOAT_DELAY[index],
                 index === 1 && "lg:ml-8",
               )}

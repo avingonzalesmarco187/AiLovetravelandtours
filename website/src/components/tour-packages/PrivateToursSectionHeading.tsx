@@ -6,7 +6,7 @@ export interface PrivateToursSectionHeadingProps {
   children: ReactNode;
 }
 
-/* Italic left aligned heading for the private tour sections. */
+/* Italic, left-aligned heading for the private tour sections. */
 export function PrivateToursSectionHeading({ title, children }: PrivateToursSectionHeadingProps) {
   return (
     <Reveal className="mb-12 max-w-[60ch]">

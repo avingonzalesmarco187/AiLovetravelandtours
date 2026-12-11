@@ -1,10 +1,10 @@
-/* Icon plus text, like { icon: "❄", label: "Air-conditioned" }. */
+/* Icon and text, for example { icon: "❄", label: "Air-conditioned" }. */
 export interface IconLabel {
   icon: string;
   label: string;
 }
 
-/* The three kinds of offer. Each gets its own section on the Offers page. */
+/* The three offer types. Each has its own section on the Offers page. */
 export const OFFER_KINDS = ["van", "ferry", "extra"] as const;
 
 export type OfferKind = (typeof OFFER_KINDS)[number];
@@ -12,7 +12,7 @@ export type OfferKind = (typeof OFFER_KINDS)[number];
 interface OfferBase {
   id: string;
   title: string;
-  /* Path inside /public, or the full URL if it was uploaded in the dashboard. */
+  /* Path inside /public, or the full URL for images uploaded in the dashboard. */
   image: string;
   imageAlt: string;
 }
@@ -21,14 +21,14 @@ interface OfferBase {
 export interface VanOffer extends OfferBase {
   kind: "van";
   price: number;
-  /* Like "per person" or "one way". */
+  /* For example "per person" or "one way". */
   priceUnit: string;
   badge?: string;
   routes: IconLabel[];
   features: IconLabel[];
 }
 
-/* Ferry ticket between two places. Price is optional, we show "ask us" without one. */
+/* Ferry ticket between two locations. The price is optional; without it the card shows "ask us". */
 export interface FerryOffer extends OfferBase {
   kind: "ferry";
   from: string;
@@ -38,7 +38,7 @@ export interface FerryOffer extends OfferBase {
   features: IconLabel[];
 }
 
-/* Hotel booking, massage, motorbike rental and so on. Price is optional. */
+/* Hotel booking, massage, motorbike rental and similar services. The price is optional. */
 export interface ExtraService extends OfferBase {
   kind: "extra";
   icon: string;
@@ -49,7 +49,7 @@ export interface ExtraService extends OfferBase {
 
 export type Offer = VanOffer | FerryOffer | ExtraService;
 
-/* Offers of one kind, order kept. */
+/* Offers of a single type, in their original order. */
 export function offersOfKind<TKind extends OfferKind>(
   offers: readonly Offer[],
   kind: TKind,

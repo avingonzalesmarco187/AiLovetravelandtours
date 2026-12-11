@@ -8,7 +8,7 @@ export interface OffersSectionHeadingProps {
   children: ReactNode;
 }
 
-/* Offers page heading: small label, title with one gold word, short intro. */
+/* Offers page heading: small label, title with one gold word and a short introduction. */
 export function OffersSectionHeading({
   eyebrow,
   title,

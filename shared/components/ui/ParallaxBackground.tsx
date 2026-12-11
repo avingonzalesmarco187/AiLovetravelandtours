@@ -7,7 +7,10 @@ export interface ParallaxBackgroundProps {
   className?: string;
 }
 
-/* Background photo that scrolls slower than the page. Put it inside a relative section. */
+/*
+  Background photo that scrolls slower than the page. Place it inside a relatively positioned
+  section.
+*/
 export function ParallaxBackground({ image, speed = 0.2, className }: ParallaxBackgroundProps) {
   const ref = useParallax<HTMLDivElement>(speed);
 

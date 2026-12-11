@@ -18,7 +18,7 @@ import { AdminNotice, type Notice } from "./AdminNotice";
 import { ADMIN_PANEL, DANGER_BUTTON, SMALL_BUTTON } from "./adminStyles";
 import { ScreenshotDetailsFields } from "./ScreenshotDetailsFields";
 
-/* Big enough to still read the text, no bigger. */
+/* Large enough for the review text to stay readable. */
 const SCREENSHOT_MAX_SIDE = 1800;
 
 function _toDraft(screenshot: ReviewScreenshot): ReviewScreenshotDraft {
@@ -34,7 +34,7 @@ interface AddScreenshotFormProps {
   onAdded: (name: string) => void;
 }
 
-/* Pick a screenshot, fill in who wrote it, then upload. */
+/* Select a screenshot, enter the reviewer details, then upload. */
 function AddScreenshotForm({ onAdded }: AddScreenshotFormProps) {
   const { images, reviewScreenshots } = useAdminServices();
   const [file, setFile] = useState<File | null>(null);
@@ -162,7 +162,7 @@ function AddScreenshotForm({ onAdded }: AddScreenshotFormProps) {
   );
 }
 
-/* Review screenshots that show up on the home page review ring. */
+/* Review screenshots shown in the review ring on the home page. */
 export function ReviewScreenshotsPanel() {
   const { reviewScreenshots, images } = useAdminServices();
   const { state, reload } = useEditableList(reviewScreenshots);

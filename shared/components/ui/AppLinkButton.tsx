@@ -16,7 +16,7 @@ export type AppLinkButtonProps = LinkProps & {
   trailing?: ReactNode;
 };
 
-/* Link styled like AppButton. Use this for going somewhere, AppButton for doing something. */
+/* A link styled like AppButton. Use it for navigation and AppButton for actions. */
 export function AppLinkButton({
   className,
   variant = "primary",

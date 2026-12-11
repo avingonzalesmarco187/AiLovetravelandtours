@@ -21,7 +21,7 @@ export interface GuestRowsProps {
   onRemove: (index: number) => void;
 }
 
-/* Name, age, gender and nationality for each guest, plus add and remove. */
+/* Name, age, gender and nationality for each guest, with add and remove controls. */
 export function GuestRows({ guests, errors, onChange, onAdd, onRemove }: GuestRowsProps) {
   const canRemove = guests.length > MIN_GUESTS;
 
@@ -75,7 +75,7 @@ export function GuestRows({ guests, errors, onChange, onAdd, onRemove }: GuestRo
                     aria-invalid={Boolean(errorFor("age"))}
                     aria-describedby={errorFor("age") ? errorId : undefined}
                     pattern="[0-9]*"
-                    /* Digits only. Letters and symbols just don't get typed in. */
+                    /* Digits only. Any other characters are removed as they are typed or pasted. */
                     onChange={(event) =>
                       onChange(index, "age", event.target.value.replace(/\D/g, ""))
                     }

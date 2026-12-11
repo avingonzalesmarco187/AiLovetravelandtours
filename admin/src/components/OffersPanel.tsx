@@ -41,7 +41,7 @@ function _priceText(offer: Offer): string {
   return `${formatPeso(offer.price)}${offer.priceUnit ? ` ${offer.priceUnit}` : ""}`;
 }
 
-/* Offers tab: vans, ferry tickets and extra services. */
+/* Offers tab: van transfers, ferry tickets and extra services. */
 export function OffersPanel() {
   const { offers, images } = useAdminServices();
   const { state, reload } = useEditableList(offers);

@@ -13,7 +13,7 @@ export type JumpToPackagesButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> 
   size?: "md" | "lg";
 };
 
-/* Gold button that smooth scrolls down to the package cards. */
+/* Gold button that scrolls smoothly to the package cards. */
 export function JumpToPackagesButton({
   size = "md",
   className,

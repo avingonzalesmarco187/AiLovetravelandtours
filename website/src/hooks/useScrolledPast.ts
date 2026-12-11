@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/* True once the page is scrolled further than offset px. */
+/* True once the page has been scrolled further than offset pixels. */
 export function useScrolledPast(offset: number): boolean {
   const [isPast, setIsPast] = useState(false);
 

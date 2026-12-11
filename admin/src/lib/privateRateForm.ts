@@ -4,7 +4,7 @@ import {
   type PrivateTourRate,
 } from "@shared/domain/entities/PrivateTourRate";
 
-/* Private tour form values while editing. Prices stay as text until we save. */
+/* Private tour form values while editing. Prices are kept as text until the form is saved. */
 export interface PrivateRateDraft {
   tour: string;
   prices: Record<GroupSize, string>;
@@ -17,7 +17,7 @@ export function toRateDraft(rate?: PrivateTourRate): PrivateRateDraft {
   return { tour: rate?.tour ?? "", prices, isBestValue: rate?.isBestValue === true };
 }
 
-/* Either the rate to save or the first thing that's wrong. */
+/* Either the rate to save or the first validation error. */
 export function fromRateDraft(
   id: string,
   draft: PrivateRateDraft,

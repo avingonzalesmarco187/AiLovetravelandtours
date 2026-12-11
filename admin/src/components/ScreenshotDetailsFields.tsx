@@ -14,7 +14,7 @@ export interface ScreenshotDetailsFieldsProps {
   nameError?: string;
 }
 
-/* Reviewer name, stars, date, and what the review says (for screen readers). */
+/* Reviewer name, star rating, date and the review text (used by screen readers). */
 export function ScreenshotDetailsFields({
   value,
   onChange,

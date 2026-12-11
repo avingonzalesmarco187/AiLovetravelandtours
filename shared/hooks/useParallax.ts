@@ -2,9 +2,9 @@ import { type RefObject, useEffect, useRef } from "react";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 /*
-  Moves a background slower than the page while scrolling. Sets the transform directly in
-  requestAnimationFrame so React doesn't re-render on scroll. speed goes from 0.05 (subtle) to 0.35
-  (strong).
+  Moves a background slower than the page while scrolling. The transform is set directly in
+  requestAnimationFrame, so React does not re-render on scroll. speed ranges from 0.05 (subtle) to
+  0.35 (strong).
 */
 export function useParallax<TElement extends HTMLElement>(speed = 0.2): RefObject<TElement | null> {
   const ref = useRef<TElement>(null);

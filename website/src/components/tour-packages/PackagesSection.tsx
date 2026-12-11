@@ -14,15 +14,15 @@ import { PackageDetailsModal } from "./PackageDetailsModal";
 
 type OpenDialog = "details" | "booking" | null;
 
-/* The package cards plus the details and booking dialogs they open. */
+/* The package cards and the details and booking dialogs they open. */
 export function PackagesSection() {
   const { state, retry } = useTourPackages();
   /*
-    Keep the selected tour after closing so the dialog can animate out with its content still there.
+    Keeps the selected tour after closing, so the dialog can animate out with its content intact.
   */
   const [selectedTour, setSelectedTour] = useState<TourPackage | null>(null);
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null);
-  /* Goes up on every Book Now. New key means the booking form remounts empty. */
+  /* Incremented on every Book Now. A new key remounts the booking form with empty fields. */
   const [bookingSession, setBookingSession] = useState(0);
 
   const openDetails = (tour: TourPackage) => {

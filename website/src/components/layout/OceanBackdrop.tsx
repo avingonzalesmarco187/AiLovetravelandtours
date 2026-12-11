@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const BUBBLE_COUNT = 18;
+const BUBBLE_COUNT = 12;
 
 interface Bubble {
   size: number;
@@ -18,7 +18,7 @@ function _createBubbles(): Bubble[] {
   }));
 }
 
-/* Bubbles and a gold fish drifting behind every page. Just decoration. */
+/* Bubbles and a gold fish drifting behind every page. Decorative only. */
 export function OceanBackdrop() {
   const [bubbles] = useState(_createBubbles);
 

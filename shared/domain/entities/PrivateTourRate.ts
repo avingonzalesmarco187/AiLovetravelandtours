@@ -5,7 +5,7 @@ export type GroupSize = (typeof GROUP_SIZES)[number];
 
 /* A private tour with one price for the whole group, for each group size. */
 export interface PrivateTourRate {
-  /* Stable id, like coron-town-tour, or a UUID from the database. */
+  /* Stable id, for example coron-town-tour, or a UUID from the database. */
   id: string;
   tour: string;
   ratesPerPax: Record<GroupSize, number>;

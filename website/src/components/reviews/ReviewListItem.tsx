@@ -8,10 +8,10 @@ export interface ReviewListItemProps {
   review: Review;
 }
 
-/* Reviews longer than this start collapsed with a More button, like on Google. */
+/* Reviews longer than this start collapsed with a More button, as on Google. */
 const LONG_REVIEW_CHARACTERS = 260;
 
-/* One review in the full list: name, stars, date, text and the business reply. */
+/* A single review in the full list: name, stars, date, text and the business reply. */
 export function ReviewListItem({ review }: ReviewListItemProps) {
   const { authorName, rating, relativeTime, text, ownerReply, isExcerpt } = review;
   const [isExpanded, setIsExpanded] = useState(false);

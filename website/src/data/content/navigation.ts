@@ -3,7 +3,7 @@ export interface NavItem {
   to: string;
 }
 
-/* Page URLs. Change one here and every link follows. */
+/* Page URLs. Changing one here updates every link to that page. */
 export const ROUTES = {
   home: "/",
   aboutCoron: "/about-coron",
@@ -14,8 +14,8 @@ export const ROUTES = {
 } as const;
 
 /*
-  Header and footer links, in order. About Coron isn't in the menu but still works at /about-coron,
-  and old /about.html links redirect there.
+  Header and footer links, in order. About Coron is not in the menu but remains available at
+  /about-coron, and old /about.html links redirect there.
 */
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", to: ROUTES.home },

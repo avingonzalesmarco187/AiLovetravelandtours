@@ -1,18 +1,18 @@
-/* Screenshot of a real Google review. Added in the dashboard, shown on the review ring. */
+/* Screenshot of a genuine Google review. Added in the dashboard and shown in the review ring. */
 export interface ReviewScreenshot {
   id: string;
   authorName: string;
-  /* Whole stars 1 to 5, same as in the screenshot. */
+  /* Whole stars from 1 to 5, matching the screenshot. */
   rating: number;
-  /* Day it was posted on Google (YYYY-MM-DD), if known. */
+  /* Date the review was posted on Google (YYYY-MM-DD), if known. */
   reviewedOn?: string;
   /* Public URL of the image. */
   imageUrl: string;
-  /* Where the image is stored, so we can delete it along with the screenshot. */
+  /* Storage path of the image, so it can be deleted together with the screenshot. */
   imagePath: string;
-  /* What the review says, for screen readers and search engines. */
+  /* Review text, for screen readers and search engines. */
   altText: string;
 }
 
-/* What the admin fills in for a new screenshot. The image itself is uploaded separately. */
+/* Details the admin enters for a new screenshot. The image itself is uploaded separately. */
 export type ReviewScreenshotDraft = Omit<ReviewScreenshot, "id" | "imageUrl" | "imagePath">;

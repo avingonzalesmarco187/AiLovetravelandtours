@@ -11,8 +11,8 @@ function _isValidAge(age: string): boolean {
 }
 
 /*
-  Checks the booking form and returns a message for each invalid field. Empty object means it's
-  valid. today is a YYYY-MM-DD date, tours can't be booked in the past.
+  Validates the booking form and returns a message for each invalid field. An empty object means the
+  form is valid. today is a YYYY-MM-DD date; tours cannot be booked in the past.
 */
 export function validateBookingForm(values: BookingFormValues, today: string): BookingErrors {
   const errors: BookingErrors = {};

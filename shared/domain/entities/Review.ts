@@ -2,45 +2,45 @@
 export interface Review {
   id: string;
   authorName: string;
-  /* Reviewer's Google profile, if Google gives it to us. */
+  /* The reviewer's Google profile, if Google provides it. */
   authorUrl?: string;
   authorPhotoUrl?: string;
   /* Whole stars, 1 to 5. */
   rating: number;
-  /* Empty for reviews with stars only. */
+  /* Empty for star-only reviews. */
   text: string;
-  /* How long ago, like "2 weeks ago". */
+  /* Relative time, for example "2 weeks ago". */
   relativeTime: string;
-  /* When it was posted (ISO 8601), if we know. */
+  /* Publication date (ISO 8601), if known. */
   publishedAt?: string;
-  /* True if we only have the start of the review. The rest is on Google. */
+  /* True when only the beginning of the review is available. The full text is on Google. */
   isExcerpt?: boolean;
-  /* The business's reply, if there is one. */
+  /* The business's reply, if any. */
   ownerReply?: string;
   /* Opens this review on Google Maps. */
   reviewUrl?: string;
   /* Screenshot of the review, added in the dashboard. */
   screenshotUrl?: string;
-  /* Describes the screenshot for screen readers. */
+  /* Description of the screenshot for screen readers. */
   screenshotAlt?: string;
 }
 
-/* Overall Google rating plus the reviews. Either all of them or the 5 Google picks. */
+/* Overall Google rating and the reviews, either all of them or the 5 selected by Google. */
 export interface PlaceReviews {
   placeName: string;
-  /* Average rating 1 to 5, one decimal. */
+  /* Average rating from 1 to 5, with one decimal. */
   rating: number;
   totalReviews: number;
   reviews: Review[];
   /* All reviews on Google Maps. */
   mapsUrl: string;
-  /* Google's write a review form for the business. */
+  /* Google's "write a review" form for the business. */
   writeReviewUrl: string;
 }
 
 export const MAX_RATING = 5;
 
-/* Star ratings a review can have. */
+/* Possible star ratings for a review. */
 export type StarCount = 1 | 2 | 3 | 4 | 5;
 
 export const STAR_COUNTS: readonly StarCount[] = [5, 4, 3, 2, 1];

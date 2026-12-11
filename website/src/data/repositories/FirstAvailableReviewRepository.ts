@@ -5,9 +5,9 @@ import {
 } from "@website/domain/repositories/ReviewRepository";
 
 /*
-  Tries each review source in order and uses the first one that has reviews, so the full downloaded
-  list first and then the hand copied ones. A real load error stops there, so the visitor gets Try
-  again instead of a smaller list without noticing.
+  Tries each review source in order and uses the first one that returns reviews: the full downloaded
+  list first, then the manually copied reviews. A genuine load error stops the chain, so the visitor
+  sees Try again instead of silently getting a shorter list.
 */
 export class FirstAvailableReviewRepository implements ReviewRepository {
   private readonly sources: readonly ReviewRepository[];

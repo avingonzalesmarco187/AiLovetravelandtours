@@ -28,6 +28,9 @@ RewriteRule ^ - [L]
 # Admin dashboard tabs (/admin/destinations, …) are pages inside the dashboard app
 RewriteRule ^admin/ admin/index.html [L]
 
+# Booking system pages (/ailovebookingforecast/bookings, …) are pages inside the booking app
+RewriteRule ^ailovebookingforecast/ ailovebookingforecast/index.html [L]
+
 # Everything else is a page inside the React app
 RewriteRule ^ index.html [L]
 

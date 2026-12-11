@@ -1,12 +1,12 @@
 import { SITE_INFO } from "@website/data/content/siteInfo";
 
 export interface PageMetaProps {
-  /* Page part of the tab title, like "About Coron". */
+  /* Page-specific part of the browser tab title, for example "About Coron". */
   title?: string;
   description: string;
 }
 
-/* Sets the tab title and the search description. React 19 moves these into <head> for us. */
+/* Sets the browser tab title and the search description. React 19 moves these tags into <head>. */
 export function PageMeta({ title, description }: PageMetaProps) {
   const fullTitle = title
     ? `${title} | ${SITE_INFO.name}`

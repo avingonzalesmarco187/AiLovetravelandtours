@@ -25,7 +25,7 @@ export function Pill({ variant = "gold", size = "md", className, ...props }: Pil
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-2 rounded-full border transition-all duration-300 ease-luxe",
+        "inline-flex items-center gap-2 rounded-full border transition-all duration-200 ease-luxe",
         VARIANT[variant],
         SIZE[size],
         className,

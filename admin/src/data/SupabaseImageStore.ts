@@ -9,7 +9,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
 };
 
-/* Photos and screenshots go in the public site-images bucket. */
+/* Photos and screenshots are stored in the public site-images bucket. */
 export class SupabaseImageStore implements ImageStore {
   private readonly supabase: SupabaseClient;
 
@@ -25,7 +25,7 @@ export class SupabaseImageStore implements ImageStore {
 
     const { error } = await bucket.upload(path, file, {
       contentType: file.type,
-      /* Each upload gets a new file name, so it's fine for browsers to cache it for a year. */
+      /* Every upload gets a unique file name, so browsers can safely cache it for a year. */
       cacheControl: "31536000",
       upsert: false,
     });

@@ -1,6 +1,6 @@
 /*
-  mailto: link that opens the visitor's email app with the form already filled in, one "Label:
-  value" line per field. Used when the form service is down.
+  mailto: link that opens the visitor's email app with the form prefilled, one "Label: value" line
+  per field. Used when the form service is unavailable.
 */
 export function buildMailtoUrl(
   email: string,

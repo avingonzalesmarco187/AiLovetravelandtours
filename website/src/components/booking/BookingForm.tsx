@@ -24,13 +24,13 @@ export interface BookingFormProps {
   values: BookingFormValues;
   errors: BookingErrors;
   catalogue: readonly TourPackage[];
-  /* Only private tours, when opened from a private tour card. */
+  /* Private tours only, used when the form is opened from a private tour card. */
   isPrivateOnly?: boolean;
-  /* Text for each tour in the dropdown, see TourBookingRows. */
+  /* Text for each tour in the dropdown. See TourBookingRows. */
   tourOptionLabel?: (tour: TourPackage) => string;
   actions: BookingFormActions;
   isSubmitting: boolean;
-  /* Validates and sends. Returns false if there are still errors. */
+  /* Validates and submits the form. Returns false if errors remain. */
   onSubmit: () => boolean;
   onCancel: () => void;
 }
@@ -75,7 +75,7 @@ function _focusFirstError(form: HTMLFormElement | null) {
   focusable?.focus({ preventScroll: true });
 }
 
-/* All the booking form questions. No state in here, the parent owns the values and errors. */
+/* All booking form fields. This component holds no state; the parent owns the values and errors. */
 export function BookingForm({
   values,
   errors,
@@ -91,7 +91,7 @@ export function BookingForm({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    /* Wait a frame so the error messages are on screen before we scroll to them. */
+    /* Waits one frame so the error messages are rendered before scrolling to them. */
     if (!onSubmit()) requestAnimationFrame(() => _focusFirstError(formRef.current));
   };
 

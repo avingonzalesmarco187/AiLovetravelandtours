@@ -11,20 +11,23 @@ export interface ReviewRingProps {
   fallbackUrl: string;
 }
 
-/* Slow constant spin, about 50 seconds per lap. */
+/* Slow continuous rotation, about 50 seconds per full turn. */
 const AUTO_SPIN_DEG_PER_SECOND = 7;
-/* After a drag, flick or button press the ring glides for a bit, then starts spinning again. */
+/* After a drag, flick or button press, the ring settles briefly before it resumes rotating. */
 const RESUME_AFTER_MS = 2200;
-/* How fast a flick slows down, per frame at 60 fps. */
+/* Deceleration of a flick, per frame at 60 fps. */
 const FRICTION_PER_FRAME = 0.95;
-/* How far you have to move before it counts as a drag, so taps on links still work. */
+/* Minimum movement before input counts as a drag, so taps on links still work. */
 const DRAG_THRESHOLD_PX = 6;
-/* More cards than this and the ring gets too deep. The rest are under See all reviews. */
+/*
+  Maximum number of cards on the ring. More cards would make it too deep; the rest are available
+  under See all reviews.
+*/
 const MAX_RING_REVIEWS = 12;
 const CARD_GAP_PX = 28;
 
 const ARROW_BUTTON =
-  "grid size-11 place-items-center rounded-full border border-gold/45 bg-black/50 text-lg text-gold backdrop-blur-md transition-all duration-300 ease-luxe hover:border-gold hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-90";
+  "grid size-11 place-items-center rounded-full border border-gold/45 bg-black/75 text-lg text-gold transition-all duration-150 hover:border-gold hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-90";
 
 interface Drag {
   pointerId: number;
@@ -34,18 +37,18 @@ interface Drag {
   lastTime: number;
 }
 
-/* Card width based on the ring width. Big on desktop, still readable on small phones. */
+/* Card width based on the ring width: large on desktop and still readable on small phones. */
 function _cardWidthFor(sceneWidth: number): number {
   return Math.round(Math.min(340, Math.max(220, sceneWidth * 0.58)));
 }
 
 /*
-  Google reviews on a 3D ring that keeps slowly turning left to right. You can grab and spin it with
-  a finger or the mouse, it glides to a stop and then carries on turning. Arrows, dots and the arrow
-  keys turn it too. It stops spinning while the mouse is over it, when it's off screen, and for
-  people who turned on reduced motion (they can still spin it by hand).
+  Google reviews on a 3D ring that rotates slowly from left to right. Visitors can drag and spin it
+  with a finger or the mouse; it glides to a stop and then resumes rotating. The arrows, dots and
+  arrow keys also rotate it. Automatic rotation pauses on hover, when the ring is off screen, and
+  for visitors who prefer reduced motion (they can still rotate it manually).
 
-  The animation sets transforms on the cards directly every frame instead of re-rendering React,
+  The animation sets the card transforms directly on every frame instead of re-rendering React,
   which keeps it smooth on phones.
 */
 export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
@@ -61,7 +64,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
   const [cardWidth, setCardWidth] = useState(300);
   const [front, setFront] = useState(0);
 
-  /* Animation state the frame loop reads without causing re-renders. */
+  /* Animation state read by the frame loop without triggering re-renders. */
   const motion = useRef({
     angle: 0,
     velocity: 0,
@@ -75,7 +78,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
   const radius = ringRadius(cardWidth, count, CARD_GAP_PX);
   const isAutoSpinAllowed = !prefersReducedMotion;
 
-  /* Card size follows the panel width (rotating the phone, resizing, fonts loading). */
+  /* Card size follows the panel width (device rotation, window resizing, font loading). */
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
@@ -89,18 +92,25 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
   useEffect(() => {
     const state = motion.current;
 
+    ringRef.current?.style.setProperty("transform", `translateZ(${-radius}px)`);
+
+    /*
+      Runs on every frame, so it only updates transform and opacity, which the GPU can handle
+      without extra work. Cards further around the ring are dimmed through opacity alone; a
+      brightness filter or z-index would force the browser to recalculate styles on every frame. The
+      3D scene already keeps the front card on top.
+    */
     const paint = () => {
-      ringRef.current?.style.setProperty("transform", `translateZ(${-radius}px)`);
       cardRefs.current.forEach((card, index) => {
         if (!card) return;
         const angle = normalizeAngle(index * step + state.angle);
-        /* 1 facing us, 0 side on, negative when it's behind. */
+        /* 1 when facing the viewer, 0 when side-on, negative when facing away. */
         const facing = Math.cos((angle * Math.PI) / 180);
-        card.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
-        card.style.opacity = String(Math.max(0, 0.2 + 0.8 * facing));
-        card.style.filter = `brightness(${0.5 + 0.5 * Math.max(0, facing)})`;
-        card.style.zIndex = String(Math.round(facing * 100) + 100);
-        card.style.pointerEvents = facing > 0.7 ? "auto" : "none";
+        const shade = 0.5 + 0.5 * Math.max(0, facing);
+        card.style.transform = `rotateY(${angle.toFixed(2)}deg) translateZ(${radius}px)`;
+        card.style.opacity = Math.max(0, (0.2 + 0.8 * facing) * shade).toFixed(3);
+        const pointerEvents = facing > 0.7 ? "auto" : "none";
+        if (card.style.pointerEvents !== pointerEvents) card.style.pointerEvents = pointerEvents;
       });
       const nowFront = frontIndex(state.angle, count);
       if (nowFront !== state.front) {
@@ -190,7 +200,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
     const state = motion.current;
     if (!state.drag || state.drag.pointerId !== event.pointerId) return;
-    /* Finger held still before letting go, so don't fling it. */
+    /* The pointer was held still before release, so no flick is applied. */
     if (event.timeStamp - state.drag.lastTime > 80) state.velocity = 0;
     if (!state.didDrag) state.velocity = 0;
     state.drag = null;
@@ -223,7 +233,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
         onPointerLeave={() => {
           motion.current.isHovered = false;
         }}
-        /* Ending a drag on top of a link shouldn't open it. */
+        /* Releasing a drag over a link must not open it. */
         onClickCapture={(event) => {
           if (!motion.current.didDrag) return;
           event.preventDefault();
@@ -266,7 +276,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
               aria-current={index === front}
               onClick={() => turnTo(index)}
               className={cx(
-                "h-2 rounded-full transition-all duration-500 ease-luxe",
+                "h-2 rounded-full transition-all duration-300 ease-luxe",
                 index === front ? "w-6 bg-gold" : "w-2 bg-white/25 hover:bg-gold/60",
               )}
             />

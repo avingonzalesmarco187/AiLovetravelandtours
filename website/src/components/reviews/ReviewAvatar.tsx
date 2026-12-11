@@ -13,7 +13,7 @@ const AVATAR_SIZE: Record<AvatarSize, { box: string; text: string; pixels: numbe
   lg: { box: "size-16", text: "text-2xl", pixels: 64 },
 };
 
-/* Reviewer's Google photo, or the first letter of their name if there's no photo. */
+/* The reviewer's Google photo, or the first letter of their name when there is no photo. */
 export function ReviewAvatar({ review, size = "lg" }: ReviewAvatarProps) {
   const { box, text, pixels } = AVATAR_SIZE[size];
   const ring = "shrink-0 rounded-full border-2 border-gold/40";

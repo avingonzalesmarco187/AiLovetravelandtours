@@ -13,12 +13,17 @@ function _currentTab(): AdminTab {
   return tabFromPath(window.location.pathname, BASE_PATH) ?? DEFAULT_ADMIN_TAB;
 }
 
-/* Keeps the open tab in the URL (/admin/destinations etc.) so refresh and the back button work. */
+/*
+  Keeps the active tab in the URL (for example /admin/destinations) so refreshing the page and the
+  back button work as expected.
+*/
 export function useAdminTab(): [AdminTab, (tab: AdminTab) => void] {
   const [tab, setTab] = useState<AdminTab>(_currentTab);
 
   useEffect(() => {
-    /* Fix up /admin/ or a typo'd tab name to the real URL without adding a history entry. */
+    /*
+      Corrects /admin/ or a misspelled tab name to the canonical URL without adding a history entry.
+    */
     const canonical = pathForTab(_currentTab(), BASE_PATH);
     if (window.location.pathname !== canonical) {
       window.history.replaceState(null, "", canonical + window.location.hash);

@@ -12,8 +12,15 @@ import { TourPackagesPage } from "@website/pages/TourPackagesPage";
 
 export const appRouter = createBrowserRouter(
   [
-    /* The dashboard is a separate page (admin/), it doesn't use the website layout. */
+    /*
+      The dashboard (admin/) and the booking system (ailovebookingforecast/) are separate pages and
+      do not use the website layout.
+    */
     { path: "/admin/*", element: <AdminRedirectPage /> },
+    {
+      path: "/ailovebookingforecast/*",
+      element: <AdminRedirectPage folder="ailovebookingforecast" />,
+    },
     {
       element: <SiteLayout />,
       children: [

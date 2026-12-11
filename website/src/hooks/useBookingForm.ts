@@ -19,7 +19,7 @@ import {
 } from "@website/domain/entities/Booking";
 import { hasErrors, validateBookingForm } from "@website/domain/use-cases/validateBookingForm";
 
-/* All the ways the booking form can change. Passed down to the form sections. */
+/* All actions that update the booking form. Passed down to the form sections. */
 export interface BookingFormActions {
   setField: <K extends BookingField>(field: K, value: BookingFormValues[K]) => void;
   setGuest: <K extends GuestField>(index: number, field: K, value: GuestDetails[K]) => void;
@@ -38,13 +38,13 @@ interface UseBookingFormResult {
   values: BookingFormValues;
   errors: BookingErrors;
   actions: BookingFormActions;
-  /* Checks the whole form, shows the errors, and returns true if it's ready to send. */
+  /* Validates the whole form, displays any errors and returns true when it is ready to send. */
   validate: (today: string) => boolean;
 }
 
 let _rowSeed = 0;
 
-/* Unique id for a guest or tour row so React keeps the right inputs when one is removed. */
+/* Unique id for a guest or tour row, so React keeps the correct inputs when a row is removed. */
 function _nextRowId(prefix: string): string {
   _rowSeed += 1;
   return `${prefix}-${_rowSeed}`;
@@ -56,7 +56,7 @@ function _replaceAt<T>(items: readonly T[], index: number, update: (item: T) => 
 
 /*
   Booking form values and errors. The first tour row starts with initialTourId. With
-  fixedBookingType (like Private) every tour row starts with that type.
+  fixedBookingType (such as Private), every tour row starts with that type.
 */
 export function useBookingForm(
   initialTourId: string,
@@ -71,7 +71,7 @@ export function useBookingForm(
   );
   const [errors, setErrors] = useState<BookingErrors>({});
 
-  /* An error goes away as soon as the guest starts fixing that field. */
+  /* An error is cleared as soon as the guest starts correcting that field. */
   const clearErrors = (matches: (key: BookingErrorKey) => boolean) => {
     setErrors((current) => {
       const keys = (Object.keys(current) as BookingErrorKey[]).filter(matches);
@@ -108,7 +108,7 @@ export function useBookingForm(
           ? current
           : { ...current, guests: current.guests.filter((_, position) => position !== index) },
       );
-      /* Row numbers shift after removing one, so the row errors wouldn't line up anymore. */
+      /* Row numbers shift after a row is removed, so existing row errors would no longer match. */
       clearErrors((key) => key.startsWith("guests."));
     },
     setTourLine: (index, field, value) => {

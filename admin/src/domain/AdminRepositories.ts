@@ -7,19 +7,22 @@ import type {
 } from "@shared/domain/entities/ReviewScreenshot";
 import type { TourPackage } from "@shared/domain/entities/TourPackage";
 
-/* Whoever is signed in. */
+/* The currently signed-in user. */
 export interface AdminUser {
   email: string;
 }
 
-/* Signing the owner in and out. */
+/* Signs the owner in and out. */
 export interface AdminAuth {
-  /* Admin signed in on this browser, or null. */
+  /* The admin signed in on this browser, or null. */
   getCurrentAdmin(): Promise<AdminUser | null>;
-  /* Throws a readable message for a wrong password or an account that isn't an admin. */
+  /* Throws a readable message for a wrong password or an account without admin access. */
   signIn(email: string, password: string): Promise<AdminUser>;
   signOut(): Promise<void>;
-  /* Runs when the session ends somewhere else (expired, or signed out in another tab). */
+  /*
+    Called when the session ends elsewhere, for example when it expires or the owner signs out in
+    another tab.
+  */
   onSignedOut(listener: () => void): () => void;
 }
 
@@ -28,54 +31,57 @@ export type ImageFolder =
   "tour-photos" | "review-screenshots" | "offer-photos" | "destination-photos";
 
 export interface StoredImage {
-  /* Where the file lives. Needed to delete it. */
+  /* Storage path of the file. Required to delete it. */
   path: string;
-  /* Public URL the website uses. */
+  /* Public URL used by the website. */
   url: string;
 }
 
 export interface ImageStore {
   upload(file: Blob, folder: ImageFolder, nameHint: string): Promise<StoredImage>;
-  /* Deletes files by path or public URL. Anything we never uploaded is skipped. */
+  /*
+    Deletes files by storage path or public URL. Files that were not uploaded through the dashboard
+    are skipped.
+  */
   remove(pathsOrUrls: readonly string[]): Promise<void>;
 }
 
-/* Joiner tour packages, in the same order as on the website. */
+/* Joiner tour packages, in website order. */
 export interface TourPackageEditor {
   getAll(): Promise<TourPackage[]>;
-  /* Adds the package, or overwrites the one with the same id. */
+  /* Adds the package, or replaces the existing package with the same id. */
   save(tourPackage: TourPackage, sortOrder: number): Promise<void>;
   remove(id: string): Promise<void>;
-  /* Saves the order (ids, first to last). */
+  /* Saves the display order (ids, first to last). */
   reorder(ids: readonly string[]): Promise<void>;
 }
 
 export interface PrivateTourRateEditor {
   getAll(): Promise<PrivateTourRate[]>;
-  /* Adds the rate if the id is new, otherwise overwrites it. Returns what got saved. */
+  /* Adds the rate if the id is new, otherwise replaces it. Returns the saved rate. */
   save(rate: PrivateTourRate, sortOrder: number): Promise<PrivateTourRate>;
   remove(id: string): Promise<void>;
-  /* Saves the order (ids, first to last). */
+  /* Saves the display order (ids, first to last). */
   reorder(ids: readonly string[]): Promise<void>;
 }
 
-/* Vans, ferry tickets and extra services for the Offers page. */
+/* Van transfers, ferry tickets and extra services for the Offers page. */
 export interface OfferEditor {
   getAll(): Promise<Offer[]>;
-  /* Adds the offer if the id is new, otherwise overwrites it. */
+  /* Adds the offer if the id is new, otherwise replaces it. */
   save(offer: Offer, sortOrder: number): Promise<void>;
   remove(id: string): Promise<void>;
-  /* Saves the order of one section (ids, first to last). */
+  /* Saves the display order of one section (ids, first to last). */
   reorder(ids: readonly string[]): Promise<void>;
 }
 
-/* Places on the Destinations page, in the same order as on the website. */
+/* Destinations for the Destinations page, in website order. */
 export interface DestinationEditor {
   getAll(): Promise<Destination[]>;
-  /* Adds the destination, or overwrites the one with the same id. */
+  /* Adds the destination, or replaces the existing destination with the same id. */
   save(destination: Destination, sortOrder: number): Promise<void>;
   remove(id: string): Promise<void>;
-  /* Saves the order (ids, first to last). */
+  /* Saves the display order (ids, first to last). */
   reorder(ids: readonly string[]): Promise<void>;
 }
 
@@ -86,7 +92,7 @@ export interface ReviewScreenshotEditor {
   remove(id: string): Promise<void>;
 }
 
-/* Everything the dashboard needs. It's null when Supabase isn't set up. */
+/* Everything the dashboard needs. Null when Supabase is not configured. */
 export interface AdminServices {
   auth: AdminAuth;
   images: ImageStore;

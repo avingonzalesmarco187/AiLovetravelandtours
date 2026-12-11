@@ -18,14 +18,14 @@ const STAR_SIZE: Record<StarSize, string> = {
 export const STAR_PATH =
   "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z";
 
-/* How much of each grey star the gold layer covers. */
+/* Portion of each grey star covered by the gold layer. */
 const FILL_WIDTH: Record<StarFill, string> = {
   full: "w-full",
   half: "w-1/2",
   empty: "w-0",
 };
 
-/* Five gold stars, half stars too. Screen readers hear "Rated 4.9 out of 5". */
+/* Five gold stars with support for half stars. Screen readers announce "Rated 4.9 out of 5". */
 export function StarRating({ rating, size = "md", className }: StarRatingProps) {
   return (
     <span

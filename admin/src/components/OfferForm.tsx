@@ -25,14 +25,16 @@ const PHOTO_MAX_SIDE = 1600;
 
 export interface OfferFormProps {
   kind: OfferKind;
-  /* Pass an offer to edit it, or nothing to add a new one. */
+  /* Pass an existing offer to edit it, or leave empty to create a new one. */
   initial?: Offer;
   sortOrder: number;
   onSaved: (title: string) => void;
   onCancel: () => void;
 }
 
-/* Form for a van, ferry ticket or extra service. Which fields show depends on the kind. */
+/*
+  Form for a van transfer, ferry ticket or extra service. The fields shown depend on the offer type.
+*/
 export function OfferForm({ kind, initial, sortOrder, onSaved, onCancel }: OfferFormProps) {
   const { offers, images } = useAdminServices();
   const [values, setValues] = useState<OfferFormValues>(() => toOfferFormValues(kind, initial));
@@ -90,7 +92,10 @@ export function OfferForm({ kind, initial, sortOrder, onSaved, onCancel }: Offer
       }
       const offer = fromOfferFormValues(initial?.id ?? crypto.randomUUID(), values, image);
       await offers.save(offer, sortOrder);
-      /* Delete the old photo if we uploaded it. The site's own photos stay. */
+      /*
+        Removes the previous photo if it was uploaded through the dashboard. The site's own photos
+        are kept.
+      */
       if (file && initial) await images.remove([initial.image]).catch(() => undefined);
       onSaved(offer.title);
     } catch (error) {

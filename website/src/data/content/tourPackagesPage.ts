@@ -1,4 +1,4 @@
-/* Extra content for the Tour Packages page. */
+/* Additional content for the Tour Packages page. */
 
 export const PACKAGE_STATS = [
   { value: "12+", label: "Signature Tours" },

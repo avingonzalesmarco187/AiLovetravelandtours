@@ -51,7 +51,7 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
             className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
           />
         ) : (
-          /* Wrapped in a span so the gap still works when leading is just text like "+". */
+          /* Wrapped in a span so the gap still applies when leading is plain text, such as "+". */
           leading && <span className="inline-flex">{leading}</span>
         )}
         {children}
