@@ -111,7 +111,12 @@ export function Layout({ email, onSignOut }: LayoutProps) {
   const navigation = (
     <nav aria-label="AiLove System" className="flex flex-col gap-1">
       {NAV.map((item) => (
-        <NavLink key={item.to} to={item.to} className={navLinkState}>
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.to === PATHS.calendar}
+          className={navLinkState}
+        >
           <span aria-hidden className="w-4 text-center text-gold">
             {item.icon}
           </span>

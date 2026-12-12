@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router";
 import { ErrorState } from "@shared/components/states/ErrorState";
 import { toError } from "@shared/types/asyncState";
 import { BookingDataProvider } from "./components/BookingDataProvider";
@@ -34,8 +34,9 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
           {
             element: <Layout email={email} onSignOut={onSignOut} />,
             children: [
-              { index: true, element: <Navigate to={PATHS.home} replace /> },
-              { path: "calendar", element: <CalendarPage /> },
+              { index: true, element: <CalendarPage /> },
+              /* Old address of the calendar. */
+              { path: "calendar", element: <OldCalendarAddress /> },
               { path: "forecast", element: <ForecastPage /> },
               { path: "bookings", element: <BookingsPage /> },
               { path: "bookings/new", element: <BookingFormPage /> },
@@ -71,6 +72,12 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
 }
 
 /* Shows the sign-in screen or the booking system, depending on whether an admin is signed in. */
+/* Forwards /calendar to the app's own address, keeping the chosen view and date. */
+function OldCalendarAddress() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: PATHS.calendar, search }} replace />;
+}
+
 export function ForecastApp() {
   const { auth } = useServices();
   const [session, setSession] = useState<Session>({ status: "checking" });

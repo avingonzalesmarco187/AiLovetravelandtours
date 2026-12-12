@@ -18,9 +18,12 @@ export function appBasename(baseUrl: string): string {
 }
 
 export const PATHS = {
-  /* First page after signing in. The dashboard is in the PIN-protected management area. */
-  home: "/calendar",
-  calendar: "/calendar",
+  /*
+    First page after signing in: the calendar, at the app's own address (/ailovesystem/). The
+    dashboard is in the PIN-protected management area.
+  */
+  home: "/",
+  calendar: "/",
   forecast: "/forecast",
   bookings: "/bookings",
   newBooking: "/bookings/new",
