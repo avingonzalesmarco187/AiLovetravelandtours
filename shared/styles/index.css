@@ -1,0 +1,322 @@
+@import "tailwindcss";
+
+/*
+  Brand colours, fonts and animations. They are available as regular Tailwind classes, for
+  example bg-ink, text-gold, font-serif and animate-floaty.
+*/
+@theme {
+  /*
+    Page widths for max-w-site and max-w-site-narrow. Content fills the middle 90% of the
+    screen; these limits only apply on very wide monitors.
+  */
+  --container-site: 160rem; /* 2560px */
+  --container-site-narrow: 100rem; /* 1600px */
+  /* Additional 3xl: breakpoint for very wide monitors, for example four tour cards per row. */
+  --breakpoint-3xl: 106.25rem; /* 1700px */
+
+  /* Brand */
+  --color-gold: #d4af37;
+  --color-gold-soft: #e6c86b;
+  --color-gold-light: #f0d98c;
+  --color-gold-dark: #a8862a;
+  --color-turquoise: #11c5bf;
+  --color-aqua: #55e6c1;
+  --color-sand: #f3ead8;
+  --color-cream: #f7f1e3;
+  --color-text: #e9e4d8;
+  --color-muted: #a99f8a;
+  --color-danger: #e35d5d;
+  --color-success: #2eb460;
+
+  /* Backgrounds, darkest first */
+  --color-ink: #0b0a08;
+  --color-ink-2: #14120e;
+  --color-ink-3: #1d1a14;
+  --color-deep-sea: #07131d;
+
+  /* Offers page, neutral black */
+  --color-onyx: #0a0a0a;
+  --color-onyx-2: #111111;
+  --color-onyx-card: #161616;
+  --color-onyx-deep: #101010;
+  --color-pearl: #f7f5f0;
+
+  /* Private tours, warm editorial palette */
+  --color-hairline: #33301f;
+  --color-charcoal: #141310;
+  --color-gold-pale: #e7cd8b;
+  --color-gold-dim: #7c6531;
+  --color-gold-muted: #c9a24c;
+  --color-parchment: #dcd4c1;
+  --color-linen: #d8d1bf;
+
+  /* Typography */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+
+  /* Animations */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-floaty: floaty 6s ease-in-out infinite;
+  --animate-drift: drift 26s linear infinite alternate;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-scroll-cue: scroll-cue 2.2s var(--ease-luxe) infinite;
+  --animate-orb: orb-drift 12s ease-in-out infinite alternate;
+  --animate-wave: wave-move 14s linear infinite;
+  --animate-wave-slow: wave-move 20s linear infinite;
+  --animate-swim: swim 26s linear infinite;
+  --animate-bubble: bubble-rise linear infinite;
+  --animate-fade-up: fade-up 0.8s var(--ease-luxe);
+  --animate-pop-in: pop-in 0.6s var(--ease-luxe);
+  --animate-draw: draw 0.7s 0.35s var(--ease-luxe) forwards;
+  --animate-page-in: page-in 0.6s var(--ease-luxe);
+  --animate-bump: bump 0.25s var(--ease-luxe);
+  /* Fills a progress bar once. When it finishes, the carousel advances to the next card. */
+  --animate-carousel-progress: carousel-progress 5s linear forwards;
+
+  @keyframes carousel-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes bump {
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(3%, 4%, 0);
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.07);
+    }
+  }
+  @keyframes scroll-cue {
+    0%,
+    100% {
+      transform: scaleY(0.4);
+      opacity: 0.4;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+  @keyframes orb-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(32px, -40px, 0) scale(1.12);
+    }
+  }
+  @keyframes wave-move {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes swim {
+    from {
+      transform: translateX(-10vw);
+    }
+    to {
+      transform: translateX(120vw);
+    }
+  }
+  @keyframes bubble-rise {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.22;
+    }
+    50% {
+      transform: translateY(-50vh) translateX(16px);
+      opacity: 0.28;
+    }
+    100% {
+      transform: translateY(-120vh) translateX(-12px);
+      opacity: 0;
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop-in {
+    0% {
+      transform: scale(0);
+    }
+    70% {
+      transform: scale(1.15);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--color-ink);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+  }
+
+  /*
+    The page background is drawn on its own fixed layer. A fixed background on body itself
+    forces the browser to repaint the whole screen on every scroll, which slows scrolling down.
+  */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at top right, rgb(17 197 191 / 0.12), transparent 25%),
+      radial-gradient(circle at bottom left, rgb(85 230 193 / 0.14), transparent 25%),
+      linear-gradient(180deg, #07131d 0%, #0b1d2b 30%, #0b0a08 100%);
+  }
+
+  /* Removes the double-tap zoom delay on buttons and links, so taps respond immediately on phones */
+  a,
+  button,
+  label,
+  select,
+  summary {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    line-height: 1.25;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Dropdowns. Browsers ignore line-height on a select, so it gets the same 50px height as the
+  text inputs, and the native arrow is replaced with a gold one.
+*/
+@utility field-select {
+  height: 3.125rem;
+  cursor: pointer;
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d4af37' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem;
+
+  /* Grey, like a placeholder, until an option is selected */
+  &:has(option[value=""]:checked) {
+    color: color-mix(in oklab, var(--color-muted) 60%, transparent);
+  }
+  & option {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+  }
+}
+
+/* Thin gold scrollbar for scrollable panels such as the booking form */
+@utility scrollbar-gold {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-gold) 45%, transparent) transparent;
+}
+
+/* Gold gradient text for highlighted words in headings */
+@utility text-gold-gradient {
+  background: linear-gradient(
+    120deg,
+    var(--color-gold-dark),
+    var(--color-gold),
+    var(--color-gold-light),
+    var(--color-gold)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* Disables animations for visitors who have enabled reduced motion on their device */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,7 +1,12 @@
-import type { ReviewScreenshotDraft } from "@/domain/entities/ReviewScreenshot";
-import { STAR_COUNTS } from "@/domain/entities/Review";
-import { todayIsoDate } from "@/lib/todayIsoDate";
-import { FIELD_INPUT, FIELD_TEXTAREA, FormField } from "@/presentation/components/ui/FormField";
+import type { ReviewScreenshotDraft } from "@shared/domain/entities/ReviewScreenshot";
+import { STAR_COUNTS } from "@shared/domain/entities/Review";
+import { todayIsoDate } from "@shared/lib/todayIsoDate";
+import {
+  FIELD_INPUT,
+  FIELD_SELECT,
+  FIELD_TEXTAREA,
+  FormField,
+} from "@shared/components/ui/FormField";
 
 export interface ScreenshotDetailsFieldsProps {
   value: ReviewScreenshotDraft;
@@ -9,7 +14,7 @@ export interface ScreenshotDetailsFieldsProps {
   nameError?: string;
 }
 
-/** Who wrote the review, the stars, the date and what it says (for screen readers). */
+/* Reviewer name, star rating, date and the review text (used by screen readers). */
 export function ScreenshotDetailsFields({
   value,
   onChange,
@@ -36,7 +41,7 @@ export function ScreenshotDetailsFields({
             id={id}
             value={value.rating}
             onChange={(event) => onChange({ ...value, rating: Number(event.target.value) })}
-            className={`${FIELD_INPUT} ${invalidClass}`}
+            className={`${FIELD_INPUT} ${FIELD_SELECT} ${invalidClass}`}
           >
             {STAR_COUNTS.map((stars) => (
               <option key={stars} value={stars}>

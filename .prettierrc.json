@@ -1,6 +1,6 @@
 {
   "printWidth": 100,
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/index.css",
+  "tailwindStylesheet": "./shared/styles/index.css",
   "tailwindFunctions": ["cx"]
 }

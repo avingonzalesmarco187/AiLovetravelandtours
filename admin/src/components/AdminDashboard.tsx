@@ -1,33 +1,37 @@
 import { type KeyboardEvent, useState } from "react";
-import type { AdminUser } from "@/domain/repositories/AdminRepositories";
-import { assetUrl } from "@/lib/assetUrl";
-import { cx } from "@/lib/classnames";
+import { useAdminTab } from "@admin/hooks/useAdminTab";
+import { ADMIN_TABS, type AdminTab } from "@admin/lib/adminRoutes";
+import type { AdminUser } from "@admin/domain/AdminRepositories";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { cx } from "@shared/lib/classnames";
 import { useAdminServices } from "@admin/AdminServicesContext";
+import { usePresenceHeartbeat } from "@shared/hooks/usePresenceHeartbeat";
 import { SMALL_BUTTON } from "./adminStyles";
+import { DestinationsPanel } from "./DestinationsPanel";
 import { OffersPanel } from "./OffersPanel";
 import { PrivateRatesPanel } from "./PrivateRatesPanel";
 import { ReviewScreenshotsPanel } from "./ReviewScreenshotsPanel";
 import { TourPackagesPanel } from "./TourPackagesPanel";
 
-type TabId = "packages" | "rates" | "offers" | "screenshots";
-
-const TABS: Record<TabId, { label: string; hint: string }> = {
-  packages: { label: "Tour packages", hint: "Joiner tours: prices, stops, photos" },
-  rates: { label: "Private tour prices", hint: "Per-person rates by group size" },
+const TABS: Record<AdminTab, { label: string; hint: string }> = {
+  "tour-packages": { label: "Tour packages", hint: "Joiner tours: prices, stops, photos" },
+  "private-tours": { label: "Private tour prices", hint: "Group prices by group size" },
   offers: { label: "Offers", hint: "Vans, ferry tickets, extra services" },
-  screenshots: { label: "Review screenshots", hint: "Shown on the home page review ring" },
+  destinations: { label: "Destinations", hint: "Coron's most beautiful places" },
+  "review-screenshots": { label: "Review screenshots", hint: "Shown on the home page review ring" },
 };
 
-const TAB_IDS = Object.keys(TABS) as TabId[];
+const TAB_IDS = ADMIN_TABS;
 
 export interface AdminDashboardProps {
   admin: AdminUser;
 }
 
-/** The signed-in dashboard: a header and one tab per thing the owner can edit. */
+/* Main dashboard shown after sign-in: a header and one tab per editable section. */
 export function AdminDashboard({ admin }: AdminDashboardProps) {
-  const { auth } = useAdminServices();
-  const [activeTab, setActiveTab] = useState<TabId>("packages");
+  const { auth, presence } = useAdminServices();
+  const [activeTab, setActiveTab] = useAdminTab();
+  usePresenceHeartbeat(presence, "admin", TABS[activeTab].label);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -43,20 +47,22 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
 
   const renderPanel = () => {
     switch (activeTab) {
-      case "packages":
+      case "tour-packages":
         return <TourPackagesPanel />;
-      case "rates":
+      case "private-tours":
         return <PrivateRatesPanel />;
       case "offers":
         return <OffersPanel />;
-      case "screenshots":
+      case "destinations":
+        return <DestinationsPanel />;
+      case "review-screenshots":
         return <ReviewScreenshotsPanel />;
     }
   };
 
   return (
     <div className="min-h-svh bg-ink bg-[radial-gradient(circle_at_top,rgb(212_175_55/0.08),transparent_50%)]">
-      <header className="sticky top-0 z-30 border-b border-gold/15 bg-ink/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-gold/15 bg-ink/95">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <img
@@ -65,7 +71,7 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
               className="size-10 rounded-full"
             />
             <div>
-              <p className="font-serif text-lg leading-tight text-white">Admin dashboard</p>
+              <p className="font-serif text-lg leading-tight text-white">Web Admin dashboard</p>
               <p className="text-xs text-muted">{admin.email}</p>
             </div>
           </div>
@@ -98,7 +104,7 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
           role="tablist"
           aria-label="What to edit"
           onKeyDown={onTabKeyDown}
-          className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5"
         >
           {TAB_IDS.map((id) => {
             const isActive = id === activeTab;

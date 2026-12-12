@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OFFERS } from "@/data/content/offers";
+import { OFFERS } from "@shared/data/content/offers";
 import {
   fromOfferFormValues,
   iconLabelsToLines,

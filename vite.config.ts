@@ -6,14 +6,14 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-/** Where "npm run dev" runs the PHP backend; Vite forwards /api/* there. */
+/* Address of the PHP server started by npm run dev. Vite forwards /api/* requests to it. */
 const PHP_DEV_ADDRESS = "127.0.0.1:8099";
 
-/**
- * Runs the PHP backend (backend/) next to the dev server, so the forms send through the
- * same /api/send-form.php as on Hostinger. Mailbox settings for local testing go in
- * backend/form-mail-config.php (git-ignored); see backend/README.md.
- */
+/*
+  Starts the website's PHP backend (website/backend/) together with the dev server, so forms use the
+  same /api/send-form.php as on Hostinger. Local mailbox settings go in
+  website/backend/form-mail-config.php, which is git-ignored. See website/backend/README.md.
+*/
 function phpBackend(): Plugin {
   let php: ChildProcess | undefined;
   return {
@@ -21,8 +21,10 @@ function phpBackend(): Plugin {
     apply: "serve",
     configureServer(server) {
       if (process.env.VITEST) return;
-      const backendDir = fileURLToPath(new URL("./backend", import.meta.url));
-      const mailConfig = fileURLToPath(new URL("./backend/form-mail-config.php", import.meta.url));
+      const backendDir = fileURLToPath(new URL("./website/backend", import.meta.url));
+      const mailConfig = fileURLToPath(
+        new URL("./website/backend/form-mail-config.php", import.meta.url),
+      );
       php = spawn("php", ["-S", PHP_DEV_ADDRESS, "-t", backendDir], {
         stdio: "ignore",
         env: {
@@ -40,22 +42,92 @@ function phpBackend(): Plugin {
   };
 }
 
-// https://vite.dev/config/
+/*
+  Serves the Web Admin dashboard for its tab URLs (such as /webadmin/destinations) and the AiLove
+  System for its pages (such as /ailovesystem/bookings/AL2612-00042) in npm run dev and npm run
+  preview. The old addresses /admin/ and /ailovebookingforecast/ forward to the new ones.
+  public/.htaccess does the same on Hostinger.
+*/
+function adminTabPages(): Plugin {
+  const rewrite =
+    (base: string) =>
+    (
+      request: { url?: string },
+      response: { statusCode: number; setHeader(name: string, value: string): void; end(): void },
+      next: () => void,
+    ) => {
+      const adminPath = `${base}webadmin/`;
+      const forecastPath = `${base}ailovesystem/`;
+      const [path = "", query] = (request.url ?? "").split("?");
+      /*
+        Old links. Only paths without a dot are forwarded, because the apps still load their
+        source files from admin/src and ailovebookingforecast/src.
+      */
+      for (const [oldFolder, newPath] of [
+        ["admin", adminPath],
+        ["ailovebookingforecast", forecastPath],
+      ] as const) {
+        const oldPath = `${base}${oldFolder}`;
+        const rest = path.slice(oldPath.length);
+        if (path.startsWith(oldPath) && (rest === "" || /^\/[\w/-]*$/.test(rest))) {
+          response.statusCode = 301;
+          response.setHeader(
+            "Location",
+            `${newPath}${rest.replace(/^\//, "")}${query ? `?${query}` : ""}`,
+          );
+          response.end();
+          return;
+        }
+      }
+      /*
+        Matches a single extra path segment without a dot, so /webadmin/destinations matches and
+        a source file does not.
+      */
+      if (path.startsWith(adminPath) && /^[\w-]+\/?$/.test(path.slice(adminPath.length))) {
+        request.url = `${adminPath}index.html`;
+      }
+      /* AiLove System pages can be several segments deep. Source files always contain a dot. */
+      if (
+        path.startsWith(forecastPath) &&
+        /^[\w-]+(\/[\w-]+)*\/?$/.test(path.slice(forecastPath.length))
+      ) {
+        request.url = `${forecastPath}index.html`;
+      }
+      next();
+    };
+  return {
+    name: "ailove:admin-tab-pages",
+    configureServer(server) {
+      server.middlewares.use(rewrite(server.config.base));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite(server.config.base));
+    },
+  };
+}
+
+/* https://vite.dev/config/ */
 export default defineConfig({
-  plugins: [react(), tailwindcss(), phpBackend()],
+  plugins: [react(), tailwindcss(), phpBackend(), adminTabPages()],
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      /* The website, the dashboard and their shared code. */
+      "@website": fileURLToPath(new URL("./website/src", import.meta.url)),
       "@admin": fileURLToPath(new URL("./admin/src", import.meta.url)),
+      "@shared": fileURLToPath(new URL("./shared", import.meta.url)),
+      "@forecast": fileURLToPath(new URL("./ailovebookingforecast/src", import.meta.url)),
     },
   },
   build: {
     rollupOptions: {
-      // Two separate pages: the website, and the admin dashboard at /admin/ (admin/).
-      // Visitors never download the dashboard's code.
+      /*
+        Three separate entry pages: the website, the Web Admin dashboard at /webadmin/ and the AiLove System at
+        /ailovesystem/. Visitors never download the dashboard or booking system code.
+      */
       input: {
         site: fileURLToPath(new URL("./index.html", import.meta.url)),
-        admin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
+        admin: fileURLToPath(new URL("./webadmin/index.html", import.meta.url)),
+        forecast: fileURLToPath(new URL("./ailovesystem/index.html", import.meta.url)),
       },
     },
   },
@@ -64,8 +136,11 @@ export default defineConfig({
       "/api": {
         target: `http://${PHP_DEV_ADDRESS}`,
         changeOrigin: true,
-        // The backend only accepts its own site. In dev the page is on localhost:5173 but PHP
-        // runs on another port, so present local pages as same-site (dev only).
+        /*
+          The PHP backend only accepts requests from its own site. In development the page runs on
+          localhost:5173 and PHP on a different port, so local pages are treated as the same site.
+          Development only.
+        */
         configure: (proxy) =>
           proxy.on("proxyReq", (request) => {
             const origin = request.getHeader("origin");
@@ -81,6 +156,11 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "admin/src/**/*.test.ts"],
+    include: [
+      "website/src/**/*.test.ts",
+      "admin/src/**/*.test.ts",
+      "ailovebookingforecast/src/**/*.test.ts",
+      "shared/**/*.test.ts",
+    ],
   },
 });

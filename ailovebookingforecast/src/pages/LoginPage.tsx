@@ -1,0 +1,91 @@
+import { type FormEvent, useState } from "react";
+import { useServices } from "@forecast/services";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { toError } from "@shared/types/asyncState";
+import { INPUT, LABEL, NOTICE_ERROR, PRIMARY_BUTTON } from "@forecast/components/styles";
+
+export interface LoginPageProps {
+  onSignedIn: (email: string) => void;
+}
+
+/* Sign-in with the same admin account as the website dashboard. */
+export function LoginPage({ onSignedIn }: LoginPageProps) {
+  const { auth } = useServices();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isPasswordShown, setIsPasswordShown] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSigningIn(true);
+    setError(null);
+    try {
+      const admin = await auth.signIn(email, password);
+      onSignedIn(admin.email);
+    } catch (caught) {
+      setError(toError(caught).message);
+      setIsSigningIn(false);
+    }
+  };
+
+  return (
+    <main className="grid min-h-svh place-items-center bg-ink p-6">
+      <form
+        onSubmit={submit}
+        className="w-full max-w-md space-y-5 rounded-3xl border border-gold/25 bg-ink-2 p-8 shadow-[0_30px_80px_rgb(0_0_0/0.5)]"
+      >
+        <div className="text-center">
+          <img
+            src={assetUrl("images/brand/official-logo.jpg")}
+            alt=""
+            className="mx-auto size-16 rounded-full"
+          />
+          <h1 className="mt-4 font-serif text-3xl text-white">AiLove System</h1>
+          <p className="mt-2 text-sm text-muted">Sign in with your AiLove admin account.</p>
+        </div>
+        <label className="block">
+          <span className={LABEL}>Email</span>
+          <input
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className={INPUT}
+          />
+        </label>
+        <label className="block">
+          <span className={LABEL}>Password</span>
+          <span className="relative block">
+            <input
+              type={isPasswordShown ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className={`${INPUT} pr-16`}
+            />
+            <button
+              type="button"
+              onClick={() => setIsPasswordShown((shown) => !shown)}
+              aria-pressed={isPasswordShown}
+              className="absolute inset-y-0 right-2 my-auto h-7 rounded px-2 text-xs text-muted hover:text-gold"
+            >
+              {isPasswordShown ? "Hide" : "Show"}
+            </button>
+          </span>
+        </label>
+        {error && (
+          <p role="alert" className={NOTICE_ERROR}>
+            {error}
+          </p>
+        )}
+        <button type="submit" className={`${PRIMARY_BUTTON} w-full`} disabled={isSigningIn}>
+          {isSigningIn ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    </main>
+  );
+}

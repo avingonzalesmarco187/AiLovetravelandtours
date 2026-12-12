@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PrivateTourRate } from "@/domain/entities/PrivateTourRate";
-import { fromRateDraft, isSameDraft, toRateDraft } from "./privateRateForm";
+import type { PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
+import { fromRateDraft, toRateDraft } from "./privateRateForm";
 
 const RATE: PrivateTourRate = {
   id: "r1",
@@ -30,13 +30,5 @@ describe("private rate drafts", () => {
     expect(fromRateDraft("r1", { ...draft, prices: { ...draft.prices, "4-5 pax": "0" } })).toEqual({
       error: "Enter a whole peso price for 4-5 pax.",
     });
-  });
-
-  it("notices unsaved changes", () => {
-    const draft = toRateDraft(RATE);
-    expect(isSameDraft(draft, toRateDraft(RATE))).toBe(true);
-    expect(isSameDraft(draft, { ...draft, prices: { ...draft.prices, "1 pax": "3800" } })).toBe(
-      false,
-    );
   });
 });

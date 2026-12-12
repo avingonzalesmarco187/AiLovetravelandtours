@@ -1,4 +1,15 @@
-/** "Coron Island Tour A!" → "coron-island-tour-a" (lowercase, a–z, 0–9 and dashes, max 60). */
+/* Unique id based on a name, for example twin-lagoon or twin-lagoon-2. */
+export function uniqueSlug(name: string, takenIds: readonly string[], fallback: string): string {
+  const base = slugify(name) || fallback;
+  let id = base;
+  for (let suffix = 2; takenIds.includes(id); suffix++) id = `${base.slice(0, 55)}-${suffix}`;
+  return id;
+}
+
+/*
+  Converts "Coron Island Tour A!" to coron-island-tour-a: lowercase letters, digits and dashes, up
+  to 60 characters.
+*/
 export function slugify(text: string): string {
   return text
     .normalize("NFKD")

@@ -1,7 +1,7 @@
-import type { TourPackage } from "@/domain/entities/TourPackage";
-import { slugify } from "./slugify";
+import type { TourPackage } from "@shared/domain/entities/TourPackage";
+import { uniqueSlug } from "./slugify";
 
-/** What the package form holds while the owner types (numbers stay text until saved). */
+/* Package form values while editing. Numbers are kept as text until the form is saved. */
 export interface TourPackageFormValues {
   name: string;
   price: string;
@@ -9,7 +9,7 @@ export interface TourPackageFormValues {
   pickupWindow: string;
   badge: string;
   description: string;
-  /** One stop per line. */
+  /* One stop per line. */
   stops: string;
 }
 
@@ -34,7 +34,7 @@ export function splitStops(stops: string): string[] {
     .filter(Boolean);
 }
 
-/** Problems to fix before saving; empty when the package can be saved. */
+/* Fields that must be corrected before saving. An empty object means the form is valid. */
 export function validateTourPackageForm(values: TourPackageFormValues): TourPackageFormErrors {
   const errors: TourPackageFormErrors = {};
   if (!values.name.trim()) errors.name = "Give the package a name.";
@@ -55,10 +55,7 @@ export function validateTourPackageForm(values: TourPackageFormValues): TourPack
   return errors;
 }
 
-/** An id for a new package from its name that no other package uses ("tour", "tour-2", …). */
+/* New package id based on its name that is not used yet (tour, tour-2, and so on). */
 export function uniquePackageId(name: string, takenIds: readonly string[]): string {
-  const base = slugify(name) || "tour";
-  let id = base;
-  for (let suffix = 2; takenIds.includes(id); suffix++) id = `${base.slice(0, 55)}-${suffix}`;
-  return id;
+  return uniqueSlug(name, takenIds, "tour");
 }

@@ -1,183 +1,69 @@
 import { useState } from "react";
-import { PRIVATE_TOUR_RATES } from "@/data/content/privateTourRates";
-import { GROUP_SIZES, type PrivateTourRate } from "@/domain/entities/PrivateTourRate";
-import { cx } from "@/lib/classnames";
-import { EmptyState } from "@/presentation/components/states/EmptyState";
-import { ErrorState } from "@/presentation/components/states/ErrorState";
-import { LoadingState } from "@/presentation/components/states/LoadingState";
-import { AppButton } from "@/presentation/components/ui/AppButton";
-import { FIELD_INPUT, FIELD_LABEL } from "@/presentation/components/ui/FormField";
-import { toError } from "@/types/asyncState";
+import { PRIVATE_TOUR_RATES } from "@shared/data/content/privateTourRates";
+import { GROUP_SIZES, type PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
+import { formatPeso } from "@shared/lib/formatPeso";
+import { EmptyState } from "@shared/components/states/EmptyState";
+import { ErrorState } from "@shared/components/states/ErrorState";
+import { LoadingState } from "@shared/components/states/LoadingState";
+import { AppButton } from "@shared/components/ui/AppButton";
+import { Modal } from "@shared/components/ui/Modal";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { useEditableList } from "@admin/hooks/useEditableList";
-import {
-  fromRateDraft,
-  isSameDraft,
-  type PrivateRateDraft,
-  toRateDraft,
-} from "@admin/lib/privateRateForm";
 import { AdminNotice, type Notice } from "./AdminNotice";
-import { ADMIN_PANEL, DANGER_BUTTON, SMALL_BUTTON } from "./adminStyles";
+import { ADMIN_PANEL, DANGER_BUTTON, ICON_BUTTON, SMALL_BUTTON } from "./adminStyles";
+import { PrivateRateForm } from "./PrivateRateForm";
 
-interface RateCardProps {
-  /** Missing for a tour that hasn't been saved yet. */
-  rate?: PrivateTourRate;
-  id: string;
-  sortOrder: number;
-  onDone: (notice: Notice, options?: { discardNew?: boolean }) => void;
-}
+type Editing = { mode: "new" } | { mode: "edit"; rate: PrivateTourRate; index: number } | null;
 
-/** One private tour: name, a price per group size, "best value", Save and Delete. */
-function RateCard({ rate, id, sortOrder, onDone }: RateCardProps) {
-  const { privateTourRates } = useAdminServices();
-  const [saved, setSaved] = useState<PrivateRateDraft>(() => toRateDraft(rate));
-  const [draft, setDraft] = useState<PrivateRateDraft>(saved);
-  const [busy, setBusy] = useState<"save" | "delete" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const isNew = rate === undefined;
-  const hasChanges = isNew || !isSameDraft(draft, saved);
-
-  const save = async () => {
-    const result = fromRateDraft(id, draft);
-    if ("error" in result) {
-      setError(result.error);
-      return;
-    }
-    setBusy("save");
-    setError(null);
-    try {
-      const savedRate = await privateTourRates.save(result.rate, sortOrder);
-      setSaved(toRateDraft(savedRate));
-      onDone(
-        { kind: "success", text: `Saved "${savedRate.tour}". It's live on the website.` },
-        { discardNew: isNew },
-      );
-    } catch (caught) {
-      setError(toError(caught).message);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const remove = async () => {
-    if (isNew) {
-      onDone(null, { discardNew: true });
-      return;
-    }
-    if (!window.confirm(`Delete the private "${saved.tour}" tour from the website?`)) return;
-    setBusy("delete");
-    try {
-      await privateTourRates.remove(id);
-      onDone({ kind: "success", text: `Deleted "${saved.tour}".` });
-    } catch (caught) {
-      setError(toError(caught).message);
-      setBusy(null);
-    }
-  };
-
-  return (
-    <li
-      className={cx(
-        "rounded-2xl border p-4 transition-colors sm:p-5",
-        hasChanges ? "border-gold/50 bg-gold/5" : "border-white/10 bg-white/3",
-      )}
-    >
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-48 flex-1 flex-col gap-1.5">
-          <span className={FIELD_LABEL}>Tour name</span>
-          <input
-            value={draft.tour}
-            onChange={(event) => setDraft({ ...draft, tour: event.target.value })}
-            placeholder="Coron Island Tour A"
-            className={`${FIELD_INPUT} border-gold/28`}
-          />
-        </label>
-        <label className="flex h-12 items-center gap-2 text-sm text-parchment">
-          <input
-            type="checkbox"
-            checked={draft.isBestValue}
-            onChange={(event) => setDraft({ ...draft, isBestValue: event.target.checked })}
-            className="size-4 accent-gold"
-          />
-          Best value badge
-        </label>
-      </div>
-
-      <fieldset className="mt-4">
-        <legend className={FIELD_LABEL}>Price per person (₱) by group size</legend>
-        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {GROUP_SIZES.map((size) => (
-            <label key={size} className="flex flex-col gap-1 text-xs text-muted">
-              {size}
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={50}
-                value={draft.prices[size]}
-                onChange={(event) =>
-                  setDraft({ ...draft, prices: { ...draft.prices, [size]: event.target.value } })
-                }
-                className={`${FIELD_INPUT} border-gold/28`}
-              />
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-danger">
-          {error}
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-        {hasChanges && !isNew && (
-          <>
-            <span className="mr-auto text-xs text-gold-light">Unsaved changes</span>
-            <button type="button" onClick={() => setDraft(saved)} className={SMALL_BUTTON}>
-              Undo
-            </button>
-          </>
-        )}
-        <button type="button" onClick={remove} disabled={busy !== null} className={DANGER_BUTTON}>
-          {busy === "delete" ? "Deleting…" : isNew ? "Discard" : "Delete"}
-        </button>
-        <AppButton size="sm" onClick={save} loading={busy === "save"} disabled={!hasChanges}>
-          {isNew ? "Add tour" : "Save"}
-        </AppButton>
-      </div>
-    </li>
-  );
-}
-
-/** Private tour prices: every tour's per-person rate for each group size. */
+/* Private tour prices tab: add, edit, delete and reorder tours. */
 export function PrivateRatesPanel() {
   const { privateTourRates } = useAdminServices();
   const { state, reload } = useEditableList(privateTourRates);
-  const [newIds, setNewIds] = useState<string[]>([]);
+  const [editing, setEditing] = useState<Editing>(null);
   const [notice, setNotice] = useState<Notice>(null);
-  const [isImporting, setIsImporting] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
   const rates = state.status === "success" ? state.data : [];
 
-  const importBuiltIn = async () => {
-    setIsImporting(true);
+  const run = async (key: string, action: () => Promise<string>) => {
+    setBusy(key);
     setNotice(null);
     try {
-      for (const [index, rate] of PRIVATE_TOUR_RATES.entries()) {
-        await privateTourRates.save({ ...rate, id: crypto.randomUUID() }, index);
-      }
-      setNotice({
-        kind: "success",
-        text: `Copied the website's ${PRIVATE_TOUR_RATES.length} private tours. You can edit them now.`,
-      });
+      setNotice({ kind: "success", text: await action() });
     } catch (error) {
       setNotice({ kind: "error", text: toError(error).message });
     } finally {
-      setIsImporting(false);
+      setBusy(null);
       reload();
     }
+  };
+
+  const importBuiltIn = () =>
+    run("import", async () => {
+      for (const [index, rate] of PRIVATE_TOUR_RATES.entries()) {
+        await privateTourRates.save({ ...rate, id: crypto.randomUUID() }, index);
+      }
+      return `Copied the website's ${PRIVATE_TOUR_RATES.length} private tours. You can edit them now.`;
+    });
+
+  const remove = (rate: PrivateTourRate) => {
+    if (!window.confirm(`Delete the private "${rate.tour}" tour from the website?`)) return;
+    void run(rate.id, async () => {
+      await privateTourRates.remove(rate.id);
+      return `Deleted "${rate.tour}".`;
+    });
+  };
+
+  const move = (index: number, step: -1 | 1) => {
+    const ids = rates.map((rate) => rate.id);
+    const [moved] = ids.splice(index, 1);
+    if (!moved) return;
+    ids.splice(index + step, 0, moved);
+    void run(moved, async () => {
+      await privateTourRates.reorder(ids);
+      return "New order saved.";
+    });
   };
 
   const renderBody = () => {
@@ -194,13 +80,13 @@ export function PrivateRatesPanel() {
           />
         );
       case "success":
-        if (rates.length === 0 && newIds.length === 0) {
+        if (rates.length === 0) {
           return (
             <EmptyState
               title="No private tours in the database yet"
               message={`Until you add some, the website keeps showing its built-in ${PRIVATE_TOUR_RATES.length} private tours. Copy them here to start editing.`}
               action={
-                <AppButton onClick={importBuiltIn} loading={isImporting}>
+                <AppButton onClick={importBuiltIn} loading={busy === "import"}>
                   Copy the website&apos;s {PRIVATE_TOUR_RATES.length} private tours here
                 </AppButton>
               }
@@ -208,34 +94,74 @@ export function PrivateRatesPanel() {
           );
         }
         return (
-          <ul className="space-y-4">
-            {rates.map((rate, index) => (
-              // Re-mounts after a reload so the card shows what was saved.
-              <RateCard
-                key={`${rate.id}-${JSON.stringify(rate)}`}
-                id={rate.id}
-                rate={rate}
-                sortOrder={index}
-                onDone={(next) => {
-                  setNotice(next);
-                  reload();
-                }}
-              />
-            ))}
-            {newIds.map((id, index) => (
-              <RateCard
-                key={id}
-                id={id}
-                sortOrder={rates.length + index}
-                onDone={(next, options) => {
-                  setNotice(next);
-                  if (options?.discardNew) {
-                    setNewIds((current) => current.filter((newId) => newId !== id));
-                  }
-                  if (next) reload();
-                }}
-              />
-            ))}
+          <ul className="space-y-3">
+            {rates.map((rate, index) => {
+              const isBusy = busy === rate.id;
+              return (
+                <li
+                  key={rate.id}
+                  aria-busy={isBusy}
+                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/10 bg-white/3 p-4 sm:flex-nowrap"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-white">
+                      {rate.tour}
+                      {rate.isBestValue && (
+                        <span className="ml-2 rounded-full bg-gold/15 px-2 py-0.5 text-[0.65rem] font-semibold text-gold uppercase">
+                          Best value
+                        </span>
+                      )}
+                    </p>
+                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                      {GROUP_SIZES.map((size) => (
+                        <span key={size}>
+                          {size}{" "}
+                          <span className="text-gold-light">
+                            {formatPeso(rate.ratesPerPax[size])}
+                          </span>
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label={`Move ${rate.tour} up`}
+                      disabled={index === 0 || busy !== null}
+                      onClick={() => move(index, -1)}
+                      className={ICON_BUTTON}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${rate.tour} down`}
+                      disabled={index === rates.length - 1 || busy !== null}
+                      onClick={() => move(index, 1)}
+                      className={ICON_BUTTON}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() => setEditing({ mode: "edit", rate, index })}
+                      className={SMALL_BUTTON}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      onClick={() => remove(rate)}
+                      className={DANGER_BUTTON}
+                    >
+                      {isBusy ? "…" : "Delete"}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         );
     }
@@ -247,15 +173,12 @@ export function PrivateRatesPanel() {
         <div>
           <h2 className="font-serif text-2xl text-white">Private tour prices</h2>
           <p className="mt-1 text-sm text-muted">
-            Per-person rates on the Tour Packages page. Change a price, then press Save on that
-            tour.
+            Group prices on the Tour Packages page, in this order. Changes show on the website
+            straight away.
           </p>
         </div>
-        {state.status === "success" && (rates.length > 0 || newIds.length > 0) && (
-          <AppButton
-            size="sm"
-            onClick={() => setNewIds((current) => [...current, crypto.randomUUID()])}
-          >
+        {state.status === "success" && rates.length > 0 && (
+          <AppButton size="sm" onClick={() => setEditing({ mode: "new" })}>
             + Add private tour
           </AppButton>
         )}
@@ -266,6 +189,26 @@ export function PrivateRatesPanel() {
       </div>
 
       {renderBody()}
+
+      <Modal
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing?.mode === "edit" ? `Edit ${editing.rate.tour}` : "Add a private tour"}
+      >
+        {editing && (
+          <PrivateRateForm
+            key={editing.mode === "edit" ? editing.rate.id : "new"}
+            initial={editing.mode === "edit" ? editing.rate : undefined}
+            sortOrder={editing.mode === "edit" ? editing.index : rates.length}
+            onCancel={() => setEditing(null)}
+            onSaved={(tour) => {
+              setEditing(null);
+              setNotice({ kind: "success", text: `Saved "${tour}". It's live on the website.` });
+              reload();
+            }}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

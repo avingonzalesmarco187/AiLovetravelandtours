@@ -1,4 +1,4 @@
-/** Shared look of the dashboard panels and small buttons. */
+/* Shared styles for dashboard panels and small buttons. */
 
 export const ADMIN_PANEL =
   "rounded-3xl border border-gold/20 bg-ink-2/80 p-5 shadow-[0_20px_60px_rgb(0_0_0/0.4)] sm:p-6";

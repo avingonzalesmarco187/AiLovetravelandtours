@@ -1,11 +1,14 @@
-// One-time sign-in for downloading all Google reviews. See docs/google-reviews.md.
-//
-//   npm run reviews:authorize
-//
-// Needs GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET (in .env.local or the shell).
-// Opens Google's sign-in page; sign in with the account that owns the business listing.
-// Then prints the GOOGLE_OAUTH_REFRESH_TOKEN and GOOGLE_BUSINESS_LOCATION values to save
-// as GitHub secrets. Nothing is sent anywhere except Google.
+/*
+  One-time Google sign-in that allows the build to download all reviews. The full guide is in
+  docs/google-reviews.md.
+
+    npm run reviews:authorize
+
+  Requires GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET, set in .env.local or in the shell.
+  The script opens Google's sign-in page; sign in with the account that owns the business listing.
+  It then prints GOOGLE_OAUTH_REFRESH_TOKEN and GOOGLE_BUSINESS_LOCATION for the GitHub secrets. No
+  data is sent anywhere other than Google.
+*/
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { listLocations, readEnv, requestToken, SCOPE } from "./googleApi.mjs";
@@ -31,7 +34,7 @@ consentUrl.search = new URLSearchParams({
   response_type: "code",
   scope: SCOPE,
   access_type: "offline",
-  // Always ask, so Google always returns a refresh token.
+  /* Always show the consent screen. Without it, Google does not return a refresh token. */
   prompt: "consent",
   state,
 }).toString();

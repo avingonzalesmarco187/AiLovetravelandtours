@@ -1,24 +1,27 @@
-// Downloads every Google review of the listing into public/data/google-reviews.json,
-// which the website shows. The build runs this every day (see .github/workflows/deploy.yml).
-//
-//   npm run reviews:fetch
-//
-// Needs GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN and
-// GOOGLE_BUSINESS_LOCATION ("accounts/…/locations/…"); see docs/google-reviews.md.
-// Never fails the build. Without the secrets it writes nothing and the site shows the reviews
-// copied into src/data/content/googleReviews.ts. If Google is down, it re-uses the copy already on the live
-// site (REVIEWS_PUBLISHED_URL), so a bad day never wipes the reviews off the website.
+/*
+  Downloads every Google review into public/data/google-reviews.json for the website. The deploy
+  workflow runs this daily (see .github/workflows/deploy.yml).
+
+    npm run reviews:fetch
+
+  Requires GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN and
+  GOOGLE_BUSINESS_LOCATION (accounts/.../locations/...). See docs/google-reviews.md.
+
+  This script never fails the build. Without the secrets it writes nothing, and the site uses the
+  reviews in website/src/data/content/googleReviews.ts. If Google cannot be reached, it reuses the
+  file already published on the live site (REVIEWS_PUBLISHED_URL) so the reviews stay available.
+*/
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getJson, readEnv, requestToken } from "./googleApi.mjs";
 
-// Keep in step with REVIEWS_SNAPSHOT_PATH in src/data/repositories/parseReviewsSnapshot.ts.
+/* Must match REVIEWS_SNAPSHOT_PATH in website/src/data/repositories/parseReviewsSnapshot.ts. */
 const OUTPUT = join(
   dirname(fileURLToPath(import.meta.url)),
   "../../public/data/google-reviews.json",
 );
-const MAX_PAGES = 40; // 50 reviews a page: plenty, and a guard against endless paging.
+const MAX_PAGES = 40; /* 50 reviews per page. The limit prevents an endless paging loop. */
 
 const { values, missing } = readEnv([
   "GOOGLE_OAUTH_CLIENT_ID",
@@ -39,7 +42,7 @@ if (!/^accounts\/[^/]+\/locations\/[^/]+$/.test(locationId)) {
   process.exit(0);
 }
 
-/** Only what the website shows; nothing else from Google is stored. */
+/* Keeps only the fields the site displays. */
 function pickReview(review) {
   return {
     reviewId: review.reviewId,
@@ -57,7 +60,7 @@ function pickReview(review) {
 
 async function saveSnapshot(snapshot) {
   await mkdir(dirname(OUTPUT), { recursive: true });
-  // Write to a temporary file first so a half-written file is never published.
+  /* Writes to a temporary file first so a partially written file is never published. */
   await writeFile(
     `${OUTPUT}.tmp`,
     `${JSON.stringify(snapshot, null, 2)}
@@ -66,7 +69,7 @@ async function saveSnapshot(snapshot) {
   await rename(`${OUTPUT}.tmp`, OUTPUT);
 }
 
-/** Copies the reviews file the live site already serves, when Google can't be reached. */
+/* Google cannot be reached, so the reviews file from the live site is reused. */
 async function keepPublishedCopy() {
   const url = process.env.REVIEWS_PUBLISHED_URL?.trim();
   if (!url) return;
@@ -137,7 +140,7 @@ try {
     );
   }
 } catch (error) {
-  // "::warning::" shows up in the GitHub Actions summary without failing the deploy.
+  /* ::warning:: appears in the Actions summary without failing the deploy. */
   console.warn(`::warning::Could not download Google reviews: ${error.message}`);
   await keepPublishedCopy();
 }

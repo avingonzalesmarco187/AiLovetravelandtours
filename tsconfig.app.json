@@ -22,9 +22,11 @@
     "noUncheckedSideEffectImports": true,
 
     "paths": {
-      "@/*": ["./src/*"],
-      "@admin/*": ["./admin/src/*"]
+      "@website/*": ["./website/src/*"],
+      "@admin/*": ["./admin/src/*"],
+      "@shared/*": ["./shared/*"],
+      "@forecast/*": ["./ailovebookingforecast/src/*"]
     }
   },
-  "include": ["src", "admin/src"]
+  "include": ["website/src", "admin/src", "ailovebookingforecast/src", "shared"]
 }

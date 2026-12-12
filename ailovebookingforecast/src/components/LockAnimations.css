@@ -1,0 +1,125 @@
+/*
+  Padlock animations for LockAnimations.tsx.
+  Unlock: the shackle lifts and swings open, the body gives a small wiggle and a glow ring fades out.
+  Lock: the shackle drops back in and the body settles with a short thud.
+*/
+
+.lock-anim {
+  overflow: visible;
+}
+
+.lock-anim__shackle {
+  transform-box: view-box;
+  transform-origin: 16px 8px;
+}
+
+.lock-anim__body {
+  transform-box: view-box;
+  transform-origin: 12px 16px;
+}
+
+.lock-anim__ring {
+  transform-box: view-box;
+  transform-origin: 12px 14px;
+  opacity: 0;
+}
+
+/* Resting poses, used on first render and when motion is reduced. */
+.lock-anim[data-state="locked"] .lock-anim__shackle {
+  transform: none;
+}
+
+.lock-anim[data-state="unlocked"] .lock-anim__shackle {
+  transform: translateY(-2.5px) rotate(-32deg);
+}
+
+/* Played each time the state changes. */
+.lock-anim[data-animate="true"][data-state="unlocked"] .lock-anim__shackle {
+  animation: lock-anim-open 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.lock-anim[data-animate="true"][data-state="unlocked"] .lock-anim__body {
+  animation: lock-anim-wiggle 480ms ease-out both;
+}
+
+.lock-anim[data-animate="true"][data-state="unlocked"] .lock-anim__ring {
+  animation: lock-anim-glow 650ms ease-out both;
+}
+
+.lock-anim[data-animate="true"][data-state="locked"] .lock-anim__shackle {
+  animation: lock-anim-close 380ms cubic-bezier(0.55, 0, 0.45, 1.4) both;
+}
+
+.lock-anim[data-animate="true"][data-state="locked"] .lock-anim__body {
+  animation: lock-anim-thud 380ms ease-out both;
+}
+
+@keyframes lock-anim-open {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-3px) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-2.5px) rotate(-32deg);
+  }
+}
+
+@keyframes lock-anim-close {
+  0% {
+    transform: translateY(-2.5px) rotate(-32deg);
+  }
+  60% {
+    transform: translateY(-2px) rotate(0deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes lock-anim-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes lock-anim-thud {
+  0%,
+  55% {
+    transform: scale(1);
+  }
+  75% {
+    transform: scale(0.88, 0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lock-anim-glow {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-anim * {
+    animation: none !important;
+  }
+}

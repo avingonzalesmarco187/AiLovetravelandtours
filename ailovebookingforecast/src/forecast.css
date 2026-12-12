@@ -1,0 +1,34 @@
+/* The booking system shares the website's colours, fonts and Tailwind configuration. */
+@import "@shared/styles/index.css";
+
+/* Printed reports and vouchers: white paper, no app chrome, no background art. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #18181b !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  /* Keeps the status colours on paper. */
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}

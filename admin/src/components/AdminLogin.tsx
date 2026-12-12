@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
-import type { AdminUser } from "@/domain/repositories/AdminRepositories";
-import { assetUrl } from "@/lib/assetUrl";
-import { AppButton } from "@/presentation/components/ui/AppButton";
-import { FIELD_INPUT, FormField } from "@/presentation/components/ui/FormField";
-import { toError } from "@/types/asyncState";
+import type { AdminUser } from "@admin/domain/AdminRepositories";
+import { assetUrl } from "@shared/lib/assetUrl";
+import { AppButton } from "@shared/components/ui/AppButton";
+import { FIELD_INPUT, FormField } from "@shared/components/ui/FormField";
+import { toError } from "@shared/types/asyncState";
 import { useAdminServices } from "@admin/AdminServicesContext";
 import { AdminNotice, type Notice } from "./AdminNotice";
 
@@ -11,7 +11,7 @@ export interface AdminLoginProps {
   onSignedIn: (admin: AdminUser) => void;
 }
 
-/** Email + password sign-in for the owner. */
+/* Owner sign-in with email and password. */
 export function AdminLogin({ onSignedIn }: AdminLoginProps) {
   const { auth } = useAdminServices();
   const [email, setEmail] = useState("");
@@ -45,7 +45,7 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
             className="mx-auto size-16 rounded-full"
           />
           <h1 className="mt-4 font-serif text-3xl text-white">
-            Admin <em className="text-gold-gradient">dashboard</em>
+            Web Admin <em className="text-gold-gradient">dashboard</em>
           </h1>
           <p className="mt-2 text-sm text-muted">AiLove Travel and Tours</p>
         </div>
@@ -99,7 +99,7 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
   );
 }
 
-/** An eye, crossed out when the password is visible (click to hide it again). */
+/* Eye icon. A line is drawn through it while the password is visible. */
 function EyeIcon({ isCrossed }: { isCrossed: boolean }) {
   return (
     <svg

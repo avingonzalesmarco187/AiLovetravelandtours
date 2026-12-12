@@ -1,14 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describeSupabaseError } from "@/data/supabase/supabaseConfig";
-import { SupabaseReviewScreenshotRepository } from "@/data/supabase/SupabaseReviewScreenshotRepository";
+import { describeSupabaseError } from "@shared/data/supabase/supabaseConfig";
+import { SupabaseReviewScreenshotRepository } from "@shared/data/supabase/SupabaseReviewScreenshotRepository";
 import {
   IMAGE_BUCKET,
   parseReviewScreenshotRow,
   TABLES,
   toReviewScreenshotRow,
-} from "@/data/supabase/supabaseRows";
-import type { ReviewScreenshot, ReviewScreenshotDraft } from "@/domain/entities/ReviewScreenshot";
-import type { ReviewScreenshotEditor } from "@/domain/repositories/AdminRepositories";
+} from "@shared/data/supabase/supabaseRows";
+import type {
+  ReviewScreenshot,
+  ReviewScreenshotDraft,
+} from "@shared/domain/entities/ReviewScreenshot";
+import type { ReviewScreenshotEditor } from "@admin/domain/AdminRepositories";
 
 const NOT_SAVED = "Nothing was saved: this account may not be allowed to edit the website.";
 
