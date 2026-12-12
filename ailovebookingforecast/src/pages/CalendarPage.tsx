@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router";
+import { MonthYearPicker } from "@forecast/components/MonthYearPicker";
 import { PageHeader } from "@forecast/components/PageHeader";
 import { StatusBadge, StatusLegend } from "@forecast/components/StatusBadge";
 import { PANEL, SEGMENT, SMALL_BUTTON } from "@forecast/components/styles";
@@ -64,6 +65,15 @@ export function CalendarPage() {
           : addMonths(anchor, direction),
     );
 
+  /* Jump from the month and year picker. Today's month goes back to today itself. */
+  const jumpTo = (year: number, month: number) => {
+    const monthStart = `${year}-${String(month).padStart(2, "0")}-01`;
+    if (monthStart === startOfMonth(today)) return go(view, today);
+    if (view === "month") return go(view, monthStart);
+    const day = Math.min(Number(anchor.slice(8, 10)), Number(endOfMonth(monthStart).slice(8, 10)));
+    go(view, `${monthStart.slice(0, 8)}${String(day).padStart(2, "0")}`);
+  };
+
   const [from, to] =
     view === "day"
       ? [anchor, anchor]
@@ -123,7 +133,11 @@ export function CalendarPage() {
         <button type="button" className={SMALL_BUTTON} onClick={() => step(1)} aria-label="Next">
           ›
         </button>
-        <h2 className="ml-2 font-serif text-xl text-cream">{title}</h2>
+        <div className="ml-1">
+          <MonthYearPicker selected={anchor} today={today} onSelect={jumpTo}>
+            <span>{title}</span>
+          </MonthYearPicker>
+        </div>
         <p className="ml-auto text-sm text-muted">
           <strong className="text-cream">
             {new Set(activePeriod.map((entry) => entry.booking.id)).size}

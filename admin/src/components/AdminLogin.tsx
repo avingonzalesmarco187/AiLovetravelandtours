@@ -45,7 +45,7 @@ export function AdminLogin({ onSignedIn }: AdminLoginProps) {
             className="mx-auto size-16 rounded-full"
           />
           <h1 className="mt-4 font-serif text-3xl text-white">
-            Admin <em className="text-gold-gradient">dashboard</em>
+            Web Admin <em className="text-gold-gradient">dashboard</em>
           </h1>
           <p className="mt-2 text-sm text-muted">AiLove Travel and Tours</p>
         </div>

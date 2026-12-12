@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { formatDateTime } from "@forecast/lib/dates";
+import { PATHS } from "@forecast/lib/paths";
+import { useServices } from "@forecast/services";
+import type { SecurityAlert } from "./activity";
+import { setOpenAlertCount } from "./alertsState";
+
+/* How often the open alerts are checked while the management area is open. */
+const REFRESH_MS = 60_000;
+
+/*
+  Red notice at the top of every Management only page while a security alert is waiting to be
+  reviewed, naming who entered the wrong PIN. Hidden for accounts that cannot review alerts.
+*/
+export function SecurityAlertsBanner() {
+  const { activity } = useServices();
+  const [alerts, setAlerts] = useState<SecurityAlert[]>([]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    const load = () =>
+      activity
+        .alerts(true)
+        .then((open) => isCurrent && setAlerts(open))
+        .catch(() => {
+          /* Booking staff cannot read alerts, and before setup the function is missing. */
+          if (isCurrent) setAlerts([]);
+          setOpenAlertCount(0);
+        });
+    void load();
+    const timer = window.setInterval(() => void load(), REFRESH_MS);
+    window.addEventListener("ailove-alerts-changed", load);
+    return () => {
+      isCurrent = false;
+      window.clearInterval(timer);
+      window.removeEventListener("ailove-alerts-changed", load);
+    };
+  }, [activity]);
+
+  if (alerts.length === 0) return null;
+  const latest = alerts[0]!;
+  const who = latest.fullName ? `${latest.fullName} (${latest.email})` : latest.email || "Unknown";
+
+  return (
+    <div
+      role="alert"
+      className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-red-400/50 bg-red-500/10 px-4 py-3 text-sm text-red-100 print:hidden"
+    >
+      <span aria-hidden className="text-lg">
+        ⚠
+      </span>
+      <p className="min-w-0 flex-1">
+        <strong className="font-semibold text-red-50">
+          {alerts.length === 1
+            ? "Security alert:"
+            : `${alerts.length} security alerts to review. Latest:`}
+        </strong>{" "}
+        wrong manager PIN entered {latest.attempts} times by <strong>{who}</strong> on{" "}
+        {formatDateTime(latest.at)}.
+      </p>
+      <Link
+        to={`${PATHS.activity}#security`}
+        className="rounded-full border border-red-300/50 px-3 py-1 text-xs font-semibold text-red-50 hover:bg-red-500/20"
+      >
+        Review
+      </Link>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 # Admin dashboard
 
-The owner's dashboard, opened at **/admin/** (locally <http://localhost:5173/admin/>). It is
+The owner's Web Admin dashboard, opened at **/webadmin/** (locally <http://localhost:5173/webadmin/>). It is
 a separate page from the website: visitors never download this code.
 
 From here the owner can:
@@ -19,15 +19,15 @@ for the one-time setup. Without the Supabase settings the page explains what's m
 
 ## Folders
 
-| Folder            | What's in it                                                   |
-| ----------------- | -------------------------------------------------------------- |
-| `index.html`      | The dashboard page (built to `dist/admin/index.html`).         |
-| `src/main.tsx`    | Starts the dashboard and connects it to Supabase.              |
-| `src/components/` | Sign-in, the tabs, and one panel per thing the owner can edit. |
-| `src/data/`       | Sign-in, uploads and saving, through Supabase.                 |
-| `src/lib/`        | Form checks, image resizing and small helpers (with tests).    |
-| `src/domain/`     | What the dashboard needs from its data sources.                |
-| `backend/`        | The Supabase database setup (`schema.sql`) and how to run it.  |
+| Folder                   | What's in it                                                   |
+| ------------------------ | -------------------------------------------------------------- |
+| `../webadmin/index.html` | The dashboard page (built to `dist/webadmin/index.html`).      |
+| `src/main.tsx`           | Starts the dashboard and connects it to Supabase.              |
+| `src/components/`        | Sign-in, the tabs, and one panel per thing the owner can edit. |
+| `src/data/`              | Sign-in, uploads and saving, through Supabase.                 |
+| `src/lib/`               | Form checks, image resizing and small helpers (with tests).    |
+| `src/domain/`            | What the dashboard needs from its data sources.                |
+| `backend/`               | The Supabase database setup (`schema.sql`) and how to run it.  |
 
 It reuses the website's look and building blocks from `../shared` (imported as
 `@shared/…`); its own files are imported as `@admin/…`.

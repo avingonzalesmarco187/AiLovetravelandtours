@@ -177,7 +177,93 @@ create trigger touch_updated_at before update on public.bookings
   for each row execute function public.touch_updated_at();
 
 -- ---------------------------------------------------------------------------------------
--- Access: admins can read everything. Nobody writes directly; the functions below do.
+-- Staff accounts. Each person can have access to one or both apps:
+--   Web Admin dashboard: listed in public.admins (see admin/backend/schema.sql).
+--   AiLove System: listed in public.booking_staff.
+-- People with both are managers: they can open Accounts and Activity in the AiLove System.
+-- ---------------------------------------------------------------------------------------
+create table if not exists public.booking_staff (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  added_at timestamptz not null default now(),
+  added_by_email text not null default ''
+);
+alter table public.booking_staff enable row level security;
+revoke all on public.booking_staff from anon, authenticated;
+
+-- Who gave or removed access, and when.
+create table if not exists public.staff_access_log (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor text not null default '',
+  target_email text not null default '',
+  action text not null
+);
+alter table public.staff_access_log enable row level security;
+revoke all on public.staff_access_log from anon, authenticated;
+
+-- One-time upgrade: Web Admin dashboard accounts used to include the AiLove System, so they keep
+-- both. Runs only once, so later choices of "Web Admin dashboard only" are never undone.
+do $$
+begin
+  if to_regclass('public.staff_access_upgraded') is null then
+    insert into public.booking_staff (user_id, added_by_email)
+      select a.user_id, 'Upgrade' from public.admins a on conflict do nothing;
+    create table public.staff_access_upgraded (at timestamptz not null default now());
+    alter table public.staff_access_upgraded enable row level security;
+    revoke all on public.staff_access_upgraded from anon, authenticated;
+  end if;
+end;
+$$;
+
+-- True for everyone with AiLove System access.
+create or replace function public.is_booking_user()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.booking_staff where user_id = (select auth.uid()));
+$$;
+
+-- True for managers: access to both the Web Admin dashboard and the AiLove System.
+create or replace function public.is_account_manager()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_admin() and public.is_booking_user();
+$$;
+
+-- 'both', 'admin' (Web Admin dashboard only), 'booking' (AiLove System only) or 'none'.
+create or replace function public.staff_access_of(p_user_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when a.is_admin and b.is_staff then 'both'
+    when a.is_admin then 'admin'
+    when b.is_staff then 'booking'
+    else 'none'
+  end
+  from (select exists (select 1 from public.admins where user_id = p_user_id) as is_admin) a,
+    (select exists (select 1 from public.booking_staff where user_id = p_user_id) as is_staff) b;
+$$;
+
+revoke all on function public.is_booking_user() from public;
+grant execute on function public.is_booking_user() to anon, authenticated;
+revoke all on function public.is_account_manager() from public;
+grant execute on function public.is_account_manager() to anon, authenticated;
+revoke all on function public.staff_access_of(uuid) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------------------
+-- Access: admins and booking staff can read everything. Nobody writes directly; the functions
+-- below do.
 -- ---------------------------------------------------------------------------------------
 do $$
 declare
@@ -191,7 +277,7 @@ begin
     execute format('alter table public.%I enable row level security', table_name);
     execute format('drop policy if exists "Admins can read" on public.%I', table_name);
     execute format(
-      'create policy "Admins can read" on public.%I for select to authenticated using ((select public.is_admin()))',
+      'create policy "Admins can read" on public.%I for select to authenticated using ((select public.is_booking_user()))',
       table_name);
     execute format('revoke insert, update, delete, truncate on public.%I from anon, authenticated', table_name);
     execute format('revoke all on public.%I from anon', table_name);
@@ -206,7 +292,16 @@ $$;
 --   Paid    = deposits + additional payments - refunds (voided payments are ignored)
 --   Balance = Total - Paid
 -- ---------------------------------------------------------------------------------------
-create or replace view public.booking_overview
+-- Dropped first so the view can change shape when this file is run again. Nothing else
+-- depends on it, and its permissions are granted again below.
+drop view if exists public.booking_overview;
+
+-- Removes the incidental charges feature, which is no longer used. Safe when it was never set up.
+drop function if exists public.add_incidental(jsonb);
+drop function if exists public.void_incidental(uuid, text);
+drop table if exists public.booking_incidentals;
+
+create view public.booking_overview
 with (security_invoker = true) as
 with tours as (
   select
@@ -424,8 +519,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not public.is_admin() then
-    raise exception using errcode = '42501', message = 'Only admins can manage bookings.';
+  if not public.is_booking_user() then
+    raise exception using errcode = '42501', message = 'Only AiLove System accounts can manage bookings.';
   end if;
 end;
 $$;
@@ -1040,6 +1135,520 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
+-- Staff account management (managers only: access to both apps)
+-- ---------------------------------------------------------------------------------------
+create or replace function public.require_account_manager()
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_account_manager() then
+    raise exception using errcode = '42501',
+      message = 'Only managers (Web Admin dashboard + AiLove System) can manage staff accounts.';
+  end if;
+end;
+$$;
+
+-- Every staff account with its access, newest first.
+create or replace function public.list_staff_accounts()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_account_manager();
+  return coalesce((
+    select jsonb_agg(row_to_json(x) order by x.created_at desc)
+    from (
+      select
+        u.id as user_id,
+        u.email,
+        coalesce(u.raw_user_meta_data ->> 'full_name', '') as full_name,
+        public.staff_access_of(u.id) as access,
+        u.created_at,
+        u.last_sign_in_at,
+        u.email_confirmed_at is not null as email_confirmed,
+        u.id = (select auth.uid()) as is_me
+      from auth.users u
+      left join public.admins a on a.user_id = u.id
+      left join public.booking_staff b on b.user_id = u.id
+      where a.user_id is not null or b.user_id is not null
+    ) x
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- Sets a person's access exactly: 'both', 'admin' (Web Admin dashboard only), 'booking'
+-- (AiLove System only) or 'none'. Shared by the functions below; never called directly.
+create or replace function public.apply_staff_access(p_user_id uuid, p_access text, p_actor text, p_action text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text;
+  v_before text;
+begin
+  if p_access not in ('both', 'admin', 'booking', 'none') then
+    perform public.booking_fail('Choose the account type.');
+  end if;
+  select email into v_email from auth.users where id = p_user_id;
+  if not found then
+    perform public.booking_fail('This account no longer exists.');
+  end if;
+  -- Locks both tables so two managers removing each other at once cannot leave none.
+  lock table public.admins in share row exclusive mode;
+  lock table public.booking_staff in share row exclusive mode;
+  v_before := public.staff_access_of(p_user_id);
+  if v_before = p_access then
+    return;
+  end if;
+  if v_before = 'both' and (
+    select count(*) from public.admins a join public.booking_staff b on b.user_id = a.user_id
+  ) <= 1 then
+    perform public.booking_fail(
+      'There must always be at least one manager with Web Admin dashboard + AiLove System access.');
+  end if;
+
+  if p_access in ('both', 'admin') then
+    insert into public.admins (user_id) values (p_user_id) on conflict do nothing;
+  else
+    delete from public.admins where user_id = p_user_id;
+  end if;
+  if p_access in ('both', 'booking') then
+    insert into public.booking_staff (user_id, added_by_email) values (p_user_id, p_actor)
+      on conflict do nothing;
+  else
+    delete from public.booking_staff where user_id = p_user_id;
+  end if;
+
+  insert into public.staff_access_log (actor, target_email, action)
+    values (p_actor, v_email, coalesce(p_action, case p_access
+      when 'both' then 'Access set to Web Admin dashboard + AiLove System'
+      when 'admin' then 'Access set to Web Admin dashboard only'
+      when 'booking' then 'Access set to AiLove System only'
+      else 'Access removed' end));
+end;
+$$;
+
+-- Gives an existing sign-in account access. Returns { "user_id": ... }.
+create or replace function public.add_staff_account(p_email text, p_access text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_user auth.users;
+begin
+  perform public.require_account_manager();
+  if p_access not in ('both', 'admin', 'booking') then
+    perform public.booking_fail('Choose the account type.');
+  end if;
+  select * into v_user from auth.users where lower(email) = lower(btrim(coalesce(p_email, '')));
+  if not found then
+    perform public.booking_fail('No sign-in account exists for this email yet.');
+  end if;
+  if v_user.id = (select auth.uid()) then
+    perform public.booking_fail('You cannot change your own access. Ask another manager.');
+  end if;
+  perform public.apply_staff_access(v_user.id, p_access,
+    coalesce((select auth.jwt()) ->> 'email', ''), null);
+  return jsonb_build_object('user_id', v_user.id);
+end;
+$$;
+
+-- Changes or removes a staff member's access.
+create or replace function public.set_staff_access(p_user_id uuid, p_access text)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_account_manager();
+  if p_user_id = (select auth.uid()) then
+    perform public.booking_fail('You cannot change your own access. Ask another manager.');
+  end if;
+  perform public.apply_staff_access(p_user_id, p_access,
+    coalesce((select auth.jwt()) ->> 'email', ''), null);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------
+-- Sign-ups by invitation. A manager creates staff accounts on the Accounts page: it first records
+-- an invitation for the email, then signs the person up. The database refuses any other sign-up,
+-- so switching on "Allow new users to sign up" in Supabase does not let strangers in. The new
+-- sign-in gets its access straight from the invitation.
+-- ---------------------------------------------------------------------------------------
+create table if not exists public.staff_invites (
+  email text primary key check (email = lower(email) and char_length(email) between 3 and 200),
+  access text not null check (access in ('both', 'admin', 'booking')),
+  invited_by_email text not null default '',
+  expires_at timestamptz not null default now() + interval '15 minutes'
+);
+alter table public.staff_invites drop constraint if exists staff_invites_access_check;
+alter table public.staff_invites add constraint staff_invites_access_check
+  check (access in ('both', 'admin', 'booking'));
+alter table public.staff_invites enable row level security;
+revoke all on public.staff_invites from anon, authenticated;
+
+-- Before a sign-in is created: only invited emails may sign up.
+create or replace function public.gate_staff_signup()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1 from public.staff_invites i
+    where i.email = lower(new.email) and i.expires_at > now()
+  ) then
+    raise exception using errcode = '42501',
+      message = 'Sign-ups are by invitation only. Ask a manager to create your account.';
+  end if;
+  return new;
+end;
+$$;
+
+-- After the sign-in is created: give it the invited access and use up the invitation.
+create or replace function public.grant_invited_access()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_invite public.staff_invites;
+begin
+  delete from public.staff_invites where email = lower(new.email) returning * into v_invite;
+  if v_invite.email is null then
+    return new;
+  end if;
+  perform public.apply_staff_access(new.id, v_invite.access, v_invite.invited_by_email,
+    case v_invite.access
+      when 'both' then 'Account created: Web Admin dashboard + AiLove System'
+      when 'admin' then 'Account created: Web Admin dashboard only'
+      else 'Account created: AiLove System only' end);
+  return new;
+end;
+$$;
+
+drop trigger if exists gate_staff_signup on auth.users;
+create trigger gate_staff_signup before insert on auth.users
+  for each row execute function public.gate_staff_signup();
+drop trigger if exists grant_invited_access on auth.users;
+create trigger grant_invited_access after insert on auth.users
+  for each row execute function public.grant_invited_access();
+
+-- Called by the Accounts page before it signs someone up. When the email already has a sign-in,
+-- it gets access straight away instead. Returns { "existing": true | false }.
+create or replace function public.invite_staff_account(p_email text, p_access text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_email text := lower(btrim(coalesce(p_email, '')));
+begin
+  perform public.require_account_manager();
+  if p_access not in ('both', 'admin', 'booking') then
+    perform public.booking_fail('Choose the account type.');
+  end if;
+  if char_length(v_email) > 200 or v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    perform public.booking_fail('Enter a valid email address.');
+  end if;
+  if exists (select 1 from auth.users where lower(email) = v_email) then
+    perform public.add_staff_account(v_email, p_access);
+    return jsonb_build_object('existing', true);
+  end if;
+  delete from public.staff_invites where expires_at <= now();
+  insert into public.staff_invites (email, access, invited_by_email)
+    values (v_email, p_access, coalesce((select auth.jwt()) ->> 'email', ''))
+    on conflict (email) do update
+      set access = excluded.access, invited_by_email = excluded.invited_by_email,
+          expires_at = now() + interval '15 minutes';
+  return jsonb_build_object('existing', false);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------
+-- Monitoring for managers: who is online, every change made, and security alerts.
+-- ---------------------------------------------------------------------------------------
+
+-- Last sign of life from each staff member in each app ('booking' or 'admin'). The apps send a
+-- heartbeat every minute; someone is online when it is less than 2 minutes old.
+create table if not exists public.staff_presence (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  app text not null check (app in ('booking', 'admin')),
+  last_seen timestamptz not null default now(),
+  page text not null default '' check (char_length(page) <= 120),
+  primary key (user_id, app)
+);
+alter table public.staff_presence enable row level security;
+revoke all on public.staff_presence from anon, authenticated;
+
+-- Changes made in the website admin dashboard (tours, rates, offers, destinations, reviews).
+create table if not exists public.staff_activity (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor text not null default '',
+  area text not null check (area in ('website')),
+  action text not null,
+  target text not null default '',
+  details jsonb not null default '{}'
+);
+create index if not exists staff_activity_at_idx on public.staff_activity (at desc);
+alter table public.staff_activity enable row level security;
+revoke all on public.staff_activity from anon, authenticated;
+
+-- Raised when someone enters the wrong manager PIN 3 times in a row.
+create table if not exists public.security_alerts (
+  id uuid primary key default gen_random_uuid(),
+  at timestamptz not null default now(),
+  user_id uuid references auth.users (id) on delete set null,
+  email text not null default '',
+  kind text not null default 'pin_failed' check (kind in ('pin_failed')),
+  attempts integer not null default 3 check (attempts between 1 and 100),
+  reviewed_at timestamptz,
+  reviewed_by_email text not null default ''
+);
+create index if not exists security_alerts_at_idx on public.security_alerts (at desc);
+alter table public.security_alerts enable row level security;
+revoke all on public.security_alerts from anon, authenticated;
+
+-- Heartbeat from the booking system or the admin dashboard. p_online false marks sign-out.
+create or replace function public.touch_presence(p_app text, p_page text, p_online boolean)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is null or not (public.is_booking_user() or public.is_admin()) then
+    return;
+  end if;
+  if p_app not in ('booking', 'admin') then
+    return;
+  end if;
+  if not coalesce(p_online, true) then
+    delete from public.staff_presence where user_id = (select auth.uid()) and app = p_app;
+    return;
+  end if;
+  insert into public.staff_presence (user_id, app, last_seen, page)
+  values ((select auth.uid()), p_app, now(), left(coalesce(p_page, ''), 120))
+  on conflict (user_id, app) do update set last_seen = now(), page = excluded.page;
+end;
+$$;
+
+-- Every staff account with when it was last seen in each app.
+create or replace function public.list_staff_presence()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_account_manager();
+  return coalesce((
+    select jsonb_agg(row_to_json(x) order by x.online desc, x.last_seen desc nulls last, x.email)
+    from (
+      select
+        u.id as user_id,
+        u.email,
+        coalesce(u.raw_user_meta_data ->> 'full_name', '') as full_name,
+        public.staff_access_of(u.id) as access,
+        pb.last_seen as booking_last_seen,
+        pb.page as booking_page,
+        pa.last_seen as admin_last_seen,
+        pa.page as admin_page,
+        greatest(pb.last_seen, pa.last_seen) as last_seen,
+        coalesce(greatest(pb.last_seen, pa.last_seen) > now() - interval '2 minutes', false) as online
+      from auth.users u
+      left join public.admins a on a.user_id = u.id
+      left join public.booking_staff b on b.user_id = u.id
+      left join public.staff_presence pb on pb.user_id = u.id and pb.app = 'booking'
+      left join public.staff_presence pa on pa.user_id = u.id and pa.app = 'admin'
+      where a.user_id is not null or b.user_id is not null
+    ) x
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- Writes one line to staff_activity for every change in the website admin dashboard.
+create or replace function public.log_website_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_row jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+  v_label text := case tg_table_name
+    when 'tour_packages' then 'tour package'
+    when 'private_tour_rates' then 'private tour rate'
+    when 'review_screenshots' then 'review screenshot'
+    when 'offers' then 'offer'
+    when 'destinations' then 'destination'
+    else tg_table_name end;
+  v_changed text[];
+begin
+  if tg_op = 'UPDATE' then
+    select array_agg(key order by key) into v_changed
+    from jsonb_each(to_jsonb(new)) n
+    where key not in ('updated_at') and n.value is distinct from (to_jsonb(old) -> key);
+    if v_changed is null then
+      return new;
+    end if;
+  end if;
+  insert into public.staff_activity (actor, area, action, target, details)
+  values (
+    coalesce((select auth.jwt()) ->> 'email', ''),
+    'website',
+    case tg_op when 'INSERT' then 'Added ' when 'UPDATE' then 'Edited ' else 'Deleted ' end || v_label,
+    coalesce(v_row ->> 'name', v_row ->> 'title', v_row ->> 'tour', v_row ->> 'author_name', v_row ->> 'id', ''),
+    case when v_changed is null then '{}'::jsonb else jsonb_build_object('changed', to_jsonb(v_changed)) end
+  );
+  return case when tg_op = 'DELETE' then old else new end;
+end;
+$$;
+
+do $$
+declare
+  table_name text;
+begin
+  foreach table_name in array array[
+    'tour_packages', 'private_tour_rates', 'review_screenshots', 'offers', 'destinations'
+  ] loop
+    if to_regclass('public.' || table_name) is not null then
+      execute format('drop trigger if exists log_website_change on public.%I', table_name);
+      execute format(
+        'create trigger log_website_change after insert or update or delete on public.%I
+           for each row execute function public.log_website_change()', table_name);
+    end if;
+  end loop;
+end;
+$$;
+
+-- Called by the manager PIN screen after 3 wrong PINs in a row.
+create or replace function public.report_pin_failure(p_attempts integer)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is null or not public.is_booking_user() then
+    return;
+  end if;
+  -- At most one alert per person every 20 seconds, so the list cannot be flooded.
+  if exists (
+    select 1 from public.security_alerts
+    where user_id = (select auth.uid()) and at > now() - interval '20 seconds'
+  ) then
+    return;
+  end if;
+  insert into public.security_alerts (user_id, email, attempts)
+  values ((select auth.uid()), coalesce((select auth.jwt()) ->> 'email', ''),
+    least(greatest(coalesce(p_attempts, 3), 1), 100));
+end;
+$$;
+
+create or replace function public.list_security_alerts(p_open_only boolean)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_account_manager();
+  return coalesce((
+    select jsonb_agg(row_to_json(x) order by x.at desc)
+    from (
+      select s.id, s.at, s.email, s.kind, s.attempts, s.reviewed_at, s.reviewed_by_email,
+        coalesce(u.raw_user_meta_data ->> 'full_name', '') as full_name
+      from public.security_alerts s
+      left join auth.users u on u.id = s.user_id
+      where not coalesce(p_open_only, false) or s.reviewed_at is null
+      order by s.at desc
+      limit 200
+    ) x
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- Marks one alert (or, with null, every open alert) as reviewed.
+create or replace function public.review_security_alert(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_account_manager();
+  update public.security_alerts
+    set reviewed_at = now(), reviewed_by_email = coalesce((select auth.jwt()) ->> 'email', '')
+    where reviewed_at is null and (p_id is null or id = p_id);
+end;
+$$;
+
+-- One feed of everything that changed: bookings and payments, the website, staff accounts and
+-- security alerts. Newest first, p_limit rows older than p_before.
+create or replace function public.list_activity(p_area text, p_before timestamptz, p_limit integer)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_account_manager();
+  return coalesce((
+    select jsonb_agg(row_to_json(x) order by x.at desc)
+    from (
+      select * from (
+        select e.at, e.actor, 'booking' as area, e.action,
+          b.reference || ' · ' || b.customer_name as target, b.reference, e.details
+        from public.booking_events e
+        join public.bookings b on b.id = e.booking_id
+        union all
+        select w.at, w.actor, w.area, w.action, w.target, null, w.details
+        from public.staff_activity w
+        union all
+        select l.at, l.actor, 'accounts', l.action, l.target_email, null, '{}'::jsonb
+        from public.staff_access_log l
+        union all
+        select s.at, s.email, 'security',
+          'Wrong manager PIN entered ' || s.attempts || ' times', s.email, null, '{}'::jsonb
+        from public.security_alerts s
+      ) feed
+      where (p_area is null or p_area = '' or feed.area = p_area)
+        and (p_before is null or feed.at < p_before)
+      order by feed.at desc
+      limit least(greatest(coalesce(p_limit, 100), 1), 500)
+    ) x
+  ), '[]'::jsonb);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------
 -- Function permissions
 -- ---------------------------------------------------------------------------------------
 revoke all on function public.next_booking_reference() from public;
@@ -1053,12 +1662,64 @@ revoke all on function public.save_booking(jsonb) from public;
 revoke all on function public.record_payment(jsonb) from public;
 revoke all on function public.void_payment(uuid, text) from public;
 revoke all on function public.set_tour_status(uuid, text, text) from public;
+revoke all on function public.require_account_manager() from public;
+revoke all on function public.list_staff_accounts() from public;
+revoke all on function public.add_staff_account(text, text) from public;
+revoke all on function public.set_staff_access(uuid, text) from public;
+revoke all on function public.apply_staff_access(uuid, text, text, text) from public;
+revoke all on function public.invite_staff_account(text, text) from public;
+revoke all on function public.gate_staff_signup() from public;
+revoke all on function public.grant_invited_access() from public;
+revoke all on function public.touch_presence(text, text, boolean) from public;
+revoke all on function public.list_staff_presence() from public;
+revoke all on function public.log_website_change() from public;
+revoke all on function public.report_pin_failure(integer) from public;
+revoke all on function public.list_security_alerts(boolean) from public;
+revoke all on function public.review_security_alert(uuid) from public;
+revoke all on function public.list_activity(text, timestamptz, integer) from public;
+
+-- Supabase also grants new functions to visitors (anon) directly, so that grant is removed too.
+revoke all on function public.next_booking_reference() from anon;
+revoke all on function public.list_price(text, text, integer) from anon;
+revoke all on function public.log_booking_event(uuid, text, jsonb) from anon;
+revoke all on function public.require_admin() from anon;
+revoke all on function public.insert_booking_guests(uuid, jsonb) from anon;
+revoke all on function public.validate_booking_lists(jsonb, boolean) from anon;
+revoke all on function public.save_booking(jsonb) from anon;
+revoke all on function public.record_payment(jsonb) from anon;
+revoke all on function public.void_payment(uuid, text) from anon;
+revoke all on function public.set_tour_status(uuid, text, text) from anon;
+revoke all on function public.require_account_manager() from anon;
+revoke all on function public.list_staff_accounts() from anon;
+revoke all on function public.add_staff_account(text, text) from anon;
+revoke all on function public.set_staff_access(uuid, text) from anon;
+revoke all on function public.apply_staff_access(uuid, text, text, text) from anon, authenticated;
+revoke all on function public.invite_staff_account(text, text) from anon;
+revoke all on function public.gate_staff_signup() from anon, authenticated;
+revoke all on function public.grant_invited_access() from anon, authenticated;
+revoke all on function public.touch_presence(text, text, boolean) from anon;
+revoke all on function public.list_staff_presence() from anon;
+revoke all on function public.log_website_change() from anon;
+revoke all on function public.report_pin_failure(integer) from anon;
+revoke all on function public.list_security_alerts(boolean) from anon;
+revoke all on function public.review_security_alert(uuid) from anon;
+revoke all on function public.list_activity(text, timestamptz, integer) from anon;
 
 grant execute on function public.submit_website_booking(jsonb) to anon, authenticated;
 grant execute on function public.save_booking(jsonb) to authenticated;
 grant execute on function public.record_payment(jsonb) to authenticated;
 grant execute on function public.void_payment(uuid, text) to authenticated;
 grant execute on function public.set_tour_status(uuid, text, text) to authenticated;
+grant execute on function public.list_staff_accounts() to authenticated;
+grant execute on function public.add_staff_account(text, text) to authenticated;
+grant execute on function public.set_staff_access(uuid, text) to authenticated;
+grant execute on function public.invite_staff_account(text, text) to authenticated;
+grant execute on function public.touch_presence(text, text, boolean) to authenticated;
+grant execute on function public.list_staff_presence() to authenticated;
+grant execute on function public.report_pin_failure(integer) to authenticated;
+grant execute on function public.list_security_alerts(boolean) to authenticated;
+grant execute on function public.review_security_alert(uuid) to authenticated;
+grant execute on function public.list_activity(text, timestamptz, integer) to authenticated;
 grant execute on function public.list_price(text, text, integer) to authenticated;
 
 -- ---------------------------------------------------------------------------------------

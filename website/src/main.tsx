@@ -80,7 +80,7 @@ const repositories = {
     ? new SupabaseReviewScreenshotRepository(supabase)
     : new NoReviewScreenshotRepository(),
   /*
-    Bookings are saved in the booking system (ailovebookingforecast/) when Supabase is connected,
+    Bookings are saved in the AiLove System (ailovesystem/) when Supabase is connected,
     and always emailed to the business.
   */
   bookings: new EmailBookingRepository(

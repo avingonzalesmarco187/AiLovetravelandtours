@@ -1,6 +1,6 @@
 # Admin backend (Supabase)
 
-The backend of the admin dashboard (`admin/`, opened at **/admin/** on the website). It is
+The backend of the admin dashboard (`admin/`, opened at **/webadmin/** on the website). It is
 a free Supabase project: a Postgres database, image storage and sign-in. There is no server of
 our own to run.
 
@@ -29,7 +29,10 @@ only accounts listed in `public.admins` can add, change or delete anything or up
    `schema.sql`, press **Run**. It should end with "Success. No rows returned".
 3. **Turn off public sign-ups**, so strangers can't create accounts:
    **Authentication → Sign In / Providers → Email**: keep Email on, turn **off**
-   "Allow new users to sign up".
+   "Allow new users to sign up". Once the AiLove System is installed
+   ([ailovebookingforecast/README.md](../../ailovebookingforecast/README.md)), turn it back on:
+   its database then only accepts sign-ups invited from its Accounts page, which is where all
+   later staff accounts are created.
 4. **Create your admin login.** **Authentication → Users → Add user → Create new user**:
    your email and a strong password, tick "Auto Confirm User".
 5. **Make that user an admin.** Back in the **SQL Editor**, run (with your email):
@@ -50,7 +53,7 @@ only accounts listed in `public.admins` can add, change or delete anything or up
      VITE_SUPABASE_ANON_KEY=eyJ...
      ```
 
-     then restart `npm run dev` and open <http://localhost:5173/admin/>.
+     then restart `npm run dev` and open <http://localhost:5173/webadmin/>.
 
    - For the live website: GitHub → the repository → **Settings → Secrets and variables →
      Actions → New repository secret**: `SUPABASE_URL` and `SUPABASE_ANON_KEY`.

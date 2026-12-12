@@ -9,17 +9,17 @@ import { assetUrl } from "@shared/lib/assetUrl";
 const REDIRECT_PARAM = "page";
 
 export interface AdminRedirectPageProps {
-  /* Folder of the separate app: admin (the dashboard) or ailovebookingforecast. */
+  /* Folder of the separate app: webadmin (the Web Admin dashboard) or ailovesystem. */
   folder?: string;
 }
 
 /*
-  Every path under /admin belongs to the dashboard page (admin/, served at /admin/), and every path
-  under /ailovebookingforecast to the booking system. Hostinger routes these requests there
-  directly. This page handles GitHub Pages, which can only serve the app's own folder, so
-  /admin/destinations is passed on as /admin/?page=destinations.
+  Every path under /webadmin belongs to the Web Admin dashboard, and every path under /ailovesystem
+  to the AiLove System. Hostinger routes these requests there directly. This page handles GitHub
+  Pages, which can only serve the app's own folder, so /webadmin/destinations is passed on as
+  /webadmin/?page=destinations. It also forwards the old /admin and /ailovebookingforecast links.
 */
-export function AdminRedirectPage({ folder = "admin" }: AdminRedirectPageProps) {
+export function AdminRedirectPage({ folder = "webadmin" }: AdminRedirectPageProps) {
   const rest = useParams()["*"] ?? "";
   useEffect(() => {
     const query = rest ? `?${REDIRECT_PARAM}=${encodeURIComponent(rest)}` : "";

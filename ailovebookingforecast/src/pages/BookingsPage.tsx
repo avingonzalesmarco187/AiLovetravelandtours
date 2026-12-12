@@ -21,18 +21,17 @@ import { cx } from "@shared/lib/classnames";
 
 const PAGE = 50;
 
-const FILTER_KEYS = [
-  "q",
-  "status",
-  "payment",
-  "source",
-  "tour",
-  "tourFrom",
-  "tourTo",
-  "bookedFrom",
-  "bookedTo",
-  "sort",
-] as const;
+/*
+  "payment" has no control on this page; it is set by the dashboard's Fully paid, Partial and Unpaid
+  cards and shown as a removable chip above the list.
+*/
+const FILTER_KEYS = ["q", "status", "payment", "source", "tour", "sort"] as const;
+
+const PAYMENT_LABELS: Record<string, string> = {
+  paid: "Fully paid",
+  partial: "Partial payment",
+  unpaid: "Unpaid",
+};
 type FilterKey = (typeof FILTER_KEYS)[number];
 
 const SORTS = {
@@ -92,22 +91,6 @@ export function BookingsPage() {
     .filter(
       (booking) => !get("tour") || booking.tours.some((tour) => tour.tourName === get("tour")),
     )
-    .filter(
-      (booking) =>
-        (!get("tourFrom") && !get("tourTo")) ||
-        booking.tours.some(
-          (tour) =>
-            (!get("tourFrom") || tour.tourDate >= get("tourFrom")) &&
-            (!get("tourTo") || tour.tourDate <= get("tourTo")),
-        ),
-    )
-    .filter((booking) => {
-      const booked = manilaDate(booking.createdAt);
-      return (
-        (!get("bookedFrom") || booked >= get("bookedFrom")) &&
-        (!get("bookedTo") || booked <= get("bookedTo"))
-      );
-    })
     .sort((a, b) => {
       switch (sort) {
         case "tourAsc":
@@ -176,55 +159,6 @@ export function BookingsPage() {
             </select>
           </label>
           <label>
-            <span className={LABEL}>Tour date from</span>
-            <input
-              type="date"
-              value={get("tourFrom")}
-              onChange={(event) => set("tourFrom", event.target.value)}
-              className={INPUT}
-            />
-          </label>
-          <label>
-            <span className={LABEL}>Tour date to</span>
-            <input
-              type="date"
-              value={get("tourTo")}
-              onChange={(event) => set("tourTo", event.target.value)}
-              className={INPUT}
-            />
-          </label>
-          <label>
-            <span className={LABEL}>Booked from</span>
-            <input
-              type="date"
-              value={get("bookedFrom")}
-              onChange={(event) => set("bookedFrom", event.target.value)}
-              className={INPUT}
-            />
-          </label>
-          <label>
-            <span className={LABEL}>Booked to</span>
-            <input
-              type="date"
-              value={get("bookedTo")}
-              onChange={(event) => set("bookedTo", event.target.value)}
-              className={INPUT}
-            />
-          </label>
-          <label>
-            <span className={LABEL}>Payment</span>
-            <select
-              value={get("payment")}
-              onChange={(event) => set("payment", event.target.value)}
-              className={SELECT}
-            >
-              <option value="">Any payment status</option>
-              <option value="paid">Fully paid</option>
-              <option value="partial">Partial payment</option>
-              <option value="unpaid">Unpaid</option>
-            </select>
-          </label>
-          <label>
             <span className={LABEL}>Source</span>
             <select
               value={get("source")}
@@ -264,6 +198,17 @@ export function BookingsPage() {
       </section>
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
+        {PAYMENT_LABELS[get("payment")] && (
+          <button
+            type="button"
+            onClick={() => set("payment", "")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold-light hover:bg-gold/20"
+            aria-label={`Remove filter: ${PAYMENT_LABELS[get("payment")]}`}
+          >
+            {PAYMENT_LABELS[get("payment")]}
+            <span aria-hidden>✕</span>
+          </button>
+        )}
         <p className="text-sm text-muted" aria-live="polite">
           <strong className="text-cream">{filtered.length}</strong> bookings ·{" "}
           {formatMoney(sumAmounts(active.map((booking) => booking.totalAmount)))} total ·{" "}

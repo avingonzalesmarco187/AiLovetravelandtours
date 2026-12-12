@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { ErrorState } from "@shared/components/states/ErrorState";
 import { toError } from "@shared/types/asyncState";
 import { BookingDataProvider } from "./components/BookingDataProvider";
 import { Layout } from "./components/Layout";
-import { appBasename } from "./lib/paths";
+import { ManagementPinGate } from "./components/ManagementPinGate";
+import { appBasename, PATHS } from "./lib/paths";
 import { BookingDetailsPage } from "./pages/BookingDetailsPage";
 import { BookingFormPage } from "./pages/BookingFormPage";
 import { BookingsPage } from "./pages/BookingsPage";
@@ -12,9 +13,10 @@ import { CalendarPage } from "./pages/CalendarPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ForecastPage } from "./pages/ForecastPage";
 import { LoginPage } from "./pages/LoginPage";
-import { SalesPinGate } from "./components/SalesPinGate";
 import { SalesReportPage } from "./pages/SalesReportPage";
 import { TourReportPage } from "./pages/TourReportPage";
+import { AccountsPage } from "./management/accounts/AccountsPage";
+import { ActivityPage } from "./management/activity/ActivityPage";
 import { VoucherPage } from "./pages/VoucherPage";
 import { useServices } from "./services";
 
@@ -32,7 +34,7 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
           {
             element: <Layout email={email} onSignOut={onSignOut} />,
             children: [
-              { index: true, element: <DashboardPage /> },
+              { index: true, element: <Navigate to={PATHS.home} replace /> },
               { path: "calendar", element: <CalendarPage /> },
               { path: "forecast", element: <ForecastPage /> },
               { path: "bookings", element: <BookingsPage /> },
@@ -42,14 +44,18 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
               { path: "bookings/:reference/voucher", element: <VoucherPage /> },
               { path: "reports/tours", element: <TourReportPage /> },
               {
-                path: "reports/sales",
-                element: (
-                  <SalesPinGate>
-                    <SalesReportPage />
-                  </SalesPinGate>
-                ),
+                path: "management",
+                element: <ManagementPinGate />,
+                children: [
+                  { index: true, element: <DashboardPage /> },
+                  { path: "sales", element: <SalesReportPage /> },
+                  { path: "accounts", element: <AccountsPage /> },
+                  { path: "activity", element: <ActivityPage /> },
+                ],
               },
-              { path: "*", element: <DashboardPage /> },
+              /* Old address of the sales report. */
+              { path: "reports/sales", element: <Navigate to={PATHS.salesReport} replace /> },
+              { path: "*", element: <Navigate to={PATHS.home} replace /> },
             ],
           },
         ],

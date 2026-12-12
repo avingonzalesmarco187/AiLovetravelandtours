@@ -1,16 +1,19 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { SupabaseAdminAuth } from "@admin/data/SupabaseAdminAuth";
 import { SetupNeeded } from "@admin/components/SetupNeeded";
 import { createSupabase, readSupabaseConfigCheck } from "@shared/data/supabase/supabaseConfig";
 import { BookingStore } from "./data/BookingStore";
+import { ForecastAuth } from "./data/ForecastAuth";
+import { StaffPresence } from "@shared/data/supabase/StaffPresence";
+import { AccountsStore } from "./management/accounts/AccountsStore";
+import { ActivityStore } from "./management/activity/ActivityStore";
 import { ForecastApp } from "./ForecastApp";
 import { appBasename, REDIRECT_PARAM } from "./lib/paths";
 import { ForecastServicesContext } from "./services";
 import "./forecast.css";
 
 /*
-  On GitHub Pages the website hands deep links over as /ailovebookingforecast/?page=bookings/AL...
+  On GitHub Pages the website hands deep links over as /ailovesystem/?page=bookings/AL...
   This restores the real address before the router starts.
 */
 const handedOver = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
@@ -19,16 +22,22 @@ if (handedOver) {
   window.history.replaceState(null, "", path);
 }
 
-/* Booking system entry point, served at /ailovebookingforecast/. */
+/* Booking system entry point, served at /ailovesystem/. */
 const configCheck = readSupabaseConfigCheck();
 const supabase = configCheck.status === "ok" ? createSupabase(configCheck.config, true) : null;
-const services = supabase
-  ? { auth: new SupabaseAdminAuth(supabase), store: new BookingStore(supabase) }
-  : null;
+const services =
+  supabase && configCheck.status === "ok"
+    ? {
+        auth: new ForecastAuth(supabase),
+        store: new BookingStore(supabase),
+        accounts: new AccountsStore(supabase, configCheck.config),
+        activity: new ActivityStore(supabase),
+        presence: new StaffPresence(supabase),
+      }
+    : null;
 
 const rootElement = document.getElementById("forecast-root");
-if (!rootElement)
-  throw new Error("Missing #forecast-root element in ailovebookingforecast/index.html");
+if (!rootElement) throw new Error("Missing #forecast-root element in ailovesystem/index.html");
 
 createRoot(rootElement).render(
   <StrictMode>

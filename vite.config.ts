@@ -43,31 +43,58 @@ function phpBackend(): Plugin {
 }
 
 /*
-  Serves the dashboard for its tab URLs (such as /admin/destinations) and the booking system for
-  its pages (such as /ailovebookingforecast/bookings/AL2612-00042) in npm run dev and npm run
-  preview. public/.htaccess does the same on Hostinger.
+  Serves the Web Admin dashboard for its tab URLs (such as /webadmin/destinations) and the AiLove
+  System for its pages (such as /ailovesystem/bookings/AL2612-00042) in npm run dev and npm run
+  preview. The old addresses /admin/ and /ailovebookingforecast/ forward to the new ones.
+  public/.htaccess does the same on Hostinger.
 */
 function adminTabPages(): Plugin {
-  const rewrite = (base: string) => (request: { url?: string }, _: unknown, next: () => void) => {
-    const adminPath = `${base}admin/`;
-    const forecastPath = `${base}ailovebookingforecast/`;
-    const path = request.url?.split("?")[0] ?? "";
-    /*
-      Matches a single extra path segment without a dot, so /admin/destinations matches and
-      /admin/src/main.tsx does not.
-    */
-    if (path.startsWith(adminPath) && /^[\w-]+\/?$/.test(path.slice(adminPath.length))) {
-      request.url = `${adminPath}index.html`;
-    }
-    /* Booking system pages can be several segments deep. Source files always contain a dot. */
-    if (
-      path.startsWith(forecastPath) &&
-      /^[\w-]+(\/[\w-]+)*\/?$/.test(path.slice(forecastPath.length))
-    ) {
-      request.url = `${forecastPath}index.html`;
-    }
-    next();
-  };
+  const rewrite =
+    (base: string) =>
+    (
+      request: { url?: string },
+      response: { statusCode: number; setHeader(name: string, value: string): void; end(): void },
+      next: () => void,
+    ) => {
+      const adminPath = `${base}webadmin/`;
+      const forecastPath = `${base}ailovesystem/`;
+      const [path = "", query] = (request.url ?? "").split("?");
+      /*
+        Old links. Only paths without a dot are forwarded, because the apps still load their
+        source files from admin/src and ailovebookingforecast/src.
+      */
+      for (const [oldFolder, newPath] of [
+        ["admin", adminPath],
+        ["ailovebookingforecast", forecastPath],
+      ] as const) {
+        const oldPath = `${base}${oldFolder}`;
+        const rest = path.slice(oldPath.length);
+        if (path.startsWith(oldPath) && (rest === "" || /^\/[\w/-]*$/.test(rest))) {
+          response.statusCode = 301;
+          response.setHeader(
+            "Location",
+            `${newPath}${rest.replace(/^\//, "")}${query ? `?${query}` : ""}`,
+          );
+          response.end();
+          return;
+        }
+      }
+      /*
+        Matches a single extra path segment without a dot, so /webadmin/destinations matches and
+        a source file does not.
+      */
+      if (path.startsWith(adminPath) && /^[\w-]+\/?$/.test(path.slice(adminPath.length))) {
+        request.url = `${adminPath}index.html`;
+      }
+      /* AiLove System pages can be several segments deep. Source files always contain a dot. */
+      if (
+        path.startsWith(forecastPath) &&
+        /^[\w-]+(\/[\w-]+)*\/?$/.test(path.slice(forecastPath.length))
+      ) {
+        request.url = `${forecastPath}index.html`;
+      }
+      next();
+    };
   return {
     name: "ailove:admin-tab-pages",
     configureServer(server) {
@@ -94,13 +121,13 @@ export default defineConfig({
   build: {
     rollupOptions: {
       /*
-        Three separate entry pages: the website, the dashboard at /admin/ and the booking system at
-        /ailovebookingforecast/. Visitors never download the dashboard or booking system code.
+        Three separate entry pages: the website, the Web Admin dashboard at /webadmin/ and the AiLove System at
+        /ailovesystem/. Visitors never download the dashboard or booking system code.
       */
       input: {
         site: fileURLToPath(new URL("./index.html", import.meta.url)),
-        admin: fileURLToPath(new URL("./admin/index.html", import.meta.url)),
-        forecast: fileURLToPath(new URL("./ailovebookingforecast/index.html", import.meta.url)),
+        admin: fileURLToPath(new URL("./webadmin/index.html", import.meta.url)),
+        forecast: fileURLToPath(new URL("./ailovesystem/index.html", import.meta.url)),
       },
     },
   },

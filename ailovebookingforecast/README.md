@@ -1,11 +1,12 @@
-# AiLove Booking Forecast
+# AiLove System (booking forecast)
 
 The booking management system: every website and walk-in booking in one place, with payments, a
 calendar, a forecast, and printable tour reports, sales reports and vouchers.
 
-- **Address:** `/ailovebookingforecast/` on the live site, or
-  `http://localhost:5173/ailovebookingforecast/` with `npm run dev`.
-- **Sign-in:** the same admin account as the website dashboard (`/admin/`).
+- **Address:** `/ailovesystem/` on the live site, or
+  `http://localhost:5173/ailovesystem/` with `npm run dev`. The old address
+  `/ailovebookingforecast/` forwards there.
+- **Sign-in:** the same admin account as the Web Admin dashboard (`/webadmin/`).
 - **Data:** stored in the same Supabase project as the dashboard.
 
 ## One-time setup
@@ -14,7 +15,7 @@ calendar, a forecast, and printable tour reports, sales reports and vouchers.
 2. In Supabase, open **SQL Editor → New query**, paste all of `backend/schema.sql` and click
    **Run**. It should finish with "Success. No rows returned". Running it again later is safe and
    keeps all data.
-3. Open `/ailovebookingforecast/` and sign in.
+3. Open `/ailovesystem/` and sign in.
 
 From then on, every booking sent from the website is saved here automatically, with a reference
 such as `AL2612-00042`. The guest sees the reference on the confirmation screen, and it is added
@@ -51,8 +52,53 @@ tour reports.
 - **Daily sales report:** money by **payment date**, the day it was received. You can also view it
   by week or month, with a breakdown by payment method.
 - **Voucher:** the customer's copy of the booking.
-- **Printing:** use the **Print** button. In the print dialog, choose "Save as PDF" to send the
-  report or voucher by email.
+
+## Management only
+
+The **Dashboard**, the **Daily sales report** and **Accounts** are grouped under **Management only**
+in the sidebar and need the 6-digit manager PIN. The PIN is asked every time the area is opened;
+moving between its pages stays unlocked, and leaving the area locks it again. To change the PIN,
+follow the steps at the top of `src/lib/managementPin.ts`.
+
+### Activity
+
+**Management only → Activity** shows managers (accounts with Web Admin dashboard + AiLove System access):
+
+- **Security alerts:** after 3 wrong manager PINs in a row, the PIN screen pauses for 30 seconds
+  and an alert names who tried. A red notice appears on every Management only page, and a badge on
+  Activity, until a manager marks it as reviewed.
+- **Who is online:** each staff member's status in the booking system and the website admin
+  dashboard, and which page they are on. Both apps report every minute; online means active in the
+  last 2 minutes.
+- **Change log:** every booking created or edited (website and walk-in), payments, cancellations,
+  website admin dashboard changes, account changes and security events, with who did it.
+
+The code is in `src/management/activity/`.
+
+### Staff accounts
+
+**Management only → Accounts** creates staff accounts with one of three kinds of access:
+
+- **AiLove System only:** bookings, calendar, forecast, reports and payments.
+- **Web Admin dashboard only:** edits the website (tour packages, prices, offers, destinations,
+  reviews). Cannot sign in to the AiLove System.
+- **Web Admin dashboard + AiLove System:** both apps. These people are managers: they can create
+  accounts, change access and see Activity.
+
+Accounts that existed before this choice was added keep both apps. Nobody can change their own
+access, and there is always at least one manager. The code is in
+`src/management/accounts/`.
+
+Managers create every staff account on the Accounts page; nobody needs to open Supabase for it.
+The page records an invitation for the email and then signs the person up. The database refuses
+any sign-up without an invitation, and gives an invited sign-in its access straight away. Two
+one-time settings in Supabase, under **Authentication → Sign In / Providers → User Signups**:
+
+- **Allow new users to sign up: on.** Needed for the Accounts page to create sign-ins. Strangers
+  still cannot sign up, because the database only accepts invited emails. (This also means users
+  added from Supabase's own **Add user** button are refused; use the Accounts page instead.)
+- **Confirm email: off**, unless you set up your own email sender (SMTP). Supabase's built-in
+  sender only delivers to a few addresses, so confirmation emails would fail.
 
 ## Payments
 

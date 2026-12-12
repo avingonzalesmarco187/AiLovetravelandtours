@@ -19,7 +19,7 @@ const NOT_SET_UP =
 const PAGE_SIZE = 1000;
 
 /* Turns a database error into a message the team can act on. */
-function _error(error: { code?: string; message?: string }): Error {
+export function storeError(error: { code?: string; message?: string }): Error {
   if (isNetworkFailure(error.message)) return describeSupabaseError(error);
   switch (error.code) {
     /* Messages from the booking functions are written for the team, so they are shown as is. */
@@ -66,7 +66,7 @@ export class BookingStore {
       .eq("booking_id", bookingId)
       .order("at", { ascending: false })
       .order("id", { ascending: false });
-    if (error) throw _error(error);
+    if (error) throw storeError(error);
     return (data ?? []).map(parseEvent);
   }
 
@@ -145,7 +145,7 @@ export class BookingStore {
 
   private async call(name: string, args: Record<string, unknown>): Promise<unknown> {
     const { data, error } = await this.supabase.rpc(name, args);
-    if (error) throw _error(error);
+    if (error) throw storeError(error);
     return data;
   }
 
@@ -158,7 +158,7 @@ export class BookingStore {
         .order(orderBy, { ascending: false })
         .order("id", { ascending: true })
         .range(from, from + PAGE_SIZE - 1);
-      if (error) throw _error(error);
+      if (error) throw storeError(error);
       rows.push(...(data ?? []));
       if (!data || data.length < PAGE_SIZE) return rows;
     }

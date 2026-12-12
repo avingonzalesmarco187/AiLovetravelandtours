@@ -5,6 +5,7 @@ import type { AdminUser } from "@admin/domain/AdminRepositories";
 import { assetUrl } from "@shared/lib/assetUrl";
 import { cx } from "@shared/lib/classnames";
 import { useAdminServices } from "@admin/AdminServicesContext";
+import { usePresenceHeartbeat } from "@shared/hooks/usePresenceHeartbeat";
 import { SMALL_BUTTON } from "./adminStyles";
 import { DestinationsPanel } from "./DestinationsPanel";
 import { OffersPanel } from "./OffersPanel";
@@ -28,8 +29,9 @@ export interface AdminDashboardProps {
 
 /* Main dashboard shown after sign-in: a header and one tab per editable section. */
 export function AdminDashboard({ admin }: AdminDashboardProps) {
-  const { auth } = useAdminServices();
+  const { auth, presence } = useAdminServices();
   const [activeTab, setActiveTab] = useAdminTab();
+  usePresenceHeartbeat(presence, "admin", TABS[activeTab].label);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -69,7 +71,7 @@ export function AdminDashboard({ admin }: AdminDashboardProps) {
               className="size-10 rounded-full"
             />
             <div>
-              <p className="font-serif text-lg leading-tight text-white">Admin dashboard</p>
+              <p className="font-serif text-lg leading-tight text-white">Web Admin dashboard</p>
               <p className="text-xs text-muted">{admin.email}</p>
             </div>
           </div>

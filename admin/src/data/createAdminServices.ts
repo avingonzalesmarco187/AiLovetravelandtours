@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AdminServices } from "@admin/domain/AdminRepositories";
+import { StaffPresence } from "@shared/data/supabase/StaffPresence";
 import { SupabaseAdminAuth } from "./SupabaseAdminAuth";
 import { SupabaseDestinationEditor } from "./SupabaseDestinationEditor";
 import { SupabaseImageStore } from "./SupabaseImageStore";
@@ -12,6 +13,7 @@ import { SupabaseTourPackageEditor } from "./SupabaseTourPackageEditor";
 export function createAdminServices(supabase: SupabaseClient): AdminServices {
   return {
     auth: new SupabaseAdminAuth(supabase),
+    presence: new StaffPresence(supabase),
     images: new SupabaseImageStore(supabase),
     tourPackages: new SupabaseTourPackageEditor(supabase),
     privateTourRates: new SupabasePrivateTourRateEditor(supabase),

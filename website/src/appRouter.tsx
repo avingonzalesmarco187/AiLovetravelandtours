@@ -13,13 +13,16 @@ import { TourPackagesPage } from "@website/pages/TourPackagesPage";
 export const appRouter = createBrowserRouter(
   [
     /*
-      The dashboard (admin/) and the booking system (ailovebookingforecast/) are separate pages and
-      do not use the website layout.
+      The Web Admin dashboard (webadmin/) and the AiLove System (ailovesystem/) are separate pages
+      and do not use the website layout. The old addresses /admin/ and /ailovebookingforecast/
+      forward to the new ones, so saved links keep working.
     */
+    { path: "/webadmin/*", element: <AdminRedirectPage /> },
     { path: "/admin/*", element: <AdminRedirectPage /> },
+    { path: "/ailovesystem/*", element: <AdminRedirectPage folder="ailovesystem" /> },
     {
       path: "/ailovebookingforecast/*",
-      element: <AdminRedirectPage folder="ailovebookingforecast" />,
+      element: <AdminRedirectPage folder="ailovesystem" />,
     },
     {
       element: <SiteLayout />,

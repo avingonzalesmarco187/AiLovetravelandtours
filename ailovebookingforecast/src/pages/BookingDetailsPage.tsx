@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { BackButton } from "@forecast/components/BackButton";
 import { PageHeader } from "@forecast/components/PageHeader";
 import { PaymentDialog } from "@forecast/components/PaymentDialog";
 import { ReasonDialog } from "@forecast/components/ReasonDialog";
@@ -126,6 +127,7 @@ export function BookingDetailsPage() {
 
   return (
     <>
+      <BackButton fallback={PATHS.bookings} />
       <PageHeader
         title={booking.customerName}
         description={

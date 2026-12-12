@@ -1,3 +1,4 @@
+import type { StaffPresence } from "@shared/data/supabase/StaffPresence";
 import type { Destination } from "@shared/domain/entities/Destination";
 import type { Offer } from "@shared/domain/entities/Offer";
 import type { PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
@@ -95,6 +96,8 @@ export interface ReviewScreenshotEditor {
 /* Everything the dashboard needs. Null when Supabase is not configured. */
 export interface AdminServices {
   auth: AdminAuth;
+  /* Reports that the admin is online, for the booking system's Management only → Activity page. */
+  presence?: StaffPresence;
   images: ImageStore;
   tourPackages: TourPackageEditor;
   privateTourRates: PrivateTourRateEditor;

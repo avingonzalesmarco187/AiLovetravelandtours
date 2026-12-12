@@ -42,7 +42,7 @@ export function LoginPage({ onSignedIn }: LoginPageProps) {
             alt=""
             className="mx-auto size-16 rounded-full"
           />
-          <h1 className="mt-4 font-serif text-3xl text-white">Booking system</h1>
+          <h1 className="mt-4 font-serif text-3xl text-white">AiLove System</h1>
           <p className="mt-2 text-sm text-muted">Sign in with your AiLove admin account.</p>
         </div>
         <label className="block">

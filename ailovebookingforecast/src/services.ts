@@ -1,14 +1,19 @@
 import { createContext, use } from "react";
-import type { SupabaseAdminAuth } from "@admin/data/SupabaseAdminAuth";
 import type { BookingStore } from "./data/BookingStore";
+import type { ForecastAuth } from "./data/ForecastAuth";
+import type { StaffPresence } from "@shared/data/supabase/StaffPresence";
+import type { AccountsStore } from "./management/accounts/AccountsStore";
+import type { ActivityStore } from "./management/activity/ActivityStore";
 
 /*
-  The booking system's connections to Supabase. Sign-in uses the same admin accounts as the
-  website dashboard (/admin/).
+  The AiLove System's connections to Supabase. Accounts with AiLove System access can sign in.
 */
 export interface ForecastServices {
-  auth: SupabaseAdminAuth;
+  auth: ForecastAuth;
   store: BookingStore;
+  accounts: AccountsStore;
+  activity: ActivityStore;
+  presence: StaffPresence;
 }
 
 export const ForecastServicesContext = createContext<ForecastServices | null>(null);

@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { BackButton } from "@forecast/components/BackButton";
 import { PageHeader } from "@forecast/components/PageHeader";
 import {
   INPUT,
@@ -133,6 +134,7 @@ export function BookingFormPage() {
 
   return (
     <form onSubmit={submit} noValidate>
+      <BackButton fallback={booking ? PATHS.booking(booking.reference) : PATHS.bookings} />
       <PageHeader
         title={booking ? `Edit ${booking.reference}` : "New walk-in booking"}
         description={
