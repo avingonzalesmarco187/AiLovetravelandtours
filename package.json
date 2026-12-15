@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "reviews:authorize": "node --env-file-if-exists=.env.local scripts/google-reviews/authorize.mjs",
-    "reviews:fetch": "node --env-file-if-exists=.env.local scripts/google-reviews/fetch.mjs"
+    "reviews:fetch": "node --env-file-if-exists=.env.local scripts/google-reviews/fetch.mjs",
+    "pin:set": "node scripts/set-management-pin.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

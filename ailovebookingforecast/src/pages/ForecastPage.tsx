@@ -23,7 +23,7 @@ const PERIODS: readonly Period[] = ["day", "week", "month"];
 
 /*
   Expected tours, passengers and revenue from saved bookings, by day, week or month. Updates
-  whenever a booking is added, edited, cancelled or completed. Cancelled bookings are left out.
+  whenever a booking is added, edited, cancelled or completed. Cancelled bookings are excluded.
 */
 export function ForecastPage() {
   const { bookings, today } = useBookingData();

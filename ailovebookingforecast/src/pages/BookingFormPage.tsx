@@ -47,7 +47,7 @@ function FieldError({ message }: { message?: string }) {
   ) : null;
 }
 
-/* New walk-in booking, or editing any booking (website or walk-in). */
+/* Form for a new walk-in booking, or for editing any booking from the website or walk-in. */
 export function BookingFormPage() {
   const { reference } = useParams();
   const booking = useBooking(reference);
@@ -63,7 +63,7 @@ export function BookingFormPage() {
   const [errors, setErrors] = useState<DraftErrors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  /* One key per form: a double click or a retry never creates two walk-in bookings. */
+  /* One key per form, so a double click or a retry never creates two walk-in bookings. */
   const [clientKey] = useState(() => crypto.randomUUID());
 
   useEffect(() => {

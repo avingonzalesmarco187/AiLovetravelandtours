@@ -35,7 +35,7 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
             element: <Layout email={email} onSignOut={onSignOut} />,
             children: [
               { index: true, element: <CalendarPage /> },
-              /* Old address of the calendar. */
+              /* Previous address of the calendar. */
               { path: "calendar", element: <OldCalendarAddress /> },
               { path: "forecast", element: <ForecastPage /> },
               { path: "bookings", element: <BookingsPage /> },
@@ -54,7 +54,7 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
                   { path: "activity", element: <ActivityPage /> },
                 ],
               },
-              /* Old address of the sales report. */
+              /* Previous address of the sales report. */
               { path: "reports/sales", element: <Navigate to={PATHS.salesReport} replace /> },
               { path: "*", element: <Navigate to={PATHS.home} replace /> },
             ],
@@ -71,8 +71,8 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
   );
 }
 
-/* Shows the sign-in screen or the booking system, depending on whether an admin is signed in. */
-/* Forwards /calendar to the app's own address, keeping the chosen view and date. */
+/* Shows the sign-in screen or the app, depending on whether a staff member is signed in. */
+/* Redirects /calendar to the app's root address, keeping the selected view and date. */
 function OldCalendarAddress() {
   const { search } = useLocation();
   return <Navigate to={{ pathname: PATHS.calendar, search }} replace />;
@@ -130,7 +130,15 @@ export function ForecastApp() {
         </main>
       );
     case "signed-out":
-      return <LoginPage onSignedIn={(email) => setSession({ status: "signed-in", email })} />;
+      return (
+        <LoginPage
+          onSignedIn={(email) => {
+            /* Every sign-in starts on the booking calendar for the current month. */
+            window.history.replaceState(null, "", `${appBasename(import.meta.env.BASE_URL)}/`);
+            setSession({ status: "signed-in", email });
+          }}
+        />
+      );
     case "signed-in":
       return <SignedInApp email={session.email} onSignOut={signOut} />;
   }

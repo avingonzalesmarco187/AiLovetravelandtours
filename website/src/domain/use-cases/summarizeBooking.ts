@@ -42,7 +42,7 @@ function _describeGuest({ name, age, gender, nationality }: GuestDetails): strin
   return details.length > 0 ? `${name.trim()} — ${details.join(", ")}` : name.trim();
 }
 
-/* Adds the booking reference, such as [AL2612-00042], when the booking system saved the booking. */
+/* Adds the booking reference, such as [AL2612-00042], when the AiLove System saved the booking. */
 export function bookingSubject(
   { tours, guestCount }: BookingRequest,
   reference: string | null = null,

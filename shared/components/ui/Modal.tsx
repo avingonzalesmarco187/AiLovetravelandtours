@@ -11,6 +11,8 @@ export interface ModalProps {
   children: ReactNode;
   /* Hides the gold header but keeps the title for screen readers (used on the success view). */
   hideHeader?: boolean;
+  /* A much wider window, used for viewing photos and documents. */
+  wide?: boolean;
 }
 
 /*
@@ -25,6 +27,7 @@ export function Modal({
   subtitle,
   children,
   hideHeader = false,
+  wide = false,
 }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -64,7 +67,8 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cx(
-          "relative flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-gold/40 bg-linear-170 from-[#1c1810] to-[#0f0d09] to-60% shadow-[0_40px_100px_rgb(0_0_0/0.7)] transition-[translate,scale] duration-500 ease-luxe outline-none",
+          "relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-3xl border border-gold/40 bg-linear-170 from-[#1c1810] to-[#0f0d09] to-60% shadow-[0_40px_100px_rgb(0_0_0/0.7)] transition-[translate,scale] duration-500 ease-luxe outline-none",
+          wide ? "max-w-6xl" : "max-w-2xl",
           isOpen
             ? "translate-y-0 scale-100 starting:translate-y-10 starting:scale-95"
             : "translate-y-10 scale-95",

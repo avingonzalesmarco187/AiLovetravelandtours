@@ -14,9 +14,8 @@ import type {
 import { PAYMENT_METHODS } from "@forecast/domain/types";
 
 /*
-  Converts database rows into the app's types. Rows are checked field by field, so an unexpected
-  value becomes a safe default instead of breaking a screen. Has no side effects, so it can be unit
-  tested.
+  Converts database rows into the app's types. Each field is checked, so an unexpected value falls
+  back to a default instead of breaking a screen. Pure functions, so they can be unit tested.
 */
 
 type Row = Record<string, unknown>;
@@ -37,8 +36,11 @@ function _textOrNull(value: unknown): string | null {
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-/* PostgREST returns numeric columns as numbers, but strings are accepted too. */
-/* Calendar dates as YYYY-MM-DD, also when a timestamp such as 2026-12-06T00:00:00Z arrives. */
+/* PostgREST returns numeric columns as numbers, but strings are accepted as well. */
+/*
+  Calendar dates as YYYY-MM-DD, including when a full timestamp such as 2026-12-06T00:00:00Z comes
+  back.
+*/
 function _date(value: unknown): string {
   const text = _text(value);
   return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : "";

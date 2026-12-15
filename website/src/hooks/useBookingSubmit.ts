@@ -11,8 +11,8 @@ interface UseBookingSubmitResult {
 }
 
 /*
-  Submits a booking and tracks the idle, loading, success and error states. Retries after an error
-  reuse the same submission key, so the booking system never saves the booking twice.
+  Submits a booking and tracks the idle, loading, success and error states. Retries reuse the same
+  submission key, so the AiLove System never saves the booking twice.
 */
 export function useBookingSubmit(): UseBookingSubmitResult {
   const { bookings } = useRepositories();

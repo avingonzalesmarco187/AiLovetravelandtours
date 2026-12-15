@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 /*
-  Whether the Management only area is unlocked right now. The PIN screen sets it, and the sidebar
-  reads it to show an open or closed padlock. It is kept in memory only, so it is always locked
-  after leaving the management area or reloading the page.
+  Whether the Management only area is currently unlocked. The PIN screen sets it and the sidebar
+  reads it to show an open or closed padlock. It is held in memory only, so the area is locked again
+  after leaving it or reloading the page.
 */
 let unlocked = false;
 const listeners = new Set<() => void>();

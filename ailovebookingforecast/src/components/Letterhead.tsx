@@ -4,11 +4,11 @@ import { assetUrl } from "@shared/lib/assetUrl";
 
 export interface LetterheadProps {
   title: string;
-  /* Lines under the title, such as the tour date and when the report was generated. */
+  /* Lines under the title, such as the tour date and the time the report was generated. */
   children?: ReactNode;
 }
 
-/* Business name, logo and contact details at the top of every printed page. */
+/* Business name, logo and contact details printed at the top of every page. */
 export function Letterhead({ title, children }: LetterheadProps) {
   return (
     <header className="mb-5 flex flex-wrap items-start gap-4 border-b-2 border-zinc-900 pb-4">

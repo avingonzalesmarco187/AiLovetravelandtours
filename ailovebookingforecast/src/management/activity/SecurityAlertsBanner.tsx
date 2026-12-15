@@ -6,12 +6,12 @@ import { useServices } from "@forecast/services";
 import type { SecurityAlert } from "./activity";
 import { setOpenAlertCount } from "./alertsState";
 
-/* How often the open alerts are checked while the management area is open. */
+/* How often open alerts are checked while the management area is open. */
 const REFRESH_MS = 60_000;
 
 /*
-  Red notice at the top of every Management only page while a security alert is waiting to be
-  reviewed, naming who entered the wrong PIN. Hidden for accounts that cannot review alerts.
+  Red notice at the top of every Management only page while a security alert is waiting for review,
+  naming the person who entered the wrong PIN. Hidden for accounts that can't review alerts.
 */
 export function SecurityAlertsBanner() {
   const { activity } = useServices();
@@ -24,7 +24,7 @@ export function SecurityAlertsBanner() {
         .alerts(true)
         .then((open) => isCurrent && setAlerts(open))
         .catch(() => {
-          /* Booking staff cannot read alerts, and before setup the function is missing. */
+          /* Booking staff can't read alerts, and the function doesn't exist before setup. */
           if (isCurrent) setAlerts([]);
           setOpenAlertCount(0);
         });

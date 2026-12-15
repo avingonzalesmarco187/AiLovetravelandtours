@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import type { PresenceApp, StaffPresence } from "@shared/data/supabase/StaffPresence";
 
-/* How often the app reports that the staff member is still here. */
+/* How often the app reports that the staff member is still active. */
 const HEARTBEAT_MS = 60_000;
 
 /*
-  Sends a heartbeat while this component is shown: right away, every minute, when the page
-  changes and when the browser tab comes back into view. Leaving (signing out) clears it.
+  Sends a heartbeat while this component is mounted. It fires immediately, every minute, on page
+  changes and when the browser tab regains focus. Signing out clears it.
 */
 export function usePresenceHeartbeat(
   presence: StaffPresence | undefined,

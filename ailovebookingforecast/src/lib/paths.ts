@@ -1,26 +1,26 @@
 /*
-  Addresses inside the booking system. The app is served from /ailovesystem/ on
-  Hostinger (and /AiLovetravelandtours/ailovesystem/ on GitHub Pages). This module has no
-  browser dependencies so it can be unit tested.
+  Routes inside the AiLove System. The app is served from /ailovesystem/ on Hostinger and from
+  /AiLovetravelandtours/ailovesystem/ on GitHub Pages. No browser dependencies, so it can be unit
+  tested.
 */
 
 export const APP_FOLDER = "ailovesystem";
 
 /*
-  Query parameter the website uses to hand over deep links on GitHub Pages. Must match
-  REDIRECT_PARAM in website/src/pages/AdminRedirectPage.tsx.
+  Query parameter the website uses to pass deep links on GitHub Pages. Must match REDIRECT_PARAM in
+  website/src/pages/AdminRedirectPage.tsx.
 */
 export const REDIRECT_PARAM = "page";
 
-/* Router basename: /ailovesystem on Hostinger. */
+/* Router basename, /ailovesystem on Hostinger. */
 export function appBasename(baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, "")}/${APP_FOLDER}`;
 }
 
 export const PATHS = {
   /*
-    First page after signing in: the calendar, at the app's own address (/ailovesystem/). The
-    dashboard is in the PIN-protected management area.
+    Landing page after sign-in, the calendar at the app's root (/ailovesystem/). The dashboard lives
+    in the PIN-protected management area.
   */
   home: "/",
   calendar: "/",

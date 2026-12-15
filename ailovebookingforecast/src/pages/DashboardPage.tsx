@@ -26,7 +26,7 @@ import {
 import { formatMoney, formatMoneyShort } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
 
-/* Today at a glance: headline numbers, the coming week, recent activity and trends. */
+/* Overview of today, with headline figures, the coming week, recent activity and trends. */
 export function DashboardPage() {
   const { bookings, payments, today } = useBookingData();
   const stats = dashboardStats(bookings, payments, today);

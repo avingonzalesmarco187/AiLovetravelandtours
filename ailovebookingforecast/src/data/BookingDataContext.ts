@@ -2,18 +2,18 @@ import { createContext, use } from "react";
 import type { Booking, Payment } from "@forecast/domain/types";
 
 /*
-  Every booking and payment, loaded once and shared by all screens, so the dashboard, calendar and
-  reports always show the same data. Reloads automatically when anything changes.
+  Loads every booking and payment once and shares them with all screens, so the dashboard, calendar
+  and reports always work from the same data. Reloads automatically when something changes.
 */
 export interface BookingData {
   bookings: Booking[];
   payments: Payment[];
   status: "loading" | "ready" | "error";
   error: Error | null;
-  /* True while fresh data is loading in the background. */
+  /* True while fresh data loads in the background. */
   isRefreshing: boolean;
   lastLoadedAt: Date | null;
-  /* Today's date in the Philippines. Updates at midnight. */
+  /* Today's date in the Philippines. Rolls over at midnight. */
   today: string;
   reload: () => Promise<void>;
 }

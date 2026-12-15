@@ -1,7 +1,7 @@
 /*
-  Padlock animations for LockAnimations.tsx.
-  Unlock: the shackle lifts and swings open, the body gives a small wiggle and a glow ring fades out.
-  Lock: the shackle drops back in and the body settles with a short thud.
+  Padlock animations for LockAnimations.tsx. On unlock the shackle lifts and swings open, the body
+  wiggles slightly and a glow ring fades out. On lock the shackle drops back in and the body settles
+  with a short bounce.
 */
 
 .lock-anim {
@@ -24,7 +24,7 @@
   opacity: 0;
 }
 
-/* Resting poses, used on first render and when motion is reduced. */
+/* Resting positions, used on the first render and when reduced motion is on. */
 .lock-anim[data-state="locked"] .lock-anim__shackle {
   transform: none;
 }
@@ -33,7 +33,7 @@
   transform: translateY(-2.5px) rotate(-32deg);
 }
 
-/* Played each time the state changes. */
+/* Plays each time the lock state changes. */
 .lock-anim[data-animate="true"][data-state="unlocked"] .lock-anim__shackle {
   animation: lock-anim-open 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }

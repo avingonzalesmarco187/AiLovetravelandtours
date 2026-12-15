@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 /*
-  Number of security alerts no manager has reviewed yet. Shown as a badge on Activity in the
-  sidebar. Kept in memory; it is refreshed whenever the management area loads the alerts.
+  Number of security alerts no manager has reviewed yet, shown as a badge next to Activity in the
+  sidebar. Held in memory and refreshed whenever the management area loads the alerts.
 */
 let openAlerts = 0;
 const listeners = new Set<() => void>();

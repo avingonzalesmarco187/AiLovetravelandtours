@@ -1,7 +1,7 @@
 /*
-  Booking records as the booking_overview view returns them. Every total, balance and status here is
+  Booking records as returned by the booking_overview view. Every total, balance and status here is
   calculated by the database (ailovebookingforecast/backend/schema.sql), so all screens and reports
-  show the same numbers.
+  agree.
 */
 
 export type BookingSource = "website" | "walk_in";
@@ -14,7 +14,7 @@ export type PaymentStatus = "paid" | "partial" | "unpaid";
 /* The combined status that decides the colour shown everywhere. */
 export type DisplayStatus = PaymentStatus | "completed_paid" | "completed_unpaid" | "cancelled";
 
-/* Payments are recorded by hand for now. Online payments can be added later. */
+/* Payments are recorded manually for now. Online payments can be added later. */
 export const PAYMENT_METHODS = ["Cash", "GCash", "Bank transfer", "Card"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
@@ -31,7 +31,7 @@ export interface TourLine {
   pax: number;
   pricing: Pricing;
   priceSource: PriceSource;
-  /* Null while the price still has to be quoted. */
+  /* Null while the price still needs to be quoted. */
   unitPrice: number | null;
   lineTotal: number | null;
 }
@@ -60,7 +60,7 @@ export interface Booking {
   pickupLocation: string;
   specialRequests: string;
   remarks: string;
-  /* Other answers from the website form, such as food allergy and emergency contact. */
+  /* Other answers from the website form, such as food allergies and an emergency contact. */
   details: Record<string, unknown>;
   tourStatus: TourStatus;
   completedAt: string | null;
@@ -74,7 +74,7 @@ export interface Booking {
   adjustments: Adjustment[];
   firstTourDate: string | null;
   lastTourDate: string | null;
-  /* Largest passenger count of its tours. */
+  /* Largest passenger count across its tours. */
   pax: number;
   needsQuote: boolean;
   toursTotal: number;
@@ -114,7 +114,7 @@ export interface BookingEvent {
   details: Record<string, unknown>;
 }
 
-/* One tour of one booking, for schedules, calendars and the daily tour report. */
+/* One tour of a booking, used in schedules, the calendar and the daily tour report. */
 export interface ScheduledTour {
   booking: Booking;
   tour: TourLine;

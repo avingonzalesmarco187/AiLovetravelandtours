@@ -14,14 +14,13 @@ export interface PaymentDialogProps {
 }
 
 /*
-  Records a payment received (or a refund given) for one booking. Each one is saved as its own
-  transaction with its date, method and reference. The database rejects amounts above the balance
-  and the same payment entered twice.
+  Records a payment or refund for a booking. Each one is saved as a separate transaction with its
+  date, method and reference. The database rejects amounts above the balance and duplicate entries.
 */
 export function PaymentDialog({ booking, kind, onClose }: PaymentDialogProps) {
   const { store } = useServices();
   const { today, reload } = useBookingData();
-  /* One key per dialog: a double click or a retry can never save the payment twice. */
+  /* One key per dialog, so a double click or a retry can't save the same payment twice. */
   const [clientKey] = useState(() => crypto.randomUUID());
   const [paidOn, setPaidOn] = useState(today);
   const [amount, setAmount] = useState("");

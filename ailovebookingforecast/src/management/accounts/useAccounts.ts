@@ -1,7 +1,7 @@
 import { useServices } from "@forecast/services";
 import type { AccountsStore } from "./AccountsStore";
 
-/* The Accounts pages' connection to Supabase. */
+/* Data access for the Accounts page. */
 export function useAccounts(): { store: AccountsStore } {
   return { store: useServices().accounts };
 }

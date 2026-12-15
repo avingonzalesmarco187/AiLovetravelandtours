@@ -75,6 +75,22 @@ follow the steps at the top of `src/lib/managementPin.ts`.
 
 The code is in `src/management/activity/`.
 
+### Import file
+
+Each booking page has an **Import file** section. **+ Import file** attaches a **guest ID**, a
+**payment receipt**, an **incidental receipt** or another document, in one of two ways:
+
+- **📁 Import file:** a photo or PDF already on the computer or phone.
+- **📷 Camera:** takes a photo with the phone or tablet camera.
+
+Photos are reduced to at most 2000 pixels
+before upload. Files are kept in a private Supabase bucket: only AiLove System accounts can open
+them, through links that expire after 10 minutes. Removing a document asks for a reason, deletes the
+file and keeps a record in the booking history.
+
+Set up once: run `backend/importfile.sql` in the Supabase SQL Editor, **after** `backend/schema.sql`.
+The code is in `src/importfile/`.
+
 ### Staff accounts
 
 **Management only → Accounts** creates staff accounts with one of three kinds of access:

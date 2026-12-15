@@ -5,8 +5,9 @@ import { PATHS } from "@forecast/lib/paths";
 import { cx } from "@shared/lib/classnames";
 
 /*
-  One tour of one booking as a compact, coloured row. Used by schedules and the calendar. With
-  asLink false it is plain text, for use inside a larger clickable area such as a calendar day.
+  One tour of a booking as a compact coloured row, used in schedules and the calendar. With asLink
+  set to false it renders as plain text, for use inside a larger clickable area such as a calendar
+  day.
 */
 export function TourSummary({
   entry,

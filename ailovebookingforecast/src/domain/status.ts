@@ -1,12 +1,17 @@
 import type { Booking, DisplayStatus, PaymentStatus, TourStatus } from "./types";
 
 /*
-  The booking colours used in every list, calendar, dashboard and report:
-    Green  = fully paid             Yellow = partial payment      Red = unpaid
-    Gold   = completed and paid     Pink   = completed, balance still due
-    Grey   = cancelled
-  The database decides the status (booking_overview.display_status). This file only decides how
-  each status looks. Colour is never used alone: every badge also shows its label.
+  Booking colours used in every list, calendar, dashboard and report.
+
+    Green   fully paid
+    Yellow  partial payment
+    Red     unpaid
+    Gold    completed and paid
+    Pink    completed with a balance due
+    Grey    cancelled
+
+  The database decides the status (booking_overview.display_status). This file only controls how
+  each status looks. Colour is never used on its own, because every badge also shows its label.
 */
 export interface StatusStyle {
   label: string;
@@ -17,7 +22,7 @@ export interface StatusStyle {
   badge: string;
   /* Left border of calendar entries and table rows. */
   accent: string;
-  /* Badge on white paper (reports and vouchers). */
+  /* Badge on white paper, for reports and vouchers. */
   paperBadge: string;
 }
 
@@ -72,7 +77,7 @@ export const STATUS_STYLES: Record<DisplayStatus, StatusStyle> = {
   },
 };
 
-/* Order used by legends and filters. */
+/* Order used in legends and filters. */
 export const DISPLAY_STATUSES: readonly DisplayStatus[] = [
   "paid",
   "partial",
@@ -95,8 +100,8 @@ export const TOUR_STATUS_LABELS: Record<TourStatus, string> = {
 };
 
 /*
-  Same rule as the database view, for previews before a booking is saved. Kept identical to
-  booking_overview.display_status; status.test.ts checks every combination.
+  Same rule as the database view, used for previews before a booking is saved. It must stay
+  identical to booking_overview.display_status, and status.test.ts covers every combination.
 */
 export function combineStatus(tourStatus: TourStatus, paymentStatus: PaymentStatus): DisplayStatus {
   if (tourStatus === "cancelled") return "cancelled";

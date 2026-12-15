@@ -22,6 +22,7 @@ import { formatDate, formatDateTime } from "@forecast/lib/dates";
 import { formatMoney } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
 import { useServices } from "@forecast/services";
+import { DocumentsPanel } from "@forecast/importfile/DocumentsPanel";
 import { toError } from "@shared/types/asyncState";
 
 type Dialog =
@@ -37,7 +38,7 @@ const KIND_LABELS: Record<Payment["kind"], string> = {
   refund: "Refund",
 };
 
-/* Describes the details stored with a history entry, such as the fields that were changed. */
+/* Describes the details stored with a history entry, such as which fields changed. */
 function _describe(event: BookingEvent): string {
   const details = event.details;
   const parts: string[] = [];
@@ -58,11 +59,16 @@ function _describe(event: BookingEvent): string {
       `${formatMoney(details.amount)}${typeof details.method === "string" ? ` by ${details.method}` : ""}${typeof details.paid_on === "string" ? ` on ${formatDate(details.paid_on)}` : ""}`,
     );
   }
+  if (typeof details.document === "string") {
+    parts.push(
+      `${details.document}${typeof details.guest === "string" && details.guest ? ` · ${details.guest}` : ""}${typeof details.note === "string" && details.note ? ` · ${details.note}` : ""}`,
+    );
+  }
   if (typeof details.reason === "string" && details.reason) parts.push(`Reason: ${details.reason}`);
   return parts.join(" · ");
 }
 
-/* Everything about one booking, with every action the team needs. */
+/* Booking details page, with every action staff need for a booking. */
 export function BookingDetailsPage() {
   const { reference } = useParams();
   const booking = useBooking(reference);
@@ -386,6 +392,8 @@ export function BookingDetailsPage() {
               </table>
             )}
           </section>
+
+          <DocumentsPanel booking={booking} />
 
           <section className={PANEL}>
             <h2 className={`${PANEL_TITLE} mb-3`}>Booking history</h2>

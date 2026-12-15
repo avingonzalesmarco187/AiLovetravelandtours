@@ -4,12 +4,12 @@ import { cx } from "@shared/lib/classnames";
 
 export interface StatusBadgeProps {
   status: DisplayStatus;
-  /* Light version for reports and vouchers. */
+  /* Light variant for reports and vouchers. */
   onPaper?: boolean;
   className?: string;
 }
 
-/* Coloured status label. The text always names the status, so colour is never the only cue. */
+/* Status badge. The label always names the status, so colour is never the only indicator. */
 export function StatusBadge({ status, onPaper = false, className }: StatusBadgeProps) {
   const style = STATUS_STYLES[status];
   return (
@@ -26,7 +26,7 @@ export function StatusBadge({ status, onPaper = false, className }: StatusBadgeP
   );
 }
 
-/* Explains the colours. Shown on the dashboard, calendar and booking list. */
+/* Colour key, shown on the dashboard, the calendar and the bookings list. */
 export function StatusLegend({ className }: { className?: string }) {
   return (
     <ul className={cx("flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-parchment", className)}>

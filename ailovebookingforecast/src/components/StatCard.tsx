@@ -6,12 +6,12 @@ export interface StatCardProps {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
-  /* Coloured dot that links the card to a booking status. */
+  /* Coloured dot that ties the card to a booking status. */
   dotClass?: string;
   to?: string;
 }
 
-/* One headline number on the dashboard. */
+/* A single headline figure on the dashboard. */
 export function StatCard({ label, value, hint, dotClass, to }: StatCardProps) {
   const body = (
     <>

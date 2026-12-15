@@ -5,9 +5,9 @@ import type { Booking, Payment } from "@forecast/domain/types";
 import { useServices } from "@forecast/services";
 import { toError } from "@shared/types/asyncState";
 
-/* Checks for changes this often even when live updates are unavailable. */
+/* Fallback refresh interval for when live updates aren't available. */
 const POLL_MS = 60_000;
-/* Groups several changes that arrive together into one reload. */
+/* Groups changes that arrive together into a single reload. */
 const CHANGE_DELAY_MS = 600;
 
 export function BookingDataProvider({ children }: { children: ReactNode }) {
@@ -29,7 +29,7 @@ export function BookingDataProvider({ children }: { children: ReactNode }) {
         store.loadBookings(),
         store.loadPayments(),
       ]);
-      /* Ignores an older load that finishes after a newer one. */
+      /* Discards an older load that finishes after a newer one. */
       if (thisLoad !== loadCount.current) return;
       setBookings(nextBookings);
       setPayments(nextPayments);
@@ -46,7 +46,7 @@ export function BookingDataProvider({ children }: { children: ReactNode }) {
   }, [store]);
 
   useEffect(() => {
-    /* The first load starts right after the first render. */
+    /* The first load runs right after the first render. */
     const firstLoad = setTimeout(() => void reload(), 0);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const onChange = () => {

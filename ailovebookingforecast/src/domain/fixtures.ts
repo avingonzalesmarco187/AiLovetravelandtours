@@ -1,7 +1,7 @@
 import { parseBooking, parsePayment } from "@forecast/data/rows";
 import type { Booking, Payment } from "./types";
 
-/* Test data in the shape the database returns. Only used by the tests. */
+/* Sample data in the shape the database returns. Used only by the tests. */
 export function booking(overrides: Record<string, unknown> = {}): Booking {
   return parseBooking({
     id: "b1",

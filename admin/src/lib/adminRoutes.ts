@@ -1,6 +1,6 @@
 /*
   One URL per dashboard tab, for example /webadmin/tour-packages. This module has no browser
-  dependencies so it can be unit tested. useAdminTab connects it to the address bar.
+  dependencies, so it can be unit tested. useAdminTab connects it to the address bar.
 */
 
 export const ADMIN_TABS = [
@@ -31,7 +31,7 @@ function _loose(text: string): string {
     .replace(/s$/, "");
 }
 
-/* The tab the URL points to. Null for plain /webadmin/ or an unknown tab name. */
+/* The tab named in the URL, or null for plain /webadmin/ or an unknown tab. */
 export function tabFromPath(pathname: string, basePath: string): AdminTab | null {
   const lowerPath = pathname.toLowerCase();
   const lowerBase = basePath.toLowerCase();

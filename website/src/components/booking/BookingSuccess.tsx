@@ -2,7 +2,9 @@ import { SITE_INFO } from "@website/data/content/siteInfo";
 import { AppButton } from "@shared/components/ui/AppButton";
 
 export interface BookingSuccessProps {
-  /* Booking reference from the booking system, such as AL2612-00042. Null when not available. */
+  /*
+    Booking reference from the AiLove System, such as AL2612-00042. Null when it isn't available.
+  */
   reference: string | null;
   onBackToPackages: () => void;
 }

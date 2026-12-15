@@ -1,13 +1,12 @@
 /*
-  PIN for the Management only area (Dashboard and Daily sales report). Only a SHA-256 hash of "ailove-sales:" + PIN is kept here, so the
-  PIN itself is not written in the code. The starting PIN is 000000.
+  Manager PIN for the Management only area. Only a SHA-256 hash of ailove-sales: plus the PIN is
+  stored here, so the PIN never appears in the code.
 
-  To change the PIN, run this in a terminal (replace 123456 with the new PIN) and paste the result
-  into MANAGEMENT_PIN_HASH:
-    node -e "console.log(require('crypto').createHash('sha256').update('ailove-sales:123456').digest('hex'))"
+  To change it, run npm run pin:set. The script asks for the new PIN and updates
+  MANAGEMENT_PIN_HASH.
 
-  This is a screen lock for people who can already sign in. It keeps the dashboard and sales
-  figures off the screen for staff without the PIN; it is not a replacement for the admin login.
+  This is a screen lock for people who are already signed in. It keeps the dashboard and sales
+  figures away from staff without the PIN, but it doesn't replace the sign-in itself.
 */
 export const MANAGEMENT_PIN_HASH =
   "97e36fc93d93d0a128e1ce2b4844b7765bc7317f5ae557fcd8b7562dd7cb3cbb";

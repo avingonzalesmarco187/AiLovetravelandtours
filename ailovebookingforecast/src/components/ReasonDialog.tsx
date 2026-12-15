@@ -12,7 +12,7 @@ export interface ReasonDialogProps {
   onClose: () => void;
 }
 
-/* Asks why before an action that must be explained, such as cancelling a booking. */
+/* Asks for a reason before an action that needs one, such as cancelling a booking. */
 export function ReasonDialog({
   title,
   subtitle,

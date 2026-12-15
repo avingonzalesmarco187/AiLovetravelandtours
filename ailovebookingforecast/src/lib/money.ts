@@ -1,7 +1,7 @@
 /*
-  Peso amounts. The database stores amounts with 2 decimals and does the booking calculations. These
-  helpers only add up rows for summaries and format numbers for display, rounding to whole centavos
-  so floating point never shows ₱0.30000000000000004.
+  Peso amounts. The database stores amounts with 2 decimals and handles the booking calculations.
+  These helpers only total rows for summaries and format numbers for display, rounding to whole
+  centavos to avoid floating-point noise.
 */
 
 export function roundCentavos(amount: number): number {
@@ -19,14 +19,14 @@ const PESO = new Intl.NumberFormat("en-PH", {
 
 const PESO_WHOLE = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 });
 
-/* ₱1,234.50, or −₱100.00 for negative amounts. */
+/* Formats as ₱1,234.50, or −₱100.00 for negative amounts. */
 export function formatMoney(amount: number): string {
   const rounded = roundCentavos(amount);
   const text = `₱${PESO.format(Math.abs(rounded))}`;
   return rounded < 0 ? `−${text}` : text;
 }
 
-/* ₱12,346 for chart axes and compact cards. */
+/* Formats as ₱12,346, for chart axes and compact cards. */
 export function formatMoneyShort(amount: number): string {
   const rounded = Math.round(amount);
   const text = `₱${PESO_WHOLE.format(Math.abs(rounded))}`;
@@ -34,8 +34,8 @@ export function formatMoneyShort(amount: number): string {
 }
 
 /*
-  Parses an amount typed into a form: digits with up to 2 decimals, commas and a leading ₱
-  allowed. Returns null when it is not a valid amount.
+  Parses an amount typed into a form. Accepts digits with up to 2 decimals, commas and a leading ₱.
+  Returns null for anything else.
 */
 export function parseAmount(text: string): number | null {
   const cleaned = text.replace(/[₱,\s]/g, "");

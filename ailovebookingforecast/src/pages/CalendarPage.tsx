@@ -27,10 +27,10 @@ import { cx } from "@shared/lib/classnames";
 
 type View = "day" | "week" | "month";
 const VIEWS: readonly View[] = ["day", "week", "month"];
-/* Compact guest table on the left of each booking in the day view. */
+/* Compact guest table shown to the left of each booking in the day view. */
 const GUEST_TABLE =
   "w-full border-collapse text-left text-xs [&_td]:border-b [&_td]:border-white/6 [&_td]:px-2 [&_td]:py-1.5 [&_th]:border-b [&_th]:border-gold/20 [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-[10px] [&_th]:font-semibold [&_th]:tracking-wider [&_th]:text-muted [&_th]:uppercase";
-/* Entries shown in a month cell before "+ more". */
+/* Number of entries shown in a month cell before the + more link. */
 const MONTH_CELL_LIMIT = 3;
 
 function _active(entries: readonly ScheduledTour[]): ScheduledTour[] {
@@ -42,8 +42,8 @@ function _pax(entries: readonly ScheduledTour[]): number {
 }
 
 /*
-  Every tour by tour date, past, present and future. Cancelled bookings are shown struck through
-  and are never counted in the passenger totals.
+  Every tour by tour date, past and upcoming. Cancelled bookings are shown struck through and never
+  counted in passenger totals.
 */
 export function CalendarPage() {
   const { bookings, today } = useBookingData();
@@ -65,7 +65,10 @@ export function CalendarPage() {
           : addMonths(anchor, direction),
     );
 
-  /* Jump from the month and year picker. Today's month goes back to today itself. */
+  /*
+    Handles a selection from the month and year picker. Choosing the current month goes back to
+    today.
+  */
   const jumpTo = (year: number, month: number) => {
     const monthStart = `${year}-${String(month).padStart(2, "0")}-01`;
     if (monthStart === startOfMonth(today)) return go(view, today);

@@ -14,8 +14,8 @@ import type { CreateResult } from "./AccountsStore";
 import { useAccounts } from "./useAccounts";
 
 /*
-  Creates a staff account with a starting password the manager chooses and gives to the person.
-  The password goes straight to Supabase; it is never stored or shown anywhere else.
+  Creates a staff account with a starting password chosen by the manager. The password goes straight
+  to Supabase and isn't stored or shown anywhere else.
 */
 export function CreateAccountDialog({
   initialAccess,

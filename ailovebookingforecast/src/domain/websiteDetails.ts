@@ -1,7 +1,7 @@
 /*
-  Extra answers from the website booking form, stored in bookings.details. Turned into labelled
-  lines for the booking page and reports. Unknown keys are ignored, so a later change to the
-  website form can never break these screens.
+  Extra answers from the website booking form, stored in bookings.details and turned into labelled
+  lines for the booking page and reports. Unknown keys are ignored, so future changes to the website
+  form won't break these screens.
 */
 const LABELS: [key: string, label: string][] = [
   ["foodAllergy", "Food allergy"],
@@ -19,7 +19,7 @@ function _text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-/* Filled-in answers only, as [label, value] pairs. */
+/* Answered fields only, as [label, value] pairs. */
 export function websiteDetails(details: Record<string, unknown>): [string, string][] {
   return LABELS.flatMap(([key, label]): [string, string][] => {
     const value = _text(details[key]);
@@ -27,7 +27,7 @@ export function websiteDetails(details: Record<string, unknown>): [string, strin
   });
 }
 
-/* Food allergy, if the guest gave one. Shown on the daily tour report. */
+/* The guest's food allergy, if given. Shown on the daily tour report. */
 export function foodAllergy(details: Record<string, unknown>): string {
   const value = _text(details.foodAllergy);
   return /^(none|n\/?a|no)$/i.test(value) ? "" : value;

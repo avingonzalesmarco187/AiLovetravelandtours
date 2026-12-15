@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { checkManagementPin } from "./managementPin";
+import { checkManagementPin, MANAGEMENT_PIN_HASH } from "./managementPin";
 
 describe("checkManagementPin", () => {
-  it("accepts the current PIN", async () => {
-    expect(await checkManagementPin("000000")).toBe(true);
+  /* The file must contain the hash written by npm run pin:set, never the PIN itself. */
+  it("stores a scrambled code, not a PIN", () => {
+    expect(MANAGEMENT_PIN_HASH).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("rejects any other PIN", async () => {
-    expect(await checkManagementPin("000001")).toBe(false);
+  it("rejects a wrong or empty PIN", async () => {
     expect(await checkManagementPin("")).toBe(false);
+    expect(await checkManagementPin(MANAGEMENT_PIN_HASH)).toBe(false);
   });
 });
