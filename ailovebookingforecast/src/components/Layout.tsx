@@ -244,10 +244,29 @@ export function Layout({ email, onSignOut }: LayoutProps) {
           <p className="truncate" title={email}>
             Signed in as <span className="text-parchment">{email}</span>
           </p>
+          {/* Links to the other sites. Shown only while the Management only area is unlocked. */}
+          {managementUnlocked && (
+            <div className="flex flex-col gap-1">
+              <a href={assetUrl("webadmin/")} className={navLinkState({ isActive: false })}>
+                <span aria-hidden className="w-4 text-center text-gold">
+                  ⚙
+                </span>
+                Web Admin dashboard
+              </a>
+              <a
+                href={assetUrl("")}
+                target="_blank"
+                rel="noreferrer"
+                className={navLinkState({ isActive: false })}
+              >
+                <span aria-hidden className="w-4 text-center text-gold">
+                  ↗
+                </span>
+                Official website
+              </a>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2 [&>*]:px-3 [&>*]:whitespace-nowrap">
-            <a href={assetUrl("webadmin/")} className={SMALL_BUTTON}>
-              Web Admin dashboard
-            </a>
             <button type="button" className={SMALL_BUTTON} onClick={onSignOut}>
               Sign out
             </button>
