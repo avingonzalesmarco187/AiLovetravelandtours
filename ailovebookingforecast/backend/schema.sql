@@ -331,7 +331,7 @@ guests as (
 adjustments as (
   select
     a.booking_id,
-    jsonb_agg(jsonb_build_object('kind', a.kind, 'label', a.label, 'amount', a.amount)
+    jsonb_agg(jsonb_build_object('id', a.id, 'kind', a.kind, 'label', a.label, 'amount', a.amount)
       order by a.position) as adjustments,
     coalesce(sum(a.amount) filter (where a.kind = 'charge'), 0) as charges,
     coalesce(sum(a.amount) filter (where a.kind = 'discount'), 0) as discounts
@@ -738,7 +738,9 @@ $$;
 --      special_requests, remarks, guests: [...],
 --      tours: [{ id?, tour_id, tour_name, tour_date, booking_type, pax, price_source,
 --                unit_price? }],
---      adjustments: [{ kind, label, amount }] }
+--      adjustments?: [{ kind, label, amount }] }
+-- When adjustments is left out, the booking keeps its charges and discounts. The booking page
+-- adds and removes them one at a time with add_booking_charge and remove_booking_charge.
 -- A list-priced line keeps its saved price unless the tour, booking type or passengers change,
 -- so a later price change never alters an existing booking unexpectedly.
 -- Returns { "id": ..., "reference": ... }.
@@ -909,11 +911,13 @@ begin
   delete from public.booking_tours t
   where t.booking_id = v_id and not (t.id = any (v_kept));
 
-  delete from public.booking_adjustments where booking_id = v_id;
-  insert into public.booking_adjustments (booking_id, position, kind, label, amount)
-  select v_id, (a.ordinality - 1)::smallint, public.jtext(a.value, 'kind'),
-    public.jtext(a.value, 'label'), public.jtext(a.value, 'amount')::numeric
-  from jsonb_array_elements(coalesce(p -> 'adjustments', '[]')) with ordinality as a(value, ordinality);
+  if p ? 'adjustments' then
+    delete from public.booking_adjustments where booking_id = v_id;
+    insert into public.booking_adjustments (booking_id, position, kind, label, amount)
+    select v_id, (a.ordinality - 1)::smallint, public.jtext(a.value, 'kind'),
+      public.jtext(a.value, 'label'), public.jtext(a.value, 'amount')::numeric
+    from jsonb_array_elements(coalesce(p -> 'adjustments', '[]')) with ordinality as a(value, ordinality);
+  end if;
 
   if v_before is null then
     perform public.log_booking_event(v_id, 'Walk-in booking created', '{}');
@@ -937,6 +941,132 @@ begin
 
   select * into v_booking from public.bookings b where b.id = v_id;
   return jsonb_build_object('id', v_booking.id, 'reference', v_booking.reference);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------
+-- Adds an additional charge or a discount to a booking from the booking page. Staff only.
+-- p: { booking_id, kind: "charge" | "discount", label, amount }
+-- Returns the new adjustment's id.
+-- ---------------------------------------------------------------------------------------
+create or replace function public.add_booking_charge(p jsonb)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_booking public.bookings;
+  v_id uuid;
+begin
+  perform public.require_admin();
+  if public.jtext(p, 'booking_id') !~* '^[0-9a-f-]{36}$' then
+    perform public.booking_fail('This booking no longer exists.');
+  end if;
+  select * into v_booking from public.bookings where id = public.jtext(p, 'booking_id')::uuid for update;
+  if not found then
+    perform public.booking_fail('This booking no longer exists.');
+  end if;
+  if v_booking.tour_status = 'cancelled' then
+    perform public.booking_fail('This booking is cancelled. Restore it before adding charges.');
+  end if;
+  if public.jtext(p, 'kind') not in ('charge', 'discount') then
+    perform public.booking_fail('Choose a charge or a discount.');
+  end if;
+  if char_length(btrim(public.jtext(p, 'label'))) not between 1 and 120 then
+    perform public.booking_fail('Enter what the charge is for.');
+  end if;
+  if public.jtext(p, 'amount') !~ '^\d{1,8}(\.\d{1,2})?$'
+    or public.jtext(p, 'amount')::numeric <= 0 then
+    perform public.booking_fail('The amount must be more than ₱0, with up to 2 decimals.');
+  end if;
+  if (select count(*) from public.booking_adjustments where booking_id = v_booking.id) >= 20 then
+    perform public.booking_fail('A booking can have up to 20 charges and discounts.');
+  end if;
+
+  insert into public.booking_adjustments (booking_id, position, kind, label, amount)
+  values (
+    v_booking.id,
+    coalesce((select max(position) + 1 from public.booking_adjustments where booking_id = v_booking.id), 0),
+    public.jtext(p, 'kind'), btrim(public.jtext(p, 'label')), public.jtext(p, 'amount')::numeric
+  )
+  returning id into v_id;
+  update public.bookings set updated_at = now() where id = v_booking.id;
+
+  perform public.log_booking_event(v_booking.id,
+    case public.jtext(p, 'kind') when 'charge' then 'Charge added' else 'Discount added' end,
+    jsonb_build_object('charge', btrim(public.jtext(p, 'label')),
+      'amount', public.jtext(p, 'amount')::numeric));
+  return v_id;
+end;
+$$;
+
+-- Changes the description or amount of an additional charge or a discount. Staff only.
+-- p: { id, label, amount }
+create or replace function public.update_booking_charge(p jsonb)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.booking_adjustments;
+  v_label text := btrim(public.jtext(p, 'label'));
+  v_amount numeric;
+begin
+  perform public.require_admin();
+  if public.jtext(p, 'id') !~* '^[0-9a-f-]{36}$' then
+    perform public.booking_fail('This charge no longer exists.');
+  end if;
+  select * into v_row from public.booking_adjustments where id = public.jtext(p, 'id')::uuid for update;
+  if not found then
+    perform public.booking_fail('This charge no longer exists.');
+  end if;
+  if char_length(v_label) not between 1 and 120 then
+    perform public.booking_fail('Enter what the charge is for.');
+  end if;
+  if public.jtext(p, 'amount') !~ '^\d{1,8}(\.\d{1,2})?$'
+    or public.jtext(p, 'amount')::numeric <= 0 then
+    perform public.booking_fail('The amount must be more than ₱0, with up to 2 decimals.');
+  end if;
+  v_amount := public.jtext(p, 'amount')::numeric;
+  if v_label = v_row.label and v_amount = v_row.amount then
+    return;
+  end if;
+
+  update public.booking_adjustments set label = v_label, amount = v_amount where id = v_row.id;
+  update public.bookings set updated_at = now() where id = v_row.booking_id;
+  perform public.log_booking_event(v_row.booking_id,
+    case v_row.kind when 'charge' then 'Charge edited' else 'Discount edited' end,
+    jsonb_build_object('charge', case when v_label = v_row.label then v_label
+        else v_row.label || ' → ' || v_label end,
+      'amount', v_amount, 'amount_before', v_row.amount));
+end;
+$$;
+
+-- Removes an additional charge or a discount from a booking. Staff only.
+create or replace function public.remove_booking_charge(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.booking_adjustments;
+begin
+  perform public.require_admin();
+  select * into v_row from public.booking_adjustments where id = p_id for update;
+  if not found then
+    return;
+  end if;
+  delete from public.booking_adjustments where id = p_id;
+  update public.bookings set updated_at = now() where id = v_row.booking_id;
+  perform public.log_booking_event(v_row.booking_id,
+    case v_row.kind when 'charge' then 'Charge removed' else 'Discount removed' end,
+    jsonb_build_object('charge', v_row.label, 'amount', v_row.amount));
 end;
 $$;
 
@@ -1660,6 +1790,9 @@ revoke all on function public.validate_booking_lists(jsonb, boolean) from public
 revoke all on function public.submit_website_booking(jsonb) from public;
 revoke all on function public.save_booking(jsonb) from public;
 revoke all on function public.record_payment(jsonb) from public;
+revoke all on function public.add_booking_charge(jsonb) from public;
+revoke all on function public.remove_booking_charge(uuid) from public;
+revoke all on function public.update_booking_charge(jsonb) from public;
 revoke all on function public.void_payment(uuid, text) from public;
 revoke all on function public.set_tour_status(uuid, text, text) from public;
 revoke all on function public.require_account_manager() from public;
@@ -1687,6 +1820,9 @@ revoke all on function public.insert_booking_guests(uuid, jsonb) from anon;
 revoke all on function public.validate_booking_lists(jsonb, boolean) from anon;
 revoke all on function public.save_booking(jsonb) from anon;
 revoke all on function public.record_payment(jsonb) from anon;
+revoke all on function public.add_booking_charge(jsonb) from anon;
+revoke all on function public.remove_booking_charge(uuid) from anon;
+revoke all on function public.update_booking_charge(jsonb) from anon;
 revoke all on function public.void_payment(uuid, text) from anon;
 revoke all on function public.set_tour_status(uuid, text, text) from anon;
 revoke all on function public.require_account_manager() from anon;
@@ -1708,6 +1844,9 @@ revoke all on function public.list_activity(text, timestamptz, integer) from ano
 grant execute on function public.submit_website_booking(jsonb) to anon, authenticated;
 grant execute on function public.save_booking(jsonb) to authenticated;
 grant execute on function public.record_payment(jsonb) to authenticated;
+grant execute on function public.add_booking_charge(jsonb) to authenticated;
+grant execute on function public.remove_booking_charge(uuid) to authenticated;
+grant execute on function public.update_booking_charge(jsonb) to authenticated;
 grant execute on function public.void_payment(uuid, text) to authenticated;
 grant execute on function public.set_tour_status(uuid, text, text) to authenticated;
 grant execute on function public.list_staff_accounts() to authenticated;

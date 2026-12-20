@@ -3,7 +3,7 @@ import { Outlet } from "react-router";
 import { LockIcon } from "@forecast/components/LockAnimations";
 import { INPUT, PANEL, PANEL_TITLE, PRIMARY_BUTTON } from "@forecast/components/styles";
 import { setManagementUnlocked } from "@forecast/lib/managementLock";
-import { MANAGEMENT_PIN_LENGTH, checkManagementPin } from "@forecast/lib/managementPin";
+import { cleanPin, MANAGEMENT_PIN_LENGTH } from "@forecast/lib/managementPin";
 import { SecurityAlertsBanner } from "@forecast/management/activity/SecurityAlertsBanner";
 import { useServices } from "@forecast/services";
 
@@ -42,7 +42,7 @@ const OPEN_DELAY_MS = 600;
   Leaving the area or reloading locks it again. The unlock is never stored.
 */
 export function ManagementPinGate() {
-  const { activity } = useServices();
+  const { activity, pin: pinStore } = useServices();
   const [unlocked, setUnlocked] = useState(false);
   const [opening, setOpening] = useState(false);
   const [pin, setPin] = useState("");
@@ -74,7 +74,16 @@ export function ManagementPinGate() {
       return;
     }
     setChecking(true);
-    const ok = await checkManagementPin(pin);
+    let ok: boolean;
+    try {
+      ok = await pinStore.verify(pin);
+    } catch (failure) {
+      /* A database or network problem is not a wrong PIN, so it is not counted. */
+      setChecking(false);
+      setPin("");
+      setError(failure instanceof Error ? failure.message : "The PIN could not be checked.");
+      return;
+    }
     setChecking(false);
     if (ok) {
       setWrongTries(0);
@@ -135,7 +144,7 @@ export function ManagementPinGate() {
             maxLength={MANAGEMENT_PIN_LENGTH}
             value={pin}
             onChange={(event) => {
-              setPin(event.target.value.replace(/\D/g, "").slice(0, MANAGEMENT_PIN_LENGTH));
+              setPin(cleanPin(event.target.value));
               setError("");
             }}
             aria-invalid={error !== ""}

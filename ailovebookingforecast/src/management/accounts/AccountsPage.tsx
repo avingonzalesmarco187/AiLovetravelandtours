@@ -14,6 +14,7 @@ import { toError } from "@shared/types/asyncState";
 import { cx } from "@shared/lib/classnames";
 import { ACCOUNT_LABELS, ACCOUNT_TYPES, type AccountAccess, type StaffAccount } from "./accounts";
 import { CreateAccountDialog } from "./CreateAccountDialog";
+import { ChangePinPanel } from "@forecast/management/pin/ChangePinPanel";
 import { useAccounts } from "./useAccounts";
 
 type LoadState =
@@ -86,6 +87,8 @@ export function AccountsPage() {
         title="Staff accounts"
         description="Create staff accounts and choose what each person can open: the Web Admin dashboard, the AiLove System, or both."
       />
+
+      <ChangePinPanel />
 
       {notice && (
         <p role="status" className={`mb-4 ${NOTICE_SUCCESS}`}>

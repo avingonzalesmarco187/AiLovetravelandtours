@@ -103,6 +103,7 @@ function _parseGuest(row: Row): Guest {
 
 function _parseAdjustment(row: Row): Adjustment {
   return {
+    id: _text(row.id),
     kind: row.kind === "discount" ? "discount" : "charge",
     label: _text(row.label),
     amount: _number(row.amount),

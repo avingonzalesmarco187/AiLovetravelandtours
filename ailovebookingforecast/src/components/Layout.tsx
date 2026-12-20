@@ -15,6 +15,7 @@ import { NOTICE_ERROR, PRIMARY_BUTTON, SMALL_BUTTON } from "./styles";
 
 const NAV = [
   { to: PATHS.calendar, label: "Calendar", icon: "▦" },
+  { to: PATHS.van, label: "Van transfers", icon: "⇄" },
   { to: PATHS.forecast, label: "Forecast", icon: "↗" },
   { to: PATHS.bookings, label: "Bookings", icon: "☰" },
   { to: PATHS.tourReport, label: "Daily tour report", icon: "⎙" },

@@ -122,83 +122,7 @@ create table if not exists public.offers (
 -- Destinations page: the places to visit around Coron.
 -- ---------------------------------------------------------------------------------------
 create table if not exists public.destinations (
-  id text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*: everyone reads, only admins write.
--- ---------------------------------------------------------------------------------------
-do $$
-declare
-  table_name text;
-begin
-  foreach table_name in array array['tour_packages', 'private_tour_rates', 'review_screenshots', 'offers', 'destinations']
-  loop
-    execute format('alter table public.%I enable row level security', table_name);
-
-    execute format('drop policy if exists "Anyone can read" on public.%I', table_name);
-    execute format(
-      'create policy "Anyone can read" on public.%I for select to anon, authenticated using (true)',
-      table_name);
-
-    execute format('drop policy if exists "Admins can add" on public.%I', table_name);
-    execute format(
-      'create policy "Admins can add" on public.%I for insert to authenticated with check ((select public.is_admin()))',
-      table_name);
-
-    execute format('drop policy if exists "Admins can edit" on public.%I', table_name);
-    execute format(
-      'create policy "Admins can edit" on public.%I for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()))',
-      table_name);
-
-    execute format('drop policy if exists "Admins can delete" on public.%I', table_name);
-    execute format(
-      'create policy "Admins can delete" on public.%I for delete to authenticated using ((select public.is_admin()))',
-      table_name);
-
-    execute format('drop trigger if exists touch_updated_at on public.%I', table_name);
-    execute format(
-      'create trigger touch_updated_at before update on public.%I for each row execute function public.touch_updated_at()',
-      table_name);
-  end loop;
-end;
-$$;
-
--- ---------------------------------------------------------------------------------------
--- Image storage in a single public bucket. Anyone can view images by URL, only admins can upload.
--- ---------------------------------------------------------------------------------------
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('site-images', 'site-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
-on conflict (id) do update
-  set public = excluded.public,
-      file_size_limit = excluded.file_size_limit,
-      allowed_mime_types = excluded.allowed_mime_types;
-
--- Not needed for public URLs, but Storage requires it before an admin can delete a file.
-drop policy if exists "Admins can list site images" on storage.objects;
-create policy "Admins can list site images" on storage.objects
-  for select to authenticated
-  using (bucket_id = 'site-images' and (select public.is_admin()));
-
-drop policy if exists "Admins can upload site images" on storage.objects;
-create policy "Admins can upload site images" on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'site-images' and (select public.is_admin()));
-
-drop policy if exists "Admins can replace site images" on storage.objects;
-create policy "Admins can replace site images" on storage.objects
-  for update to authenticated
-  using (bucket_id = 'site-images' and (select public.is_admin()));
-
-drop policy if exists "Admins can delete site images" on storage.objects;
-create policy "Admins can delete site images" on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'site-images' and (select public.is_admin()));
-
--- ---------------------------------------------------------------------------------------
--- To make yourself an admin, first create your user under Authentication -> Users, then run:
---
---   insert into public.admins (user_id)
---   select id from auth.users where email = 'you@example.com'
---   on conflict do nothing;
--- ---------------------------------------------------------------------------------------
- and char_length(id) <= 60),
+  id text primary key check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(id) <= 60),
   name text not null check (char_length(name) between 1 and 120),
   description text not null default '' check (char_length(description) <= 2000),
   -- "images/destinations/x.jpg" or the full https URL of an uploaded photo.
@@ -216,7 +140,7 @@ do $$
 declare
   table_name text;
 begin
-  foreach table_name in array array['tour_packages', 'private_tour_rates', 'review_screenshots', 'offers']
+  foreach table_name in array array['tour_packages', 'private_tour_rates', 'review_screenshots', 'offers', 'destinations']
   loop
     execute format('alter table public.%I enable row level security', table_name);
 

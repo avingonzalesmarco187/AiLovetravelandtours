@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { BarChart } from "@forecast/components/BarChart";
 import { PageHeader } from "@forecast/components/PageHeader";
@@ -25,11 +26,26 @@ import {
 } from "@forecast/lib/dates";
 import { formatMoney, formatMoneyShort } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
+import { useServices } from "@forecast/services";
+import { vanDaySummary, type VanTransfer } from "@forecast/vantransfer/transfers";
 
 /* Overview of today, with headline figures, the coming week, recent activity and trends. */
 export function DashboardPage() {
   const { bookings, payments, today } = useBookingData();
   const stats = dashboardStats(bookings, payments, today);
+  const vans = useVanTransfers(today, addDays(today, 1));
+  const vanCard = (direction: VanTransfer["direction"], route: string) => {
+    if (vans === "error") return { value: "—", hint: "Van transfers couldn't be loaded" };
+    if (vans === null) return { value: "…", hint: route };
+    const now = vanDaySummary(vans, today, direction);
+    const next = vanDaySummary(vans, addDays(today, 1), direction);
+    return {
+      value: `${now.pax} pax`,
+      hint: `${route} · ${now.transfers} ${now.transfers === 1 ? "transfer" : "transfers"} · tomorrow ${next.pax} pax`,
+    };
+  };
+  const arrivals = vanCard("arrival", "Airport to Town");
+  const departures = vanCard("departure", "Town to Airport");
   const nextWeek = toursBetween(bookings, today, addDays(today, 6));
   const forecast = forecastByDay(bookings, today, addDays(today, 29));
   const months = monthlyCollections(payments, today, 12);
@@ -55,7 +71,7 @@ export function DashboardPage() {
 
       <section
         aria-label="Summary"
-        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4"
       >
         <StatCard
           label="Today's bookings"
@@ -69,6 +85,18 @@ export function DashboardPage() {
           value={stats.tomorrowsTours}
           hint={`${stats.tomorrowsPassengers} passengers`}
           to={`${PATHS.tourReport}?date=${addDays(today, 1)}`}
+        />
+        <StatCard
+          label="Van arrivals today"
+          value={arrivals.value}
+          hint={arrivals.hint}
+          to={`${PATHS.van}?from=${today}&days=1`}
+        />
+        <StatCard
+          label="Van departures today"
+          value={departures.value}
+          hint={departures.hint}
+          to={`${PATHS.van}?from=${today}&days=1`}
         />
         <StatCard
           label="Upcoming bookings"
@@ -351,4 +379,24 @@ export function DashboardPage() {
       </section>
     </>
   );
+}
+
+/*
+  Van transfers for the dashboard cards, from the first day to the last. null while loading, and
+  "error" when they can't be read, for example before backend/vantransfer.sql has been run.
+*/
+function useVanTransfers(from: string, to: string): VanTransfer[] | null | "error" {
+  const { transfers } = useServices();
+  const [state, setState] = useState<VanTransfer[] | null | "error">(null);
+  useEffect(() => {
+    let isCurrent = true;
+    transfers
+      .listRange(from, to)
+      .then((loaded) => isCurrent && setState(loaded))
+      .catch(() => isCurrent && setState("error"));
+    return () => {
+      isCurrent = false;
+    };
+  }, [transfers, from, to]);
+  return state;
 }

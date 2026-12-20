@@ -5,6 +5,8 @@ import type { StaffPresence } from "@shared/data/supabase/StaffPresence";
 import type { AccountsStore } from "./management/accounts/AccountsStore";
 import type { ActivityStore } from "./management/activity/ActivityStore";
 import type { DocumentStore } from "./importfile/DocumentStore";
+import type { TransferStore } from "./vantransfer/TransferStore";
+import type { PinStore } from "./management/pin/PinStore";
 
 /*
   Supabase connections used by the AiLove System. Accounts with AiLove System access can sign in.
@@ -16,6 +18,8 @@ export interface ForecastServices {
   activity: ActivityStore;
   presence: StaffPresence;
   documents: DocumentStore;
+  transfers: TransferStore;
+  pin: PinStore;
 }
 
 export const ForecastServicesContext = createContext<ForecastServices | null>(null);

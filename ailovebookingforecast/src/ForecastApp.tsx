@@ -15,6 +15,7 @@ import { ForecastPage } from "./pages/ForecastPage";
 import { LoginPage } from "./pages/LoginPage";
 import { SalesReportPage } from "./pages/SalesReportPage";
 import { TourReportPage } from "./pages/TourReportPage";
+import { VanSchedulePage } from "./vantransfer/VanSchedulePage";
 import { AccountsPage } from "./management/accounts/AccountsPage";
 import { ActivityPage } from "./management/activity/ActivityPage";
 import { VoucherPage } from "./pages/VoucherPage";
@@ -37,6 +38,7 @@ function SignedInApp({ email, onSignOut }: { email: string; onSignOut: () => voi
               { index: true, element: <CalendarPage /> },
               /* Previous address of the calendar. */
               { path: "calendar", element: <OldCalendarAddress /> },
+              { path: "van", element: <VanSchedulePage /> },
               { path: "forecast", element: <ForecastPage /> },
               { path: "bookings", element: <BookingsPage /> },
               { path: "bookings/new", element: <BookingFormPage /> },

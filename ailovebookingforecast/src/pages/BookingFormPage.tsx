@@ -14,7 +14,6 @@ import {
 } from "@forecast/components/styles";
 import { useBooking, useBookingData } from "@forecast/data/BookingDataContext";
 import {
-  type AdjustmentDraft,
   type BookingDraft,
   type DraftErrors,
   draftFromBooking,
@@ -96,10 +95,6 @@ export function BookingFormPage() {
   const updateGuest = (index: number, patch: Partial<GuestDraft>) =>
     update({
       guests: draft.guests.map((guest, i) => (i === index ? { ...guest, ...patch } : guest)),
-    });
-  const updateAdjustment = (index: number, patch: Partial<AdjustmentDraft>) =>
-    update({
-      adjustments: draft.adjustments.map((item, i) => (i === index ? { ...item, ...patch } : item)),
     });
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -471,14 +466,19 @@ export function BookingFormPage() {
                     />
                     <FieldError message={errors[`guests.${index}.age`]} />
                   </div>
-                  <input
+                  <select
                     aria-label={`Guest ${index + 1} gender`}
-                    placeholder="Gender"
                     value={guest.gender}
-                    maxLength={30}
                     onChange={(event) => updateGuest(index, { gender: event.target.value })}
-                    className={INPUT}
-                  />
+                    className={`${SELECT} ${guest.gender ? "" : "!text-muted/60"}`}
+                  >
+                    <option value="">Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    {guest.gender && guest.gender !== "Male" && guest.gender !== "Female" && (
+                      <option value={guest.gender}>{guest.gender}</option>
+                    )}
+                  </select>
                   <input
                     aria-label={`Guest ${index + 1} nationality`}
                     placeholder="Nationality"
@@ -491,90 +491,6 @@ export function BookingFormPage() {
                     type="button"
                     className="h-10 text-xs text-red-300 hover:underline"
                     onClick={() => update({ guests: draft.guests.filter((_, i) => i !== index) })}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className={PANEL}>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className={PANEL_TITLE}>Additional charges and discounts</h2>
-              <div className="flex gap-2">
-                {(["charge", "discount"] as const).map((kind) => (
-                  <button
-                    key={kind}
-                    type="button"
-                    className={SMALL_BUTTON}
-                    disabled={draft.adjustments.length >= 20}
-                    onClick={() =>
-                      update({
-                        adjustments: [
-                          ...draft.adjustments,
-                          { key: newRowKey(), kind, label: "", amount: "" },
-                        ],
-                      })
-                    }
-                  >
-                    + {kind === "charge" ? "Charge" : "Discount"}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {draft.adjustments.length === 0 && (
-              <p className="text-sm text-muted">
-                For example GoPro rental, van transfer or a promo discount.
-              </p>
-            )}
-            <div className="space-y-2">
-              {draft.adjustments.map((item, index) => (
-                <div
-                  key={item.key}
-                  className="grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_9rem_auto]"
-                >
-                  <select
-                    aria-label="Charge or discount"
-                    value={item.kind}
-                    onChange={(event) =>
-                      updateAdjustment(index, {
-                        kind: event.target.value === "discount" ? "discount" : "charge",
-                      })
-                    }
-                    className={SELECT}
-                  >
-                    <option value="charge">Charge (+)</option>
-                    <option value="discount">Discount (−)</option>
-                  </select>
-                  <div>
-                    <input
-                      aria-label="Description"
-                      placeholder="Description"
-                      value={item.label}
-                      maxLength={120}
-                      onChange={(event) => updateAdjustment(index, { label: event.target.value })}
-                      className={INPUT}
-                    />
-                    <FieldError message={errors[`adjustments.${index}.label`]} />
-                  </div>
-                  <div>
-                    <input
-                      aria-label="Amount in pesos"
-                      placeholder="₱0.00"
-                      inputMode="decimal"
-                      value={item.amount}
-                      onChange={(event) => updateAdjustment(index, { amount: event.target.value })}
-                      className={INPUT}
-                    />
-                    <FieldError message={errors[`adjustments.${index}.amount`]} />
-                  </div>
-                  <button
-                    type="button"
-                    className="h-10 text-xs text-red-300 hover:underline"
-                    onClick={() =>
-                      update({ adjustments: draft.adjustments.filter((_, i) => i !== index) })
-                    }
                   >
                     Remove
                   </button>

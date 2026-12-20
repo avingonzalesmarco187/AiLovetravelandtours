@@ -136,6 +136,28 @@ export class BookingStore {
     });
   }
 
+  /* Adds an additional charge or a discount on the booking page. */
+  async addCharge(
+    bookingId: string,
+    kind: "charge" | "discount",
+    label: string,
+    amount: string,
+  ): Promise<void> {
+    await this.call("add_booking_charge", {
+      p: { booking_id: bookingId, kind, label, amount },
+    });
+  }
+
+  /* Changes the description or amount of a charge or a discount. */
+  async updateCharge(adjustmentId: string, label: string, amount: string): Promise<void> {
+    await this.call("update_booking_charge", { p: { id: adjustmentId, label, amount } });
+  }
+
+  /* Removing a van fare also cancels the van transfer it paid for. */
+  async removeCharge(adjustmentId: string): Promise<void> {
+    await this.call("remove_booking_charge", { p_id: adjustmentId });
+  }
+
   /*
     Calls onChange whenever a booking, tour or payment changes, including bookings made on the
     website.

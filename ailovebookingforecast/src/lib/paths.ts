@@ -24,6 +24,7 @@ export const PATHS = {
   */
   home: "/",
   calendar: "/",
+  van: "/van",
   forecast: "/forecast",
   bookings: "/bookings",
   newBooking: "/bookings/new",

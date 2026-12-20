@@ -8,6 +8,8 @@ import { StaffPresence } from "@shared/data/supabase/StaffPresence";
 import { AccountsStore } from "./management/accounts/AccountsStore";
 import { ActivityStore } from "./management/activity/ActivityStore";
 import { DocumentStore } from "./importfile/DocumentStore";
+import { TransferStore } from "./vantransfer/TransferStore";
+import { PinStore } from "./management/pin/PinStore";
 import { ForecastApp } from "./ForecastApp";
 import { appBasename, REDIRECT_PARAM } from "./lib/paths";
 import { ForecastServicesContext } from "./services";
@@ -35,6 +37,8 @@ const services =
         activity: new ActivityStore(supabase),
         presence: new StaffPresence(supabase),
         documents: new DocumentStore(supabase),
+        transfers: new TransferStore(supabase),
+        pin: new PinStore(supabase),
       }
     : null;
 

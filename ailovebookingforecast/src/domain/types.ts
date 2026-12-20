@@ -44,6 +44,7 @@ export interface Guest {
 }
 
 export interface Adjustment {
+  id: string;
   kind: "charge" | "discount";
   label: string;
   amount: number;

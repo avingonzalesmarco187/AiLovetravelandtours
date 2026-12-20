@@ -280,10 +280,5 @@ export function draftToPayload(
       unit_price:
         tour.priceSource === "manual" ? String(parseAmount(tour.unitPrice) ?? tour.unitPrice) : "",
     })),
-    adjustments: draft.adjustments.map((adjustment) => ({
-      kind: adjustment.kind,
-      label: adjustment.label.trim(),
-      amount: String(parseAmount(adjustment.amount) ?? adjustment.amount),
-    })),
   };
 }
