@@ -1,31 +1,31 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 export interface BarDatum {
-  /* Short label under the bar, such as "12 Dec". */
+  /* Short label under the bar, for example 12 Dec. */
   label: string;
-  /* Longer label for the tooltip and the table, such as "Fri, 12 Dec 2026". */
+  /* Full label for the tooltip and the table, for example Fri, 12 Dec 2026. */
   fullLabel?: string;
   value: number;
-  /* Extra line in the tooltip, such as "8 passengers". */
+  /* Additional tooltip line, for example 8 passengers. */
   detail?: string;
 }
 
 export interface BarChartProps {
   data: readonly BarDatum[];
   formatValue: (value: number) => string;
-  /* Accessible name, also the caption of the hidden data table. */
+  /* Accessible name. Also used as the caption of the hidden data table. */
   title: string;
   height?: number;
 }
 
-/* Bar colour, checked for contrast and lightness on the dark panel (#14120e). */
+/* Bar colour, checked for contrast against the dark panel (#14120e). */
 const BAR = "#b8922f";
 const BAR_HOVER = "#e6c86b";
 const AXIS_WIDTH = 64;
 const LABEL_HEIGHT = 22;
 const TOP_GAP = 8;
 
-/* Rounds the axis maximum up to 1, 2 or 5 × a power of ten. */
+/* Rounds the axis maximum up to 1, 2 or 5 times a power of ten. */
 function _niceMax(value: number): number {
   if (value <= 0) return 1;
   const power = 10 ** Math.floor(Math.log10(value));
@@ -34,8 +34,8 @@ function _niceMax(value: number): number {
 }
 
 /*
-  Single-series bar chart with a hover and keyboard tooltip. One colour, thin bars with rounded tops
-  that start at zero, a recessive grid and a hidden table for screen readers.
+  Single-series bar chart with a tooltip on hover and keyboard focus. Thin bars with rounded tops
+  start at zero over a light grid, and a hidden table describes the data for screen readers.
 */
 export function BarChart({ data, formatValue, title, height = 200 }: BarChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -62,7 +62,7 @@ export function BarChart({ data, formatValue, title, height = 200 }: BarChartPro
   const barWidth = Math.max(2, Math.min(28, slot - 2));
   const yFor = (value: number) => TOP_GAP + ((maxValue - value) / range) * plotHeight;
   const zeroY = yFor(0);
-  /* Shows at most about 8 labels so they never overlap. */
+  /* Limits the axis to about 8 labels so they don't overlap. */
   const labelEvery = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(plotWidth / 70))));
   const ticks = [maxValue, maxValue / 2, 0];
   const activeDatum = active === null ? null : data[active];

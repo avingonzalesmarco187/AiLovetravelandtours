@@ -5,7 +5,6 @@ import {
   NOTICE_SUCCESS,
   PANEL,
   PANEL_TITLE,
-  PRIMARY_BUTTON,
   SELECT,
   SMALL_BUTTON,
   TABLE,
@@ -15,6 +14,7 @@ import { toError } from "@shared/types/asyncState";
 import { cx } from "@shared/lib/classnames";
 import { ACCOUNT_LABELS, ACCOUNT_TYPES, type AccountAccess, type StaffAccount } from "./accounts";
 import { CreateAccountDialog } from "./CreateAccountDialog";
+import { ChangePinPanel } from "@forecast/management/pin/ChangePinPanel";
 import { useAccounts } from "./useAccounts";
 
 type LoadState =
@@ -23,8 +23,8 @@ type LoadState =
   | { status: "ready"; accounts: StaffAccount[] };
 
 /*
-  Management only → Accounts. Managers (Web Admin dashboard + AiLove System) create staff accounts
-  here and change or remove their access. Other staff can open the page but the database refuses
+  Management only, Accounts page. Managers (Web Admin dashboard + AiLove System) create staff
+  accounts here and change or remove access. Other staff can open the page, but the database rejects
   their changes.
 */
 export function AccountsPage() {
@@ -86,12 +86,9 @@ export function AccountsPage() {
       <PageHeader
         title="Staff accounts"
         description="Create staff accounts and choose what each person can open: the Web Admin dashboard, the AiLove System, or both."
-        actions={
-          <button type="button" className={PRIMARY_BUTTON} onClick={() => setCreating("booking")}>
-            + Create account
-          </button>
-        }
       />
+
+      <ChangePinPanel />
 
       {notice && (
         <p role="status" className={`mb-4 ${NOTICE_SUCCESS}`}>
@@ -132,13 +129,15 @@ export function AccountsPage() {
                   </h2>
                   <p className="text-xs text-muted">{group.description}</p>
                 </div>
-                <button
-                  type="button"
-                  className={SMALL_BUTTON}
-                  onClick={() => setCreating(group.value)}
-                >
-                  + New account
-                </button>
+                {group.value === "both" && (
+                  <button
+                    type="button"
+                    className={SMALL_BUTTON}
+                    onClick={() => setCreating(group.value)}
+                  >
+                    + New account
+                  </button>
+                )}
               </div>
               {group.accounts.length === 0 ? (
                 <p className="text-sm text-muted">No accounts yet.</p>

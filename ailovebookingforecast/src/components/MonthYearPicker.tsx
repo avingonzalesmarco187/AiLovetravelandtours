@@ -5,9 +5,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const MONTH_NAMES = new Intl.DateTimeFormat("en-PH", { month: "long", timeZone: "UTC" });
 
 /*
-  Small pop-up for jumping to any month and year. The title of the calendar is the button that
-  opens it. Picking a month calls onSelect with the year and month (1 to 12); "Back to today"
-  returns to the current month. Closes on Escape or a click outside.
+  Popover for jumping to any month and year, opened from the calendar title. Selecting a month calls
+  onSelect with the year and month (1 to 12), and Back to today returns to the current month. Closes
+  on Escape or an outside click.
 */
 export function MonthYearPicker({
   selected,
@@ -15,12 +15,12 @@ export function MonthYearPicker({
   onSelect,
   children,
 }: {
-  /* Date the calendar is showing, YYYY-MM-DD. */
+  /* Date the calendar is showing, as YYYY-MM-DD. */
   selected: string;
-  /* Today's date, YYYY-MM-DD. */
+  /* Today's date, as YYYY-MM-DD. */
   today: string;
   onSelect: (year: number, month: number) => void;
-  /* The button text, normally the calendar title. */
+  /* Button label, normally the calendar title. */
   children: ReactNode;
 }) {
   const selectedYear = Number(selected.slice(0, 4));

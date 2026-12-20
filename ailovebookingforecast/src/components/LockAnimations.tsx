@@ -3,9 +3,9 @@ import { cx } from "@shared/lib/classnames";
 import "./LockAnimations.css";
 
 /*
-  Animated padlock. It plays an unlock or lock animation whenever `locked` changes, but not on the
-  first render, so the icon does not move when a page simply opens. The animations themselves are
-  in LockAnimations.css and are switched off for people who prefer reduced motion.
+  Animated padlock. Plays the lock or unlock animation whenever locked changes, but not on the first
+  render, so the icon stays still when a page first opens. The animations live in LockAnimations.css
+  and are turned off for users who prefer reduced motion.
 */
 export function LockIcon({
   locked,
@@ -14,14 +14,17 @@ export function LockIcon({
 }: {
   locked: boolean;
   className?: string;
-  /* Read out by screen readers. Leave empty when the text next to the icon already says it. */
+  /*
+    Label for screen readers. Leave it empty if the text next to the icon already says the same
+    thing.
+  */
   label?: string;
 }) {
   const [previous, setPrevious] = useState(locked);
   const [playCount, setPlayCount] = useState(0);
   if (previous !== locked) {
     setPrevious(locked);
-    /* A new key restarts the CSS animation even when the state flips quickly. */
+    /* A new key restarts the CSS animation, even if the state changes quickly. */
     setPlayCount(playCount + 1);
   }
   const animate = playCount > 0;

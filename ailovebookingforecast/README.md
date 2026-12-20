@@ -57,8 +57,13 @@ tour reports.
 
 The **Dashboard**, the **Daily sales report** and **Accounts** are grouped under **Management only**
 in the sidebar and need the 6-digit manager PIN. The PIN is asked every time the area is opened;
-moving between its pages stays unlocked, and leaving the area locks it again. To change the PIN,
-follow the steps at the top of `src/lib/managementPin.ts`.
+moving between its pages stays unlocked, and leaving the area locks it again.
+
+The PIN is checked in the database. Set it up by running `backend/managementpin.sql` in the
+Supabase SQL Editor after `schema.sql`; the existing PIN keeps working. Only **PIN owners** can
+change it, from **Change PIN** at the top of the Accounts page. The PIN owners are the accounts
+that had both Web Admin dashboard and AiLove System access when that file first ran. Accounts
+created later are not PIN owners, and rerunning the file does not add them.
 
 ### Activity
 
@@ -74,6 +79,32 @@ follow the steps at the top of `src/lib/managementPin.ts`.
   website admin dashboard changes, account changes and security events, with who did it.
 
 The code is in `src/management/activity/`.
+
+### Import file
+
+Each booking page has an **Import file** section. **+ Import file** attaches a **guest ID**, a
+**payment receipt**, an **incidental receipt** or another document, in one of two ways:
+
+- **📁 Import file:** a photo or PDF already on the computer or phone.
+- **📷 Camera:** takes a photo with the phone or tablet camera.
+
+Photos are reduced to at most 2000 pixels
+before upload. Files are kept in a private Supabase bucket: only AiLove System accounts can open
+them, through links that expire after 10 minutes. Removing a document asks for a reason, deletes the
+file and keeps a record in the booking history.
+
+Set up once: run `backend/importfile.sql` in the Supabase SQL Editor, **after** `backend/schema.sql`.
+
+## Van transfers
+
+The **Van transfers** page (below Calendar in the sidebar) is the schedule for arrivals (Busuanga Airport to town) and departures (town to the airport), shared (joiner) or private. Staff add transfers by hand with **+ Add van transfer**, and print the schedule for the driver.
+
+Every transfer is linked to the guest folio when the guest also booked a tour. When it is saved, the system looks for a tour booking with the same phone number or email. If the tour booking comes in later, the transfer is linked then. Staff can also choose the booking themselves or mark the transfer as van only. Linked transfers show in the **Van transfers** section of the booking page and in its history.
+
+To charge for a van, open the booking and choose **Additional charges → Van transfer**, or fill in **Van fare** when adding a transfer from the booking page. The fare is added to the booking total and the transfer goes on the schedule. Removing the fare cancels the transfer, and cancelling the transfer removes the fare. Rentals, purchases, requests and discounts are added the same way, from **Additional charges** on the booking page.
+
+Set up once: run `backend/vantransfer.sql` in the Supabase SQL Editor, **after** `backend/schema.sql`.
+The code is in `src/importfile/`.
 
 ### Staff accounts
 

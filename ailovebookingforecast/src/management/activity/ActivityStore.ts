@@ -11,12 +11,12 @@ import {
 } from "./activity";
 import { setOpenAlertCount } from "./alertsState";
 
-/* Rows per page of the activity feed. */
+/* Entries per page in the activity feed. */
 export const ACTIVITY_PAGE = 100;
 
 /*
-  Who is online, every change made and security alerts, for Management only → Activity. The
-  database lets only managers (Web Admin dashboard + AiLove System) read these.
+  Online status, the change log and security alerts for the Activity page. Only managers (Web Admin
+  dashboard + AiLove System) can read them.
 */
 export class ActivityStore {
   private readonly supabase: SupabaseClient;
@@ -45,17 +45,17 @@ export class ActivityStore {
     return alerts;
   }
 
-  /* Marks one alert, or every open alert when id is null, as reviewed. */
+  /* Marks one alert as reviewed, or all open alerts when id is null. */
   async review(id: string | null): Promise<void> {
     await this.call("review_security_alert", { p_id: id });
   }
 
-  /* Called after 3 wrong manager PINs. Never throws: the lockout must work even offline. */
+  /* Called after 3 wrong manager PINs. It never throws, so the lockout still works offline. */
   async reportPinFailure(attempts: number): Promise<void> {
     try {
       await this.supabase.rpc("report_pin_failure", { p_attempts: attempts });
     } catch {
-      /* Ignored on purpose. */
+      /* Deliberately ignored. */
     }
   }
 

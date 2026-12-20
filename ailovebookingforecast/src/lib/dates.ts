@@ -1,7 +1,7 @@
 /*
-  Calendar dates as YYYY-MM-DD strings, the format the database and <input type="date"> use. The
-  business runs on Philippine time, so "today" is always the date in Asia/Manila, whatever time
-  zone the computer is set to. Date arithmetic uses UTC so daylight saving never shifts a day.
+  Calendar dates as YYYY-MM-DD strings, the format used by the database and by date inputs. The
+  business runs on Philippine time, so today always means the date in Asia/Manila regardless of the
+  computer's time zone. Date arithmetic is done in UTC so daylight saving never shifts a day.
 */
 
 export const BUSINESS_TIME_ZONE = "Asia/Manila";
@@ -50,7 +50,7 @@ export function addMonths(iso: string, months: number): string {
   return _fromUtc(date);
 }
 
-/* Whole days from one date to another. Negative when "to" is earlier. */
+/* Number of whole days between two dates. Negative when to is earlier than from. */
 export function daysBetween(from: string, to: string): number {
   return Math.round((_toUtc(to).getTime() - _toUtc(from).getTime()) / 86_400_000);
 }
@@ -69,7 +69,7 @@ export function endOfMonth(iso: string): string {
   return addDays(addMonths(iso, 1), -1);
 }
 
-/* Every date from "from" to "to", both included. */
+/* Every date from from to to, inclusive. */
 export function dateRange(from: string, to: string): string[] {
   const days = daysBetween(from, to);
   return Array.from({ length: Math.max(0, days + 1) }, (_, index) => addDays(from, index));
@@ -125,7 +125,7 @@ export function formatWeekday(iso: string): string {
   return WEEKDAY.format(_toUtc(iso));
 }
 
-/* 11 Dec 2026, 3:45 PM in Philippine time. */
+/* 11 Dec 2026, 3:45 PM, in Philippine time. */
 export function formatDateTime(timestamp: string | null): string {
   if (!timestamp) return "—";
   const date = new Date(timestamp);

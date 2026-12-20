@@ -2,9 +2,8 @@ import { useNavigate } from "react-router";
 import { SMALL_BUTTON } from "./styles";
 
 /*
-  Goes back to the previous page, such as the calendar or the bookings list the user came from.
-  When the page was opened directly (a bookmark or a new tab) there is nothing to go back to, so it
-  opens the fallback page instead.
+  Returns to the previous page, such as the calendar or the bookings list. If the page was opened
+  directly from a bookmark or a new tab there is no history, so it opens the fallback page instead.
 */
 export function BackButton({ fallback, label = "Back" }: { fallback: string; label?: string }) {
   const navigate = useNavigate();

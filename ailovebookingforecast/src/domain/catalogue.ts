@@ -3,9 +3,9 @@ import { groupSizeFor } from "@website/domain/use-cases/privateTourPrice";
 import type { BookingType, Pricing } from "./types";
 
 /*
-  Tours that can be booked, with their list prices. Built from the dashboard's tour_packages and
-  private_tour_rates tables, followed by the website's built-in lists, in the same order the
-  database's list_price function checks them.
+  Bookable tours with their list prices. Built from the tour_packages and private_tour_rates tables,
+  followed by the website's built-in lists, in the same order the database's list_price function
+  checks them.
 */
 export interface JoinerTour {
   id: string;
@@ -17,7 +17,7 @@ export interface JoinerTour {
 export interface PrivateTour {
   id: string;
   name: string;
-  /* One price for the whole group, for each group size. */
+  /* Price for the whole group, by group size. */
   rates: Record<GroupSize, number>;
 }
 
@@ -29,19 +29,22 @@ export interface Catalogue {
 export interface ListPrice {
   name: string | null;
   pricing: Pricing;
-  /* Null when the tour is not on the price list or the group is too big: the team quotes it. */
+  /*
+    Null when the tour isn't on the price list or the group is too large, in which case the team
+    quotes a price.
+  */
   unitPrice: number | null;
 }
 
-/* Joins lists without repeating an id. The first list wins. */
+/* Merges lists without repeating an id. The first list wins. */
 export function mergeById<T extends { id: string }>(...lists: readonly (readonly T[])[]): T[] {
   const seen = new Set<string>();
   return lists.flat().filter((item) => !seen.has(item.id) && seen.add(item.id));
 }
 
 /*
-  List price for one tour line. Preview only: the database prices the booking again when it is
-  saved (public.list_price), and that price is the one that counts.
+  List price for a single tour line. This is only a preview, since the database prices the booking
+  again on save (public.list_price) and that price is final.
 */
 export function listPrice(
   catalogue: Catalogue,
@@ -62,7 +65,9 @@ export function listPrice(
   };
 }
 
-/* Line total: price × passengers for per-person prices, the price itself for group prices. */
+/*
+  Line total. Price times passengers for per-person pricing, or the price itself for group pricing.
+*/
 export function lineTotal(pricing: Pricing, unitPrice: number | null, pax: number): number | null {
   if (unitPrice === null) return null;
   return pricing === "per_pax" ? unitPrice * pax : unitPrice;

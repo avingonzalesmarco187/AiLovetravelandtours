@@ -13,17 +13,16 @@ import type { Booking, DisplayStatus, Payment, PaymentMethod, ScheduledTour } fr
 import { PAYMENT_METHODS } from "./types";
 
 /*
-  Dashboard, calendar, forecast and report figures. Every function only adds up the totals the
-  database calculated per booking and per payment, so the numbers agree on every screen.
+  Figures for the dashboard, calendar, forecast and reports. These functions only add up totals the
+  database has already calculated per booking and per payment, so every screen shows the same
+  numbers.
 
-  Rules:
-    * Tour schedules, passenger counts and forecasts use the TOUR date and leave out cancelled
-      bookings.
-    * Sales use the PAYMENT date: money is counted on the day it was received. Voided payments
-      are ignored and refunds are subtracted.
+  Tour schedules, passenger counts and forecasts are based on the tour date and exclude cancelled
+  bookings. Sales are based on the payment date, so money counts on the day it was received. Voided
+  payments are ignored and refunds are subtracted.
 */
 
-/* Every tour line of active bookings on one date, sorted by tour and then customer. */
+/* All tour lines for active bookings on a given date, sorted by tour and then by customer. */
 export function toursOn(bookings: readonly Booking[], date: string): ScheduledTour[] {
   return toursBetween(bookings, date, date);
 }
@@ -48,7 +47,10 @@ export function toursBetween(
     );
 }
 
-/* All tour lines on a date, cancelled bookings included (shown struck through on the calendar). */
+/*
+  All tour lines on a given date, including cancelled bookings, which the calendar shows struck
+  through.
+*/
 export function allToursBetween(
   bookings: readonly Booking[],
   from: string,
@@ -75,7 +77,7 @@ function _pax(entries: readonly ScheduledTour[]): number {
   return entries.reduce((total, entry) => total + entry.tour.pax, 0);
 }
 
-/* Money actually received: payments minus refunds, ignoring voided payments. */
+/* Money actually received. Payments minus refunds, excluding voided payments. */
 export function netAmount(payment: Payment): number {
   if (payment.voidedAt) return 0;
   return payment.kind === "refund" ? -payment.amount : payment.amount;
@@ -133,15 +135,17 @@ export interface ForecastDay {
   date: string;
   bookings: number;
   passengers: number;
-  /* Tour prices on their tour dates; charges and discounts count on the first tour date. */
+  /*
+    Tour prices are counted on their tour dates. Charges and discounts count on the first tour date.
+  */
   expectedRevenue: number;
-  /* Balances still to collect for bookings whose first tour is on this date. */
+  /* Outstanding balances for bookings whose first tour falls on this date. */
   balanceDue: number;
 }
 
 /*
-  Expected bookings, passengers and revenue for each day, from saved bookings. Adding up the
-  expectedRevenue of every day gives exactly the bookings' totals.
+  Expected bookings, passengers and revenue per day, based on saved bookings. The daily
+  expectedRevenue values add up exactly to the booking totals.
 */
 export function forecastByDay(
   bookings: readonly Booking[],
@@ -184,7 +188,7 @@ export interface ForecastPeriod extends Omit<ForecastDay, "date"> {
   start: string;
 }
 
-/* Adds up daily figures per week (Monday start) or per month. */
+/* Rolls daily figures up into weeks (starting Monday) or months. */
 export function groupForecast(days: readonly ForecastDay[], period: Period): ForecastPeriod[] {
   const keyOf = (date: string) =>
     period === "day" ? date : period === "week" ? startOfWeek(date) : startOfMonth(date);
@@ -212,7 +216,7 @@ export interface MonthTotal {
   amount: number;
 }
 
-/* Money collected per month (by payment date) for the last `months` months, oldest first. */
+/* Money collected per month, by payment date, for the last given number of months. Oldest first. */
 export function monthlyCollections(
   payments: readonly Payment[],
   today: string,
@@ -235,7 +239,7 @@ export interface DayCount {
   count: number;
 }
 
-/* Bookings received per day (Philippine date of creation), cancelled ones included. */
+/* Bookings received per day, by creation date in the Philippines. Includes cancelled bookings. */
 export function bookingsReceivedByDay(
   bookings: readonly Booking[],
   from: string,
@@ -256,7 +260,9 @@ export interface PackageDemand {
   revenue: number;
 }
 
-/* Tours ranked by passengers, for tours dated between from and to. Cancelled bookings excluded. */
+/*
+  Tours ranked by passengers for tour dates between from and to. Cancelled bookings are excluded.
+*/
 export function packageDemand(
   bookings: readonly Booking[],
   from: string,
@@ -279,7 +285,7 @@ export function packageDemand(
 }
 
 /* ---------------------------------------------------------------------------------------------- */
-/* Daily tour report                                                                              */
+/* Daily tour report */
 /* ---------------------------------------------------------------------------------------------- */
 
 export interface TourReport {
@@ -290,7 +296,9 @@ export interface TourReport {
   byStatus: { status: DisplayStatus; bookings: number }[];
   byTour: { tourName: string; bookings: number; passengers: number }[];
   balanceDue: number;
-  /* Cancelled bookings on this date. Listed separately and never counted in the totals. */
+  /*
+    Bookings on this date that were cancelled. Listed separately and never included in the totals.
+  */
   cancelled: ScheduledTour[];
 }
 
@@ -327,7 +335,7 @@ export function tourReport(bookings: readonly Booking[], date: string): TourRepo
 }
 
 /* ---------------------------------------------------------------------------------------------- */
-/* Daily sales report                                                                             */
+/* Daily sales report */
 /* ---------------------------------------------------------------------------------------------- */
 
 export interface SalesByMethod {
@@ -341,24 +349,24 @@ export interface SalesByMethod {
 export interface SalesReport {
   from: string;
   to: string;
-  /* Payments received in the period, voided ones included (shown struck through). */
+  /* Payments received in the period, including voided ones, which are shown struck through. */
   payments: Payment[];
   deposits: number;
   additionalPayments: number;
   refunds: number;
-  /* Deposits + additional payments. */
+  /* Deposits plus additional payments. */
   grossCollected: number;
-  /* Gross collected − refunds: the day's sales collection. */
+  /* Gross collected minus refunds, which is the day's sales collection. */
   netCollected: number;
   byMethod: SalesByMethod[];
   byDay: { date: string; net: number; count: number }[];
-  /* Bookings recorded in the period (by the date they were created). */
+  /* Bookings created in the period. */
   bookingsRecorded: number;
   bookingValue: number;
   discountsGiven: number;
   /* Bookings cancelled in the period. */
   cancelledBookings: Booking[];
-  /* Balances of all active bookings right now. */
+  /* Current balances of all active bookings. */
   outstandingNow: number;
 }
 

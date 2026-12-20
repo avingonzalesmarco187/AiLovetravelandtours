@@ -22,8 +22,8 @@ import { cx } from "@shared/lib/classnames";
 const PAGE = 50;
 
 /*
-  "payment" has no control on this page; it is set by the dashboard's Fully paid, Partial and Unpaid
-  cards and shown as a removable chip above the list.
+  The payment filter has no control on this page. It is set by the dashboard's Fully paid, Partial
+  and Unpaid cards and appears as a removable chip above the list.
 */
 const FILTER_KEYS = ["q", "status", "payment", "source", "tour", "sort"] as const;
 
@@ -61,7 +61,7 @@ function _matchesText(booking: Booking, query: string): boolean {
     .every((word) => haystack.includes(word));
 }
 
-/* Every booking, with search and filters kept in the address so a filtered list can be bookmarked. */
+/* All bookings. Search and filters are kept in the URL, so a filtered list can be bookmarked. */
 export function BookingsPage() {
   const { bookings } = useBookingData();
   const [params, setParams] = useSearchParams();

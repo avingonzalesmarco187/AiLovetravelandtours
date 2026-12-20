@@ -4,9 +4,9 @@ import { type Catalogue, lineTotal, listPrice } from "./catalogue";
 import type { Booking, BookingType, Pricing, PriceSource } from "./types";
 
 /*
-  The booking form (new walk-in booking or edit). Values are kept as typed text until the booking
-  is saved. The totals shown while typing are a preview; the database checks everything and prices
-  the booking again when it is saved.
+  State for the booking form, used for new walk-in bookings and for edits. Values stay as typed text
+  until the booking is saved. The totals shown while typing are only a preview, because the database
+  validates and prices the booking again on save.
 */
 
 export interface GuestDraft {
@@ -19,9 +19,11 @@ export interface GuestDraft {
 
 export interface TourDraft {
   key: string;
-  /* Id of the saved line, so the database keeps its price when nothing about it changes. */
+  /*
+    Id of the saved line, so the database keeps its price when nothing about the line has changed.
+  */
   id?: string;
-  /* Empty for a tour that is not on the price list. */
+  /* Empty for a tour that isn't on the price list. */
   tourId: string;
   tourName: string;
   tourDate: string;
@@ -29,9 +31,9 @@ export interface TourDraft {
   pax: string;
   priceSource: PriceSource;
   pricing: Pricing;
-  /* Manual price as typed. */
+  /* Manual price, as typed. */
   unitPrice: string;
-  /* What the line looked like when it was loaded, to know whether its saved price still applies. */
+  /* The line as it was loaded, used to tell whether its saved price still applies. */
   saved?: { tourId: string; bookingType: BookingType; pax: number; unitPrice: number | null };
 }
 
@@ -147,8 +149,8 @@ export interface TourPreview {
 }
 
 /*
-  Price of one line as the database will save it: a manual price as typed, the saved price when the
-  line's tour, type and passengers are unchanged, otherwise the list price.
+  Price of one line as the database will save it. A manual price is used as typed. The saved price
+  is kept when the tour, type and passengers haven't changed. Otherwise the list price applies.
 */
 export function previewTour(tour: TourDraft, catalogue: Catalogue): TourPreview {
   const pax = _pax(tour.pax);
@@ -181,7 +183,9 @@ export interface DraftTotals {
   toursTotal: number;
   charges: number;
   discounts: number;
-  /* Package price × passengers (or group price) + additional charges − discounts. */
+  /*
+    Package price times passengers (or the group price), plus additional charges, minus discounts.
+  */
   total: number;
   needsQuote: boolean;
 }
@@ -206,7 +210,7 @@ export function previewTotals(draft: BookingDraft, catalogue: Catalogue): DraftT
   };
 }
 
-/* Checks the form before it is sent. The database repeats every check. */
+/* Validates the form before it is submitted. The database repeats every check. */
 export function validateDraft(draft: BookingDraft): DraftErrors {
   const errors: DraftErrors = {};
   if (!draft.customerName.trim()) errors.customerName = "Enter the customer or booking name.";
@@ -243,7 +247,7 @@ export function validateDraft(draft: BookingDraft): DraftErrors {
   return errors;
 }
 
-/* The JSON the save_booking database function expects. */
+/* Payload for the save_booking database function. */
 export function draftToPayload(
   draft: BookingDraft,
   options: { id?: string; clientKey?: string },
@@ -275,11 +279,6 @@ export function draftToPayload(
       pricing: tour.pricing,
       unit_price:
         tour.priceSource === "manual" ? String(parseAmount(tour.unitPrice) ?? tour.unitPrice) : "",
-    })),
-    adjustments: draft.adjustments.map((adjustment) => ({
-      kind: adjustment.kind,
-      label: adjustment.label.trim(),
-      amount: String(parseAmount(adjustment.amount) ?? adjustment.amount),
     })),
   };
 }

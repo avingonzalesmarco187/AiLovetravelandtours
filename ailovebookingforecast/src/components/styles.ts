@@ -1,4 +1,7 @@
-/* Shared styles for the booking system. Small buttons and notices come from the admin dashboard. */
+/*
+  Shared styles for the AiLove System. Small buttons and notices are reused from the Web Admin
+  dashboard.
+*/
 export {
   DANGER_BUTTON,
   ICON_BUTTON,
@@ -12,7 +15,7 @@ export const PANEL =
 
 export const PANEL_TITLE = "font-serif text-lg text-cream";
 
-/* White sheet for reports and vouchers. Looks the same on screen and on paper. */
+/* White sheet used for reports and vouchers, so they look the same on screen and on paper. */
 export const PAPER =
   "mx-auto w-full max-w-[210mm] rounded-lg bg-white p-6 text-[13px] leading-relaxed text-zinc-900 shadow-[0_20px_60px_rgb(0_0_0/0.5)] sm:p-10 print:max-w-none print:rounded-none print:p-0 print:shadow-none";
 

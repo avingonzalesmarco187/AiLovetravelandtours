@@ -3,16 +3,15 @@ import { Outlet } from "react-router";
 import { LockIcon } from "@forecast/components/LockAnimations";
 import { INPUT, PANEL, PANEL_TITLE, PRIMARY_BUTTON } from "@forecast/components/styles";
 import { setManagementUnlocked } from "@forecast/lib/managementLock";
-import { MANAGEMENT_PIN_LENGTH, checkManagementPin } from "@forecast/lib/managementPin";
+import { cleanPin, MANAGEMENT_PIN_LENGTH } from "@forecast/lib/managementPin";
 import { SecurityAlertsBanner } from "@forecast/management/activity/SecurityAlertsBanner";
 import { useServices } from "@forecast/services";
 
-/* After 3 wrong PINs in a row the form pauses for 30 seconds and managers are alerted. */
+/* After 3 wrong PINs in a row the form pauses for 30 seconds and managers receive an alert. */
 const MAX_TRIES = 3;
 const LOCKOUT_MS = 30_000;
 /*
-  Wrong tries are counted for the whole browser tab, so leaving the page or reloading does not
-  reset the count.
+  Wrong attempts are counted per browser tab, so leaving or reloading the page doesn't reset them.
 */
 const TRIES_KEY = "ailove-management-pin-tries";
 const LOCKED_KEY = "ailove-management-pin-locked-until";
@@ -29,22 +28,21 @@ function _writeNumber(key: string, value: number): void {
   try {
     sessionStorage.setItem(key, String(value));
   } catch {
-    /* Private browsing can block storage; the count then lasts until the page is left. */
+    /* Private browsing can block storage. In that case the count lasts until the page is left. */
   }
 }
 
-const LOCKED_MESSAGE =
-  "Too many incorrect attempts. Managers have been notified. Please wait 30 seconds before trying again.";
-/* Time to let the unlock animation play before the page appears. */
+const LOCKED_MESSAGE = "Too many incorrect attempts. Please wait 30 seconds before trying again.";
+/* Gives the unlock animation time to play before the page appears. */
 const OPEN_DELAY_MS = 600;
 
 /*
-  Guards the Management only area (Dashboard, Daily sales report, Activity and Accounts) with the 6-digit manager PIN.
-  It wraps every management page, so moving between them stays unlocked, while leaving the area or
-  reloading the page locks it again. The unlock is never remembered.
+  Protects the Management only area (Dashboard, Daily sales report, Activity and Accounts) with the
+  6-digit manager PIN. It wraps every management page, so moving between them keeps it unlocked.
+  Leaving the area or reloading locks it again. The unlock is never stored.
 */
 export function ManagementPinGate() {
-  const { activity } = useServices();
+  const { activity, pin: pinStore } = useServices();
   const [unlocked, setUnlocked] = useState(false);
   const [opening, setOpening] = useState(false);
   const [pin, setPin] = useState("");
@@ -53,7 +51,7 @@ export function ManagementPinGate() {
   const [wrongTries, setWrongTries] = useState(() => _readNumber(TRIES_KEY));
   const [lockedUntil, setLockedUntil] = useState(() => _readNumber(LOCKED_KEY));
 
-  /* Leaving the management area locks it again, and the sidebar padlock closes. */
+  /* Leaving the management area locks it and closes the sidebar padlock. */
   useEffect(() => () => setManagementUnlocked(false), []);
 
   if (unlocked) {
@@ -76,7 +74,16 @@ export function ManagementPinGate() {
       return;
     }
     setChecking(true);
-    const ok = await checkManagementPin(pin);
+    let ok: boolean;
+    try {
+      ok = await pinStore.verify(pin);
+    } catch (failure) {
+      /* A database or network problem is not a wrong PIN, so it is not counted. */
+      setChecking(false);
+      setPin("");
+      setError(failure instanceof Error ? failure.message : "The PIN could not be checked.");
+      return;
+    }
     setChecking(false);
     if (ok) {
       setWrongTries(0);
@@ -100,15 +107,12 @@ export function ManagementPinGate() {
     } else {
       setWrongTries(tries);
       _writeNumber(TRIES_KEY, tries);
-      const left = MAX_TRIES - tries;
-      setError(
-        `Incorrect PIN. ${left} attempt${left === 1 ? "" : "s"} left before managers are notified.`,
-      );
+      setError("Incorrect PIN.");
     }
   };
 
   return (
-    <div className="flex justify-center py-10">
+    <div className="flex min-h-[calc(100dvh-9rem)] items-center justify-center py-10">
       <form onSubmit={onSubmit} className={`${PANEL} w-full max-w-sm text-center`} noValidate>
         <LockIcon
           locked={!opening}
@@ -117,18 +121,11 @@ export function ManagementPinGate() {
         <p className="mb-2 inline-block rounded-full border border-gold/40 bg-gold/10 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-gold-light uppercase">
           Restricted · Management only
         </p>
-        <h1 className={PANEL_TITLE}>Management area</h1>
-        <p className="mt-1 mb-4 text-sm text-muted">
-          The dashboard and sales report contain confidential business and financial information.
-          Enter the 6-digit manager PIN to continue.
-        </p>
+        <h1 className={`${PANEL_TITLE} mb-4`}>Management area</h1>
         <label htmlFor="management-pin" className="sr-only">
           Manager PIN
         </label>
-        {/*
-          A plain text box, not a password box, so the browser never offers to save the PIN. The
-          typed digits are invisible; the dots below show how many have been entered.
-        */}
+        {/* A plain text field rather than a password field, so the browser never offers to save the PIN. The digits are hidden and the dots underneath show how many have been entered. */}
         <div className="relative">
           <input
             id="management-pin"
@@ -147,7 +144,7 @@ export function ManagementPinGate() {
             maxLength={MANAGEMENT_PIN_LENGTH}
             value={pin}
             onChange={(event) => {
-              setPin(event.target.value.replace(/\D/g, "").slice(0, MANAGEMENT_PIN_LENGTH));
+              setPin(cleanPin(event.target.value));
               setError("");
             }}
             aria-invalid={error !== ""}

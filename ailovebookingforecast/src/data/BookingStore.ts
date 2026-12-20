@@ -18,11 +18,14 @@ const NOT_SET_UP =
 /* Rows per request. PostgREST returns at most 1000 by default. */
 const PAGE_SIZE = 1000;
 
-/* Turns a database error into a message the team can act on. */
+/* Converts a database error into a message staff can act on. */
 export function storeError(error: { code?: string; message?: string }): Error {
   if (isNetworkFailure(error.message)) return describeSupabaseError(error);
   switch (error.code) {
-    /* Messages from the booking functions are written for the team, so they are shown as is. */
+    /*
+      Errors raised by the booking functions are already written for staff, so they are shown
+      unchanged.
+    */
     case "P0001":
       return new Error(error.message ?? "The booking could not be saved.");
     case "42501":
@@ -38,9 +41,9 @@ export function storeError(error: { code?: string; message?: string }): Error {
 }
 
 /*
-  Reads and writes bookings in Supabase. Reads come from the booking_overview view, which
-  calculates every total. Writes go through the database functions in backend/schema.sql, which
-  validate the data and write the booking history.
+  Reads and writes bookings in Supabase. Reads use the booking_overview view, which calculates all
+  the totals. Writes go through the functions in backend/schema.sql, which validate the data and
+  record the booking history.
 */
 export class BookingStore {
   private readonly supabase: SupabaseClient;
@@ -70,7 +73,10 @@ export class BookingStore {
     return (data ?? []).map(parseEvent);
   }
 
-  /* Tours that can be booked: the dashboard's lists first, then the website's built-in lists. */
+  /*
+    Bookable tours. The Web Admin dashboard's lists come first, followed by the website's built-in
+    lists.
+  */
   async loadCatalogue(): Promise<Catalogue> {
     const [packages, rates] = await Promise.all([
       this.supabase.from("tour_packages").select("id, name, price_per_pax").order("sort_order"),
@@ -130,7 +136,32 @@ export class BookingStore {
     });
   }
 
-  /* Calls onChange whenever a booking, tour or payment changes, including website bookings. */
+  /* Adds an additional charge or a discount on the booking page. */
+  async addCharge(
+    bookingId: string,
+    kind: "charge" | "discount",
+    label: string,
+    amount: string,
+  ): Promise<void> {
+    await this.call("add_booking_charge", {
+      p: { booking_id: bookingId, kind, label, amount },
+    });
+  }
+
+  /* Changes the description or amount of a charge or a discount. */
+  async updateCharge(adjustmentId: string, label: string, amount: string): Promise<void> {
+    await this.call("update_booking_charge", { p: { id: adjustmentId, label, amount } });
+  }
+
+  /* Removing a van fare also cancels the van transfer it paid for. */
+  async removeCharge(adjustmentId: string): Promise<void> {
+    await this.call("remove_booking_charge", { p_id: adjustmentId });
+  }
+
+  /*
+    Calls onChange whenever a booking, tour or payment changes, including bookings made on the
+    website.
+  */
   subscribe(onChange: () => void): () => void {
     const channel = this.supabase
       .channel("booking-changes")

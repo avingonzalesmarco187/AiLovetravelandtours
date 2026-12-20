@@ -11,7 +11,7 @@ import { addDays, formatDate, formatDateTime, isIsoDate } from "@forecast/lib/da
 import { formatMoney } from "@forecast/lib/money";
 
 /*
-  Printable list of the tours on one day (today by default), by TOUR date. Cancelled bookings are
+  Printable list of the tours on a given day, today by default, by tour date. Cancelled bookings are
   listed at the end for reference and never counted in the totals.
 */
 export function TourReportPage() {

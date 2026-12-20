@@ -12,13 +12,13 @@ export interface NewAccount {
 }
 
 export interface CreateResult {
-  /* False when the email already had a sign-in account; it was given access instead. */
+  /* False when the email already had a sign-in. In that case it was given access instead. */
   created: boolean;
-  /* True when Supabase sent a confirmation email that must be opened before signing in. */
+  /* True when Supabase sent a confirmation email that must be opened before the first sign-in. */
   needsEmailConfirmation: boolean;
 }
 
-/* Turns Supabase sign-up errors into steps the manager can follow. */
+/* Converts Supabase sign-up errors into steps the manager can follow. */
 function _signUpError(error: { code?: string; message?: string }): Error {
   if (isNetworkFailure(error.message)) {
     return new Error("Couldn't reach Supabase. Check your internet connection.");
@@ -47,7 +47,8 @@ function _signUpError(error: { code?: string; message?: string }): Error {
 
 /*
   Staff accounts for the Web Admin dashboard and the AiLove System. Access is changed through the
-  database functions in backend/schema.sql, which only managers (Web Admin dashboard + AiLove System) may call.
+  functions in backend/schema.sql, which only managers (Web Admin dashboard + AiLove System) are
+  allowed to call.
 */
 export class AccountsStore {
   private readonly supabase: SupabaseClient;
@@ -73,10 +74,10 @@ export class AccountsStore {
   }
 
   /*
-    Records an invitation for the email, then creates the sign-in. The database only accepts
-    invited sign-ups and gives the new sign-in its access straight away. An email that already has
-    a sign-in just gets access. The sign-up runs on a separate connection that keeps no session,
-    so the manager stays signed in as themselves.
+    Registers an invitation for the email, then creates the sign-in. The database only accepts
+    invited sign-ups and grants access as soon as the account is created. If the email already has a
+    sign-in, it simply gets access. The sign-up runs on a separate client without a session, so the
+    manager stays signed in as themselves.
   */
   async create(account: NewAccount): Promise<CreateResult> {
     const email = account.email.trim();
@@ -112,7 +113,7 @@ export class AccountsStore {
     };
   }
 
-  /* Where a new staff member signs in, used as the link in the confirmation email. */
+  /* Sign-in address for the new staff member, used as the link in the confirmation email. */
   private signInUrl(access: AccountAccess): string {
     const base = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/+$/, "")}`;
     return access === "admin" ? `${base}/webadmin/` : `${base}/ailovesystem/`;

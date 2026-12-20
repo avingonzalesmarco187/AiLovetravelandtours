@@ -8,9 +8,9 @@ import type { FormEmailSender } from "./formEmailSenders";
 import type { BookingRecorder } from "./SupabaseBookingRecorder";
 
 /*
-  Saves each booking in the booking system (when it is connected) and emails it to the business.
-  Either one is enough: a booking that was saved but could not be emailed still appears in the
-  booking system, and a booking that could not be saved still arrives by email.
+  Saves each booking in the AiLove System, when it is connected, and emails it to the business.
+  Either one is enough. A booking that was saved but couldn't be emailed still shows up in the
+  AiLove System, and one that couldn't be saved still arrives by email.
 */
 export class EmailBookingRepository implements BookingRepository {
   private readonly send: FormEmailSender;

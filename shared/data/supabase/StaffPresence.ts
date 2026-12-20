@@ -3,8 +3,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type PresenceApp = "booking" | "admin";
 
 /*
-  Tells the database that a staff member is using the booking system or the admin dashboard, so
-  managers can see who is online. Errors are ignored: a missed heartbeat must never interrupt work.
+  Lets the database know a staff member is using the AiLove System or the Web Admin dashboard, so
+  managers can see who is online. Errors are ignored, since a missed heartbeat should never
+  interrupt work.
 */
 export class StaffPresence {
   private readonly supabase: SupabaseClient;
@@ -29,7 +30,7 @@ export class StaffPresence {
         p_online: online,
       });
     } catch {
-      /* Offline or not set up yet: try again with the next heartbeat. */
+      /* Offline or not set up yet. The next heartbeat will try again. */
     }
   }
 }

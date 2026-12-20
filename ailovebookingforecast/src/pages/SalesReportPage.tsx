@@ -21,9 +21,9 @@ const PERIODS: readonly Period[] = ["day", "week", "month"];
 const KIND_LABELS = { deposit: "Deposit", additional: "Additional", refund: "Refund" } as const;
 
 /*
-  Printable sales report. Money is counted on the day it was RECEIVED (the payment date), never on
-  the booking or tour date. A partial payment counts only the amount received. Voided payments are
-  listed but not counted; refunds are subtracted.
+  Printable sales report. Money is counted on the date it was received, never on the booking or tour
+  date. A partial payment counts only the amount received. Voided payments are listed but not
+  counted, and refunds are subtracted.
 */
 export function SalesReportPage() {
   const { bookings, payments, today } = useBookingData();

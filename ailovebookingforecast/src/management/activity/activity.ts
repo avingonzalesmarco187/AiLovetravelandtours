@@ -1,6 +1,6 @@
 import type { AccountAccess } from "@forecast/management/accounts/accounts";
 
-/* Where a change happened. */
+/* Where the change was made. */
 export type ActivityArea = "booking" | "website" | "accounts" | "security";
 
 export const AREA_LABELS: Record<ActivityArea, string> = {
@@ -43,7 +43,7 @@ export interface SecurityAlert {
   reviewedByEmail: string;
 }
 
-/* Online means a heartbeat within the last 2 minutes, the same rule as the database. */
+/* Online means a heartbeat in the last 2 minutes, the same rule the database uses. */
 export const ONLINE_WINDOW_MS = 2 * 60_000;
 
 export function isOnline(lastSeen: string | null, now: number): boolean {
@@ -100,7 +100,7 @@ export function parseAlerts(value: unknown): SecurityAlert[] {
   }));
 }
 
-/* Short summary of what changed, from the details stored with the entry. */
+/* Short summary of the change, built from the details stored with the entry. */
 export function describeDetails(details: Record<string, unknown>): string {
   const parts: string[] = [];
   if (Array.isArray(details.changed) && details.changed.length > 0) {

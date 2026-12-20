@@ -8,7 +8,7 @@ export interface LoginPageProps {
   onSignedIn: (email: string) => void;
 }
 
-/* Sign-in with the same admin account as the website dashboard. */
+/* Sign-in page. Uses the same staff accounts as the Web Admin dashboard. */
 export function LoginPage({ onSignedIn }: LoginPageProps) {
   const { auth } = useServices();
   const [email, setEmail] = useState("");

@@ -1,5 +1,5 @@
 
--- AiLove Booking Forecast: bookings, payments, booking history and price checks.
+-- AiLove Travel and Tours booking system: bookings, payments, booking history and price checks.
 
 create table if not exists public.booking_price_list (
   tour_id text not null check (char_length(tour_id) between 1 and 80),
@@ -7,7 +7,7 @@ create table if not exists public.booking_price_list (
   tour_name text not null check (char_length(tour_name) between 1 and 160),
   -- Joiners: price per person.
   joiner_price numeric(12, 2) check (joiner_price >= 0),
-  -- Private: { "1 pax": 3700, "2-3 pax": 2500, ... }, one price for the whole group.
+  -- Private: { "1 pax": 3700, "2-3 pax": 2500, ... }, a single price for the whole group.
   private_rates jsonb check (private_rates is null or jsonb_typeof(private_rates) = 'object'),
   primary key (tour_id, booking_type)
 );
@@ -48,8 +48,8 @@ on conflict (tour_id, booking_type) do update
       private_rates = excluded.private_rates;
 
 -- ---------------------------------------------------------------------------------------
--- Booking reference numbers: AL2612-00042 (year and month in the Philippines, then a
--- number that never repeats).
+-- Booking reference numbers such as AL2612-00042: the year and month in the Philippines,
+-- followed by a running number that is never reused.
 -- ---------------------------------------------------------------------------------------
 create sequence if not exists public.booking_reference_seq;
 
@@ -77,17 +77,17 @@ create table if not exists public.bookings (
   contact_method text not null default '' check (char_length(contact_method) <= 30),
   pickup_location text not null default '' check (char_length(pickup_location) <= 300),
   special_requests text not null default '' check (char_length(special_requests) <= 2000),
-  -- Internal remarks from the team. Printed on reports, not on the voucher.
+  -- Internal remarks from the team. Printed on reports but not on the voucher.
   remarks text not null default '' check (char_length(remarks) <= 4000),
-  -- Other answers from the website form (food allergy, rentals, emergency contact, ...).
+  -- Other answers from the website form, such as food allergies, rentals and an emergency contact.
   details jsonb not null default '{}' check (jsonb_typeof(details) = 'object'),
-  -- Tour status only. Payment status comes from the payments table.
+  -- Tour status only. Payment status is derived from the payments table.
   tour_status text not null default 'scheduled'
     check (tour_status in ('scheduled', 'completed', 'cancelled')),
   completed_at timestamptz,
   cancelled_at timestamptz,
   cancel_reason text not null default '' check (char_length(cancel_reason) <= 500),
-  -- Sent with each submission so a double click or a retry never saves the booking twice.
+  -- Sent with every submission, so a double click or a retry can't save the booking twice.
   client_key uuid unique,
   created_by_email text not null default '',
   created_at timestamptz not null default now(),
@@ -105,22 +105,22 @@ create table if not exists public.booking_guests (
 );
 create index if not exists booking_guests_booking_idx on public.booking_guests (booking_id);
 
--- One tour on one date. A booking can include several.
+-- One tour on one date. A booking can have several.
 create table if not exists public.booking_tours (
   id uuid primary key default gen_random_uuid(),
   booking_id uuid not null references public.bookings (id) on delete cascade,
   position smallint not null default 0,
   tour_id text not null default '' check (char_length(tour_id) <= 80),
-  -- Copied when saved, so later renames don't change old bookings.
+  -- Copied at save time, so renaming a tour later doesn't change old bookings.
   tour_name text not null check (char_length(tour_name) between 1 and 160),
   tour_date date not null,
   booking_type text not null check (booking_type in ('Joiners', 'Private')),
   pax integer not null check (pax between 1 and 100),
-  -- per_pax: price x passengers (joiners). per_group: one price for the whole group (private).
+  -- per_pax is price times passengers (joiners). per_group is a single price for the group (private).
   pricing text not null check (pricing in ('per_pax', 'per_group')),
-  -- list: priced from the price list. manual: price entered by the team.
+  -- list means priced from the price list. manual means the price was entered by the team.
   price_source text not null default 'list' check (price_source in ('list', 'manual')),
-  -- Null while the price still has to be quoted.
+  -- Null while the price still needs to be quoted.
   unit_price numeric(12, 2) check (unit_price between 0 and 10000000),
   line_total numeric(12, 2) generated always as (
     case when pricing = 'per_pax' then unit_price * pax else unit_price end
@@ -129,7 +129,7 @@ create table if not exists public.booking_tours (
 create index if not exists booking_tours_booking_idx on public.booking_tours (booking_id);
 create index if not exists booking_tours_date_idx on public.booking_tours (tour_date);
 
--- Additional charges (added to the total) and discounts (taken off the total).
+-- Additional charges are added to the total and discounts are taken off.
 create table if not exists public.booking_adjustments (
   id uuid primary key default gen_random_uuid(),
   booking_id uuid not null references public.bookings (id) on delete cascade,
@@ -140,14 +140,14 @@ create table if not exists public.booking_adjustments (
 );
 create index if not exists booking_adjustments_booking_idx on public.booking_adjustments (booking_id);
 
--- Every payment is its own record. Payments are never deleted: a mistake is voided instead.
+-- Each payment is its own record. Payments are never deleted, a mistake is voided instead.
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   booking_id uuid not null references public.bookings (id) on delete restrict,
   -- The day the money was received. The sales report is based on this date.
   paid_on date not null,
   amount numeric(12, 2) not null check (amount > 0 and amount <= 10000000),
-  -- deposit: first payment. additional: later payments. refund: money returned.
+  -- deposit is the first payment, additional covers later payments, refund is money returned.
   kind text not null check (kind in ('deposit', 'additional', 'refund')),
   method text not null check (method in ('Cash', 'GCash', 'Bank transfer', 'Card')),
   reference_no text not null default '' check (char_length(reference_no) <= 80),
@@ -161,7 +161,7 @@ create table if not exists public.payments (
 create index if not exists payments_booking_idx on public.payments (booking_id);
 create index if not exists payments_paid_on_idx on public.payments (paid_on);
 
--- Booking history: who changed what, and when.
+-- Booking history, recording who changed what and when.
 create table if not exists public.booking_events (
   id bigint generated always as identity primary key,
   booking_id uuid not null references public.bookings (id) on delete cascade,
@@ -177,10 +177,10 @@ create trigger touch_updated_at before update on public.bookings
   for each row execute function public.touch_updated_at();
 
 -- ---------------------------------------------------------------------------------------
--- Staff accounts. Each person can have access to one or both apps:
---   Web Admin dashboard: listed in public.admins (see admin/backend/schema.sql).
---   AiLove System: listed in public.booking_staff.
--- People with both are managers: they can open Accounts and Activity in the AiLove System.
+-- Staff accounts. Each person can have access to one or both apps.
+--   Web Admin dashboard, through public.admins (see admin/backend/schema.sql).
+--   AiLove System, through public.booking_staff.
+-- People with both are managers and can open Accounts and Activity in the AiLove System.
 -- ---------------------------------------------------------------------------------------
 create table if not exists public.booking_staff (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -190,7 +190,7 @@ create table if not exists public.booking_staff (
 alter table public.booking_staff enable row level security;
 revoke all on public.booking_staff from anon, authenticated;
 
--- Who gave or removed access, and when.
+-- Records who granted or removed access, and when.
 create table if not exists public.staff_access_log (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
@@ -201,8 +201,8 @@ create table if not exists public.staff_access_log (
 alter table public.staff_access_log enable row level security;
 revoke all on public.staff_access_log from anon, authenticated;
 
--- One-time upgrade: Web Admin dashboard accounts used to include the AiLove System, so they keep
--- both. Runs only once, so later choices of "Web Admin dashboard only" are never undone.
+-- One-time upgrade. Web Admin dashboard accounts used to include the AiLove System, so they keep
+-- both. It only runs once, so choosing Web Admin dashboard only later is never undone.
 do $$
 begin
   if to_regclass('public.staff_access_upgraded') is null then
@@ -215,7 +215,7 @@ begin
 end;
 $$;
 
--- True for everyone with AiLove System access.
+-- True for anyone with AiLove System access.
 create or replace function public.is_booking_user()
 returns boolean
 language sql
@@ -226,7 +226,7 @@ as $$
   select exists (select 1 from public.booking_staff where user_id = (select auth.uid()));
 $$;
 
--- True for managers: access to both the Web Admin dashboard and the AiLove System.
+-- True for managers, meaning access to both the Web Admin dashboard and the AiLove System.
 create or replace function public.is_account_manager()
 returns boolean
 language sql
@@ -237,7 +237,7 @@ as $$
   select public.is_admin() and public.is_booking_user();
 $$;
 
--- 'both', 'admin' (Web Admin dashboard only), 'booking' (AiLove System only) or 'none'.
+-- Returns 'both', 'admin' (Web Admin dashboard only), 'booking' (AiLove System only) or 'none'.
 create or replace function public.staff_access_of(p_user_id uuid)
 returns text
 language sql
@@ -262,8 +262,8 @@ grant execute on function public.is_account_manager() to anon, authenticated;
 revoke all on function public.staff_access_of(uuid) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------
--- Access: admins and booking staff can read everything. Nobody writes directly; the functions
--- below do.
+-- Access rules. Admins and booking staff can read everything. Nobody writes to these tables
+-- directly, all changes go through the functions below.
 -- ---------------------------------------------------------------------------------------
 do $$
 declare
@@ -286,17 +286,17 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- One row per booking with its tours, guests, adjustments and money totals. Every screen and
--- report reads its numbers from here.
+-- One row per booking with its tours, guests, adjustments and totals. Every screen and report
+-- takes its figures from this view.
 --   Total   = sum of tour prices (price x passengers, or the group price) + charges - discounts
 --   Paid    = deposits + additional payments - refunds (voided payments are ignored)
 --   Balance = Total - Paid
 -- ---------------------------------------------------------------------------------------
--- Dropped first so the view can change shape when this file is run again. Nothing else
--- depends on it, and its permissions are granted again below.
+-- Dropped first so the view can change shape when this file runs again. Nothing else depends
+-- on it, and its permissions are granted again further down.
 drop view if exists public.booking_overview;
 
--- Removes the incidental charges feature, which is no longer used. Safe when it was never set up.
+-- Removes the old incidental charges feature. Safe to run if it was never installed.
 drop function if exists public.add_incidental(jsonb);
 drop function if exists public.void_incidental(uuid, text);
 drop table if exists public.booking_incidentals;
@@ -331,7 +331,7 @@ guests as (
 adjustments as (
   select
     a.booking_id,
-    jsonb_agg(jsonb_build_object('kind', a.kind, 'label', a.label, 'amount', a.amount)
+    jsonb_agg(jsonb_build_object('id', a.id, 'kind', a.kind, 'label', a.label, 'amount', a.amount)
       order by a.position) as adjustments,
     coalesce(sum(a.amount) filter (where a.kind = 'charge'), 0) as charges,
     coalesce(sum(a.amount) filter (where a.kind = 'discount'), 0) as discounts
@@ -387,7 +387,7 @@ status as (
 )
 select
   s.*,
-  -- The colour shown everywhere: green, yellow, red, gold, pink (grey when cancelled).
+  -- Colour shown everywhere: green, yellow, red, gold or pink, and grey when cancelled.
   case
     when s.tour_status = 'cancelled' then 'cancelled'
     when s.tour_status = 'completed' and s.payment_status = 'paid' then 'completed_paid'
@@ -411,7 +411,7 @@ as $$
   select (now() at time zone 'Asia/Manila')::date;
 $$;
 
--- Group size bracket used by private tour prices. Null for 0 or more than 10 guests.
+-- Group size bracket for private tour prices. Null for 0 guests or more than 10.
 create or replace function public.group_size_bracket(p_pax integer)
 returns text
 language sql
@@ -428,9 +428,9 @@ as $$
   end;
 $$;
 
--- List price for one tour line: the dashboard's tables first, then the built-in price list.
--- Joiners pay per person. Private tours pay one price for the whole group. unit_price is null
--- when the tour is unknown or the group is too big, which means the team has to quote it.
+-- List price for a tour line. Checks the Web Admin dashboard tables first, then the built-in list.
+-- Joiners pay per person and private tours pay one price for the group. unit_price is null when
+-- the tour is unknown or the group is too large, in which case the team quotes a price.
 create or replace function public.list_price(
   p_tour_id text,
   p_booking_type text,
@@ -473,7 +473,7 @@ begin
 end;
 $$;
 
--- Raises a readable error. The dashboard shows the message as it is.
+-- Raises an error with a readable message, which the app shows as is.
 create or replace function public.booking_fail(p_message text)
 returns void
 language plpgsql
@@ -484,7 +484,7 @@ begin
 end;
 $$;
 
--- Trimmed text from a JSON field, '' when missing.
+-- Trimmed text from a JSON field, or '' when it's missing.
 create or replace function public.jtext(p jsonb, p_key text)
 returns text
 language sql
@@ -494,7 +494,7 @@ as $$
   select btrim(coalesce(p ->> p_key, ''));
 $$;
 
--- Records one line in the booking history.
+-- Adds an entry to the booking history.
 create or replace function public.log_booking_event(p_booking_id uuid, p_action text, p_details jsonb)
 returns void
 language sql
@@ -510,7 +510,7 @@ as $$
   );
 $$;
 
--- Checks that the signed-in user is an admin.
+-- Makes sure the signed-in user has AiLove System access.
 create or replace function public.require_admin()
 returns void
 language plpgsql
@@ -525,7 +525,7 @@ begin
 end;
 $$;
 
--- Validates the guest and tour lists shared by website and walk-in bookings.
+-- Validates the guest and tour lists used by both website and walk-in bookings.
 create or replace function public.validate_booking_lists(p jsonb, p_allow_past boolean)
 returns void
 language plpgsql
@@ -588,7 +588,7 @@ begin
 end;
 $$;
 
--- Inserts the guest list in order.
+-- Inserts the guest list in its original order.
 create or replace function public.insert_booking_guests(p_booking_id uuid, p_guests jsonb)
 returns void
 language sql
@@ -607,8 +607,8 @@ as $$
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- Website bookings. Called by the booking form on the website, so visitors may run it.
--- Prices are always looked up here; prices sent by the browser are ignored.
+-- Website bookings. Called by the booking form on the website, so anonymous visitors may run it.
+-- Prices are always looked up here. Any price sent by the browser is ignored.
 -- Returns { "reference": "AL2612-00042", "duplicate": false }.
 -- ---------------------------------------------------------------------------------------
 create or replace function public.submit_website_booking(p jsonb)
@@ -635,7 +635,7 @@ begin
   end if;
   v_key := public.jtext(p, 'client_key')::uuid;
 
-  -- The same submission sent twice (double click, retry): return the first booking.
+  -- The same submission arriving twice (double click or retry) returns the original booking.
   select b.reference into v_existing from public.bookings b where b.client_key = v_key;
   if found then
     return jsonb_build_object('reference', v_existing, 'duplicate', true);
@@ -662,7 +662,7 @@ begin
     perform public.booking_fail('The booking is too large.');
   end if;
 
-  -- The same person sending the same tour again within 15 minutes: keep the first booking.
+  -- The same person sending the same tour again within 15 minutes keeps the first booking.
   v_first := p -> 'tours' -> 0;
   select b.reference into v_existing
   from public.bookings b
@@ -678,7 +678,7 @@ begin
     return jsonb_build_object('reference', v_existing, 'duplicate', true);
   end if;
 
-  -- Flood protection for the public form.
+  -- Rate limit for the public form.
   if (select count(*) from public.bookings b
       where b.source = 'website' and b.created_at > now() - interval '10 minutes') >= 30 then
     perform public.booking_fail('Too many bookings right now. Please try again in a few minutes.');
@@ -733,14 +733,16 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- Create a walk-in booking, or edit any booking. Admins only.
+-- Creates a walk-in booking or updates any existing booking. Staff only.
 -- p: { id?, client_key?, customer_name, email, phone, contact_method, pickup_location,
 --      special_requests, remarks, guests: [...],
 --      tours: [{ id?, tour_id, tour_name, tour_date, booking_type, pax, price_source,
 --                unit_price? }],
---      adjustments: [{ kind, label, amount }] }
--- A "list" line keeps its saved price unless its tour, booking type or passengers change, so a
--- later price change never alters an existing booking by surprise.
+--      adjustments?: [{ kind, label, amount }] }
+-- When adjustments is left out, the booking keeps its charges and discounts. The booking page
+-- adds and removes them one at a time with add_booking_charge and remove_booking_charge.
+-- A list-priced line keeps its saved price unless the tour, booking type or passengers change,
+-- so a later price change never alters an existing booking unexpectedly.
 -- Returns { "id": ..., "reference": ... }.
 -- ---------------------------------------------------------------------------------------
 create or replace function public.save_booking(p jsonb)
@@ -845,7 +847,7 @@ begin
   delete from public.booking_guests where booking_id = v_id;
   perform public.insert_booking_guests(v_id, coalesce(p -> 'guests', '[]'));
 
-  -- Tours: price each line, keeping saved list prices for unchanged lines.
+  -- Prices each tour line, keeping the saved list price for lines that haven't changed.
   for v_tour in select * from jsonb_array_elements(p -> 'tours') loop
     v_pax := public.jtext(v_tour, 'pax')::integer;
     v_old := null;
@@ -909,11 +911,13 @@ begin
   delete from public.booking_tours t
   where t.booking_id = v_id and not (t.id = any (v_kept));
 
-  delete from public.booking_adjustments where booking_id = v_id;
-  insert into public.booking_adjustments (booking_id, position, kind, label, amount)
-  select v_id, (a.ordinality - 1)::smallint, public.jtext(a.value, 'kind'),
-    public.jtext(a.value, 'label'), public.jtext(a.value, 'amount')::numeric
-  from jsonb_array_elements(coalesce(p -> 'adjustments', '[]')) with ordinality as a(value, ordinality);
+  if p ? 'adjustments' then
+    delete from public.booking_adjustments where booking_id = v_id;
+    insert into public.booking_adjustments (booking_id, position, kind, label, amount)
+    select v_id, (a.ordinality - 1)::smallint, public.jtext(a.value, 'kind'),
+      public.jtext(a.value, 'label'), public.jtext(a.value, 'amount')::numeric
+    from jsonb_array_elements(coalesce(p -> 'adjustments', '[]')) with ordinality as a(value, ordinality);
+  end if;
 
   if v_before is null then
     perform public.log_booking_event(v_id, 'Walk-in booking created', '{}');
@@ -941,10 +945,136 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- Record a payment or a refund. Admins only.
+-- Adds an additional charge or a discount to a booking from the booking page. Staff only.
+-- p: { booking_id, kind: "charge" | "discount", label, amount }
+-- Returns the new adjustment's id.
+-- ---------------------------------------------------------------------------------------
+create or replace function public.add_booking_charge(p jsonb)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_booking public.bookings;
+  v_id uuid;
+begin
+  perform public.require_admin();
+  if public.jtext(p, 'booking_id') !~* '^[0-9a-f-]{36}$' then
+    perform public.booking_fail('This booking no longer exists.');
+  end if;
+  select * into v_booking from public.bookings where id = public.jtext(p, 'booking_id')::uuid for update;
+  if not found then
+    perform public.booking_fail('This booking no longer exists.');
+  end if;
+  if v_booking.tour_status = 'cancelled' then
+    perform public.booking_fail('This booking is cancelled. Restore it before adding charges.');
+  end if;
+  if public.jtext(p, 'kind') not in ('charge', 'discount') then
+    perform public.booking_fail('Choose a charge or a discount.');
+  end if;
+  if char_length(btrim(public.jtext(p, 'label'))) not between 1 and 120 then
+    perform public.booking_fail('Enter what the charge is for.');
+  end if;
+  if public.jtext(p, 'amount') !~ '^\d{1,8}(\.\d{1,2})?$'
+    or public.jtext(p, 'amount')::numeric <= 0 then
+    perform public.booking_fail('The amount must be more than ₱0, with up to 2 decimals.');
+  end if;
+  if (select count(*) from public.booking_adjustments where booking_id = v_booking.id) >= 20 then
+    perform public.booking_fail('A booking can have up to 20 charges and discounts.');
+  end if;
+
+  insert into public.booking_adjustments (booking_id, position, kind, label, amount)
+  values (
+    v_booking.id,
+    coalesce((select max(position) + 1 from public.booking_adjustments where booking_id = v_booking.id), 0),
+    public.jtext(p, 'kind'), btrim(public.jtext(p, 'label')), public.jtext(p, 'amount')::numeric
+  )
+  returning id into v_id;
+  update public.bookings set updated_at = now() where id = v_booking.id;
+
+  perform public.log_booking_event(v_booking.id,
+    case public.jtext(p, 'kind') when 'charge' then 'Charge added' else 'Discount added' end,
+    jsonb_build_object('charge', btrim(public.jtext(p, 'label')),
+      'amount', public.jtext(p, 'amount')::numeric));
+  return v_id;
+end;
+$$;
+
+-- Changes the description or amount of an additional charge or a discount. Staff only.
+-- p: { id, label, amount }
+create or replace function public.update_booking_charge(p jsonb)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.booking_adjustments;
+  v_label text := btrim(public.jtext(p, 'label'));
+  v_amount numeric;
+begin
+  perform public.require_admin();
+  if public.jtext(p, 'id') !~* '^[0-9a-f-]{36}$' then
+    perform public.booking_fail('This charge no longer exists.');
+  end if;
+  select * into v_row from public.booking_adjustments where id = public.jtext(p, 'id')::uuid for update;
+  if not found then
+    perform public.booking_fail('This charge no longer exists.');
+  end if;
+  if char_length(v_label) not between 1 and 120 then
+    perform public.booking_fail('Enter what the charge is for.');
+  end if;
+  if public.jtext(p, 'amount') !~ '^\d{1,8}(\.\d{1,2})?$'
+    or public.jtext(p, 'amount')::numeric <= 0 then
+    perform public.booking_fail('The amount must be more than ₱0, with up to 2 decimals.');
+  end if;
+  v_amount := public.jtext(p, 'amount')::numeric;
+  if v_label = v_row.label and v_amount = v_row.amount then
+    return;
+  end if;
+
+  update public.booking_adjustments set label = v_label, amount = v_amount where id = v_row.id;
+  update public.bookings set updated_at = now() where id = v_row.booking_id;
+  perform public.log_booking_event(v_row.booking_id,
+    case v_row.kind when 'charge' then 'Charge edited' else 'Discount edited' end,
+    jsonb_build_object('charge', case when v_label = v_row.label then v_label
+        else v_row.label || ' → ' || v_label end,
+      'amount', v_amount, 'amount_before', v_row.amount));
+end;
+$$;
+
+-- Removes an additional charge or a discount from a booking. Staff only.
+create or replace function public.remove_booking_charge(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_row public.booking_adjustments;
+begin
+  perform public.require_admin();
+  select * into v_row from public.booking_adjustments where id = p_id for update;
+  if not found then
+    return;
+  end if;
+  delete from public.booking_adjustments where id = p_id;
+  update public.bookings set updated_at = now() where id = v_row.booking_id;
+  perform public.log_booking_event(v_row.booking_id,
+    case v_row.kind when 'charge' then 'Charge removed' else 'Discount removed' end,
+    jsonb_build_object('charge', v_row.label, 'amount', v_row.amount));
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------
+-- Records a payment or a refund. Staff only.
 -- p: { booking_id, client_key, paid_on, amount, kind: "payment" | "refund", method,
 --      reference_no, notes }
--- The first payment of a booking is saved as its deposit, later ones as additional payments.
+-- The first payment on a booking is saved as the deposit, later ones as additional payments.
 -- ---------------------------------------------------------------------------------------
 create or replace function public.record_payment(p jsonb)
 returns jsonb
@@ -975,7 +1105,7 @@ begin
   if public.jtext(p, 'booking_id') !~* '^[0-9a-f-]{36}$' then
     perform public.booking_fail('Choose a booking.');
   end if;
-  -- Locks the booking so two payments recorded at the same moment are checked one by one.
+  -- Locks the booking so two payments recorded at the same moment are checked one after the other.
   perform 1 from public.bookings where id = public.jtext(p, 'booking_id')::uuid for update;
   select * into v_booking from public.booking_overview where id = public.jtext(p, 'booking_id')::uuid;
   if not found then
@@ -1028,7 +1158,7 @@ begin
     perform public.booking_fail('Choose payment or refund.');
   end if;
 
-  -- The same payment entered twice within 2 minutes is almost always a mistake.
+  -- The same payment entered twice within 2 minutes is almost certainly a mistake.
   if exists (
     select 1 from public.payments x
     where x.booking_id = v_booking.id and x.voided_at is null and x.amount = v_amount
@@ -1057,7 +1187,7 @@ begin
 end;
 $$;
 
--- Voids a payment entered by mistake. It stays visible in the booking history.
+-- Voids a payment entered by mistake. It remains visible in the booking history.
 create or replace function public.void_payment(p_payment_id uuid, p_reason text)
 returns void
 language plpgsql
@@ -1086,7 +1216,7 @@ begin
 end;
 $$;
 
--- Marks the tour as completed, cancelled or scheduled again. Payments are not touched.
+-- Marks the tour as completed, cancelled or scheduled again. Payments are left untouched.
 create or replace function public.set_tour_status(p_booking_id uuid, p_status text, p_reason text)
 returns void
 language plpgsql
@@ -1135,7 +1265,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- Staff account management (managers only: access to both apps)
+-- Staff account management (managers only, with access to both apps)
 -- ---------------------------------------------------------------------------------------
 create or replace function public.require_account_manager()
 returns void
@@ -1152,7 +1282,7 @@ begin
 end;
 $$;
 
--- Every staff account with its access, newest first.
+-- All staff accounts with their access, newest first.
 create or replace function public.list_staff_accounts()
 returns jsonb
 language plpgsql
@@ -1183,8 +1313,8 @@ begin
 end;
 $$;
 
--- Sets a person's access exactly: 'both', 'admin' (Web Admin dashboard only), 'booking'
--- (AiLove System only) or 'none'. Shared by the functions below; never called directly.
+-- Sets a person's access to exactly 'both', 'admin' (Web Admin dashboard only), 'booking'
+-- (AiLove System only) or 'none'. Used internally by the functions below.
 create or replace function public.apply_staff_access(p_user_id uuid, p_access text, p_actor text, p_action text)
 returns void
 language plpgsql
@@ -1203,7 +1333,7 @@ begin
   if not found then
     perform public.booking_fail('This account no longer exists.');
   end if;
-  -- Locks both tables so two managers removing each other at once cannot leave none.
+  -- Locks both tables so two managers removing each other at the same time can't leave none.
   lock table public.admins in share row exclusive mode;
   lock table public.booking_staff in share row exclusive mode;
   v_before := public.staff_access_of(p_user_id);
@@ -1238,7 +1368,7 @@ begin
 end;
 $$;
 
--- Gives an existing sign-in account access. Returns { "user_id": ... }.
+-- Grants access to an existing sign-in. Returns { "user_id": ... }.
 create or replace function public.add_staff_account(p_email text, p_access text)
 returns jsonb
 language plpgsql
@@ -1285,10 +1415,10 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- Sign-ups by invitation. A manager creates staff accounts on the Accounts page: it first records
--- an invitation for the email, then signs the person up. The database refuses any other sign-up,
--- so switching on "Allow new users to sign up" in Supabase does not let strangers in. The new
--- sign-in gets its access straight from the invitation.
+-- Invitation-only sign-ups. A manager creates staff accounts on the Accounts page, which first
+-- registers an invitation for the email and then signs the person up. Every other sign-up is
+-- rejected, so turning on Allow new users to sign up in Supabase doesn't let strangers in. The
+-- new sign-in receives its access directly from the invitation.
 -- ---------------------------------------------------------------------------------------
 create table if not exists public.staff_invites (
   email text primary key check (email = lower(email) and char_length(email) between 3 and 200),
@@ -1302,7 +1432,7 @@ alter table public.staff_invites add constraint staff_invites_access_check
 alter table public.staff_invites enable row level security;
 revoke all on public.staff_invites from anon, authenticated;
 
--- Before a sign-in is created: only invited emails may sign up.
+-- Before a sign-in is created, only invited emails are allowed.
 create or replace function public.gate_staff_signup()
 returns trigger
 language plpgsql
@@ -1321,7 +1451,7 @@ begin
 end;
 $$;
 
--- After the sign-in is created: give it the invited access and use up the invitation.
+-- After the sign-in is created, grant the invited access and close the invitation.
 create or replace function public.grant_invited_access()
 returns trigger
 language plpgsql
@@ -1351,8 +1481,8 @@ drop trigger if exists grant_invited_access on auth.users;
 create trigger grant_invited_access after insert on auth.users
   for each row execute function public.grant_invited_access();
 
--- Called by the Accounts page before it signs someone up. When the email already has a sign-in,
--- it gets access straight away instead. Returns { "existing": true | false }.
+-- Called by the Accounts page before signing someone up. If the email already has a sign-in,
+-- it is given access immediately instead. Returns { "existing": true | false }.
 create or replace function public.invite_staff_account(p_email text, p_access text)
 returns jsonb
 language plpgsql
@@ -1385,11 +1515,11 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------------------
--- Monitoring for managers: who is online, every change made, and security alerts.
+-- Monitoring for managers: who is online, every change made and security alerts.
 -- ---------------------------------------------------------------------------------------
 
--- Last sign of life from each staff member in each app ('booking' or 'admin'). The apps send a
--- heartbeat every minute; someone is online when it is less than 2 minutes old.
+-- Latest heartbeat from each staff member in each app ('booking' or 'admin'). The apps send one
+-- every minute, and a person counts as online when it is less than 2 minutes old.
 create table if not exists public.staff_presence (
   user_id uuid not null references auth.users (id) on delete cascade,
   app text not null check (app in ('booking', 'admin')),
@@ -1400,7 +1530,7 @@ create table if not exists public.staff_presence (
 alter table public.staff_presence enable row level security;
 revoke all on public.staff_presence from anon, authenticated;
 
--- Changes made in the website admin dashboard (tours, rates, offers, destinations, reviews).
+-- Changes made in the Web Admin dashboard (tours, rates, offers, destinations and reviews).
 create table if not exists public.staff_activity (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
@@ -1414,7 +1544,7 @@ create index if not exists staff_activity_at_idx on public.staff_activity (at de
 alter table public.staff_activity enable row level security;
 revoke all on public.staff_activity from anon, authenticated;
 
--- Raised when someone enters the wrong manager PIN 3 times in a row.
+-- Raised when someone enters a wrong manager PIN 3 times in a row.
 create table if not exists public.security_alerts (
   id uuid primary key default gen_random_uuid(),
   at timestamptz not null default now(),
@@ -1429,7 +1559,7 @@ create index if not exists security_alerts_at_idx on public.security_alerts (at 
 alter table public.security_alerts enable row level security;
 revoke all on public.security_alerts from anon, authenticated;
 
--- Heartbeat from the booking system or the admin dashboard. p_online false marks sign-out.
+-- Heartbeat from the AiLove System or the Web Admin dashboard. p_online false marks a sign-out.
 create or replace function public.touch_presence(p_app text, p_page text, p_online boolean)
 returns void
 language plpgsql
@@ -1454,7 +1584,7 @@ begin
 end;
 $$;
 
--- Every staff account with when it was last seen in each app.
+-- All staff accounts with when each was last seen in each app.
 create or replace function public.list_staff_presence()
 returns jsonb
 language plpgsql
@@ -1489,7 +1619,7 @@ begin
 end;
 $$;
 
--- Writes one line to staff_activity for every change in the website admin dashboard.
+-- Logs every change made in the Web Admin dashboard to staff_activity.
 create or replace function public.log_website_change()
 returns trigger
 language plpgsql
@@ -1556,7 +1686,7 @@ begin
   if (select auth.uid()) is null or not public.is_booking_user() then
     return;
   end if;
-  -- At most one alert per person every 20 seconds, so the list cannot be flooded.
+  -- At most one alert per person every 20 seconds, so the list can't be flooded.
   if exists (
     select 1 from public.security_alerts
     where user_id = (select auth.uid()) and at > now() - interval '20 seconds'
@@ -1593,7 +1723,7 @@ begin
 end;
 $$;
 
--- Marks one alert (or, with null, every open alert) as reviewed.
+-- Marks one alert as reviewed, or every open alert when the id is null.
 create or replace function public.review_security_alert(p_id uuid)
 returns void
 language plpgsql
@@ -1609,8 +1739,8 @@ begin
 end;
 $$;
 
--- One feed of everything that changed: bookings and payments, the website, staff accounts and
--- security alerts. Newest first, p_limit rows older than p_before.
+-- A single feed of every change, covering bookings and payments, the website, staff accounts and
+-- security alerts. Newest first, returning p_limit rows older than p_before.
 create or replace function public.list_activity(p_area text, p_before timestamptz, p_limit integer)
 returns jsonb
 language plpgsql
@@ -1660,6 +1790,9 @@ revoke all on function public.validate_booking_lists(jsonb, boolean) from public
 revoke all on function public.submit_website_booking(jsonb) from public;
 revoke all on function public.save_booking(jsonb) from public;
 revoke all on function public.record_payment(jsonb) from public;
+revoke all on function public.add_booking_charge(jsonb) from public;
+revoke all on function public.remove_booking_charge(uuid) from public;
+revoke all on function public.update_booking_charge(jsonb) from public;
 revoke all on function public.void_payment(uuid, text) from public;
 revoke all on function public.set_tour_status(uuid, text, text) from public;
 revoke all on function public.require_account_manager() from public;
@@ -1678,7 +1811,7 @@ revoke all on function public.list_security_alerts(boolean) from public;
 revoke all on function public.review_security_alert(uuid) from public;
 revoke all on function public.list_activity(text, timestamptz, integer) from public;
 
--- Supabase also grants new functions to visitors (anon) directly, so that grant is removed too.
+-- Supabase also grants new functions to anonymous visitors directly, so that grant is revoked too.
 revoke all on function public.next_booking_reference() from anon;
 revoke all on function public.list_price(text, text, integer) from anon;
 revoke all on function public.log_booking_event(uuid, text, jsonb) from anon;
@@ -1687,6 +1820,9 @@ revoke all on function public.insert_booking_guests(uuid, jsonb) from anon;
 revoke all on function public.validate_booking_lists(jsonb, boolean) from anon;
 revoke all on function public.save_booking(jsonb) from anon;
 revoke all on function public.record_payment(jsonb) from anon;
+revoke all on function public.add_booking_charge(jsonb) from anon;
+revoke all on function public.remove_booking_charge(uuid) from anon;
+revoke all on function public.update_booking_charge(jsonb) from anon;
 revoke all on function public.void_payment(uuid, text) from anon;
 revoke all on function public.set_tour_status(uuid, text, text) from anon;
 revoke all on function public.require_account_manager() from anon;
@@ -1708,6 +1844,9 @@ revoke all on function public.list_activity(text, timestamptz, integer) from ano
 grant execute on function public.submit_website_booking(jsonb) to anon, authenticated;
 grant execute on function public.save_booking(jsonb) to authenticated;
 grant execute on function public.record_payment(jsonb) to authenticated;
+grant execute on function public.add_booking_charge(jsonb) to authenticated;
+grant execute on function public.remove_booking_charge(uuid) to authenticated;
+grant execute on function public.update_booking_charge(jsonb) to authenticated;
 grant execute on function public.void_payment(uuid, text) to authenticated;
 grant execute on function public.set_tour_status(uuid, text, text) to authenticated;
 grant execute on function public.list_staff_accounts() to authenticated;
@@ -1723,7 +1862,7 @@ grant execute on function public.list_activity(text, timestamptz, integer) to au
 grant execute on function public.list_price(text, text, integer) to authenticated;
 
 -- ---------------------------------------------------------------------------------------
--- Live updates: new website bookings and payments appear in open dashboards right away.
+-- Live updates, so new website bookings and payments appear in open dashboards straight away.
 -- ---------------------------------------------------------------------------------------
 do $$
 declare

@@ -10,7 +10,7 @@ import { formatDate, formatDateTime, manilaDate } from "@forecast/lib/dates";
 import { formatMoney } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
 
-/* Customer copy of the booking: the official confirmation to print or save as PDF. */
+/* Customer copy of the booking, the official confirmation to print or save as PDF. */
 export function VoucherPage() {
   const { reference } = useParams();
   const booking = useBooking(reference);

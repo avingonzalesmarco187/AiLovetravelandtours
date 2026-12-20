@@ -1,15 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BookingRequest } from "@website/domain/entities/Booking";
 
-/* Saves a booking in the booking system and returns its reference, such as AL2612-00042. */
+/* Saves a booking in the AiLove System and returns its reference, such as AL2612-00042. */
 export type BookingRecorder = (request: BookingRequest, submissionKey: string) => Promise<string>;
 
-/* Gives up after this long so a slow connection never holds up the booking email. */
+/* Gives up after this long, so a slow connection never delays the booking email. */
 const RECORD_TIMEOUT_MS = 10_000;
 
 /*
-  The JSON the submit_website_booking database function expects
-  (ailovebookingforecast/backend/schema.sql). Prices are not sent: the database looks them up.
+  Payload for the submit_website_booking database function
+  (ailovebookingforecast/backend/schema.sql). Prices aren't sent, because the database looks them up
+  itself.
 */
 export function websiteBookingPayload(
   request: BookingRequest,

@@ -26,7 +26,7 @@ import {
 } from "./activity";
 import { ACTIVITY_PAGE } from "./ActivityStore";
 
-/* Who is online refreshes this often while the page is open. */
+/* Refresh interval for the online list while the page is open. */
 const PRESENCE_REFRESH_MS = 30_000;
 const AREA_FILTERS: readonly (ActivityArea | "all")[] = [
   "all",
@@ -50,7 +50,10 @@ function _ago(timestamp: string | null, now: number): string {
   return formatDateTime(timestamp);
 }
 
-/* One app column in the online table: a green dot with the page, or when last seen. */
+/*
+  One app column in the online table. Shows a green dot and the current page, or when the person was
+  last seen.
+*/
 function AppStatus({
   lastSeen,
   page,
@@ -81,7 +84,7 @@ function AppStatus({
 }
 
 /*
-  Management only → Activity: security alerts, who is online in the booking system and the
+  Management only, Activity page. Shows security alerts, who is online in the AiLove System and the
   Web Admin dashboard, and every change made by staff.
 */
 export function ActivityPage() {

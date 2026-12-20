@@ -22,12 +22,19 @@ import { formatDate, formatDateTime } from "@forecast/lib/dates";
 import { formatMoney } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
 import { useServices } from "@forecast/services";
+import { DocumentsPanel } from "@forecast/importfile/DocumentsPanel";
+import { TransfersPanel } from "@forecast/vantransfer/TransfersPanel";
+import { TransferDialog } from "@forecast/vantransfer/TransferDialog";
+import { transferFormForBooking } from "@forecast/vantransfer/transfers";
+import { ChargesDialog } from "@forecast/components/ChargesDialog";
 import { toError } from "@shared/types/asyncState";
 
 type Dialog =
   | { kind: "payment" }
   | { kind: "refund" }
   | { kind: "cancel" }
+  | { kind: "charges" }
+  | { kind: "van" }
   | { kind: "void"; payment: Payment }
   | null;
 
@@ -37,7 +44,7 @@ const KIND_LABELS: Record<Payment["kind"], string> = {
   refund: "Refund",
 };
 
-/* Describes the details stored with a history entry, such as the fields that were changed. */
+/* Describes the details stored with a history entry, such as which fields changed. */
 function _describe(event: BookingEvent): string {
   const details = event.details;
   const parts: string[] = [];
@@ -53,25 +60,51 @@ function _describe(event: BookingEvent): string {
   ) {
     parts.push(`Total ${formatMoney(details.total_before)} → ${formatMoney(details.total_after)}`);
   }
-  if (typeof details.amount === "number") {
+  if (typeof details.charge === "string") parts.push(details.charge);
+  if (typeof details.amount_before === "number" && typeof details.amount === "number") {
+    if (details.amount_before !== details.amount) {
+      parts.push(`${formatMoney(details.amount_before)} → ${formatMoney(details.amount)}`);
+    }
+  } else if (typeof details.amount === "number") {
     parts.push(
       `${formatMoney(details.amount)}${typeof details.method === "string" ? ` by ${details.method}` : ""}${typeof details.paid_on === "string" ? ` on ${formatDate(details.paid_on)}` : ""}`,
+    );
+  }
+  if (typeof details.document === "string") {
+    parts.push(
+      `${details.document}${typeof details.guest === "string" && details.guest ? ` · ${details.guest}` : ""}${typeof details.note === "string" && details.note ? ` · ${details.note}` : ""}`,
+    );
+  }
+  if (typeof details.transfer === "string") {
+    parts.push(
+      [
+        details.transfer,
+        typeof details.service === "string" ? details.service : "",
+        typeof details.date === "string" ? formatDate(details.date) : "",
+        typeof details.time === "string" ? details.time : "",
+        typeof details.pax === "number" ? `${details.pax} pax` : "",
+        typeof details.note === "string" ? details.note : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
     );
   }
   if (typeof details.reason === "string" && details.reason) parts.push(`Reason: ${details.reason}`);
   return parts.join(" · ");
 }
 
-/* Everything about one booking, with every action the team needs. */
+/* Booking details page, with every action staff need for a booking. */
 export function BookingDetailsPage() {
   const { reference } = useParams();
   const booking = useBooking(reference);
-  const { payments, reload } = useBookingData();
+  const { payments, reload, today } = useBookingData();
   const { store } = useServices();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [events, setEvents] = useState<BookingEvent[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+  /* Bumped when a van transfer changes, so the history reloads. */
+  const [transferVersion, setTransferVersion] = useState(0);
 
   const bookingPayments = booking
     ? payments
@@ -80,7 +113,7 @@ export function BookingDetailsPage() {
     : [];
   /* Reloads the history whenever the booking or its payments change. */
   const historyKey = booking
-    ? `${booking.id}|${booking.updatedAt}|${bookingPayments.map((payment) => payment.voidedAt ?? payment.id).join()}`
+    ? `${booking.id}|${booking.updatedAt}|${transferVersion}|${bookingPayments.map((payment) => payment.voidedAt ?? payment.id).join()}`
     : "";
 
   useEffect(() => {
@@ -95,6 +128,12 @@ export function BookingDetailsPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- historyKey covers every change.
   }, [historyKey, store]);
+
+  /* A van transfer or its fare changed: refresh the totals, the van list and the history. */
+  const transfersChanged = () => {
+    setTransferVersion((version) => version + 1);
+    void reload();
+  };
 
   if (!booking) {
     return (
@@ -148,6 +187,15 @@ export function BookingDetailsPage() {
             <Link to={PATHS.editBooking(booking.reference)} className={SMALL_BUTTON}>
               Edit booking
             </Link>
+            {!isCancelled && (
+              <button
+                type="button"
+                className={SMALL_BUTTON}
+                onClick={() => setDialog({ kind: "charges" })}
+              >
+                Additional charges
+              </button>
+            )}
             {!isCancelled && (
               <button
                 type="button"
@@ -387,6 +435,15 @@ export function BookingDetailsPage() {
             )}
           </section>
 
+          <TransfersPanel
+            key={transferVersion}
+            booking={booking}
+            today={today}
+            onChanged={transfersChanged}
+          />
+
+          <DocumentsPanel booking={booking} />
+
           <section className={PANEL}>
             <h2 className={`${PANEL_TITLE} mb-3`}>Booking history</h2>
             {events.length === 0 ? (
@@ -517,6 +574,21 @@ export function BookingDetailsPage() {
             await store.voidPayment(dialog.payment.id, reason);
             await reload();
           }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === "charges" && (
+        <ChargesDialog
+          booking={booking}
+          onVanTransfer={() => setDialog({ kind: "van" })}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === "van" && (
+        <TransferDialog
+          initial={transferFormForBooking(booking, "arrival", today)}
+          booking={booking}
+          onSaved={transfersChanged}
           onClose={() => setDialog(null)}
         />
       )}

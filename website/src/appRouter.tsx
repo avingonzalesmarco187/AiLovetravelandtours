@@ -14,8 +14,8 @@ export const appRouter = createBrowserRouter(
   [
     /*
       The Web Admin dashboard (webadmin/) and the AiLove System (ailovesystem/) are separate pages
-      and do not use the website layout. The old addresses /admin/ and /ailovebookingforecast/
-      forward to the new ones, so saved links keep working.
+      and don't use the website layout. The old /admin/ and /ailovebookingforecast/ addresses
+      redirect to the new ones, so saved links keep working.
     */
     { path: "/webadmin/*", element: <AdminRedirectPage /> },
     { path: "/admin/*", element: <AdminRedirectPage /> },

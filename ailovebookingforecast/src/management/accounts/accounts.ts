@@ -1,7 +1,7 @@
 /*
-  Staff account access. "both" opens the Web Admin dashboard and the AiLove System and makes the
-  person a manager (Accounts and Activity). "admin" is the Web Admin dashboard only, and
-  "booking" the AiLove System only.
+  Access levels. both opens the Web Admin dashboard and the AiLove System and makes the person a
+  manager, with Accounts and Activity. admin is the Web Admin dashboard only, and booking is the
+  AiLove System only.
 */
 export type AccountAccess = "both" | "admin" | "booking";
 
@@ -44,7 +44,7 @@ export interface StaffAccount {
   isMe: boolean;
 }
 
-/* Reads the list returned by list_staff_accounts. Unknown values become safe defaults. */
+/* Parses the list returned by list_staff_accounts. Unexpected values fall back to defaults. */
 export function parseStaffAccounts(value: unknown): StaffAccount[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -61,7 +61,7 @@ export function parseStaffAccounts(value: unknown): StaffAccount[] {
     }));
 }
 
-/* Checks the new account form. The database and Supabase repeat these checks. */
+/* Validates the new account form. The database and Supabase repeat these checks. */
 export function validateNewAccount(input: {
   email: string;
   password: string;

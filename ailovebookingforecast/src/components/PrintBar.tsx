@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { PRIMARY_BUTTON } from "./styles";
 
-/* Controls above a printable page. Never printed. */
+/* Toolbar above a printable page. Not included in the printout. */
 export function PrintBar({ children }: { children?: ReactNode }) {
   return (
     <div className="mx-auto mb-4 flex w-full max-w-[210mm] flex-wrap items-end gap-3 print:hidden">

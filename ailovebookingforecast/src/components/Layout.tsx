@@ -15,12 +15,13 @@ import { NOTICE_ERROR, PRIMARY_BUTTON, SMALL_BUTTON } from "./styles";
 
 const NAV = [
   { to: PATHS.calendar, label: "Calendar", icon: "▦" },
+  { to: PATHS.van, label: "Van transfers", icon: "⇄" },
   { to: PATHS.forecast, label: "Forecast", icon: "↗" },
   { to: PATHS.bookings, label: "Bookings", icon: "☰" },
   { to: PATHS.tourReport, label: "Daily tour report", icon: "⎙" },
 ] as const;
 
-/* Pages inside the PIN-protected Management only area. */
+/* Pages in the PIN-protected Management only area. */
 const MANAGEMENT_NAV = [
   { to: PATHS.dashboard, label: "Dashboard", icon: "◧" },
   { to: PATHS.salesReport, label: "Daily sales report", icon: "₱" },
@@ -28,7 +29,7 @@ const MANAGEMENT_NAV = [
   { to: PATHS.accounts, label: "Accounts", icon: "👤" },
 ] as const;
 
-/* Page names reported to managers on the Activity page ("online on Calendar"). */
+/* Page names shown to managers on the Activity page, as in online on Calendar. */
 function _pageName(pathname: string): string {
   const all = [...NAV, ...MANAGEMENT_NAV];
   const match = all
@@ -54,7 +55,7 @@ const TIME = new Intl.DateTimeFormat("en-PH", {
   minute: "2-digit",
 });
 
-/* Remembers whether the sidebar is closed on large screens. */
+/* Remembers whether the sidebar is collapsed on large screens. */
 const SIDEBAR_KEY = "ailove-forecast-sidebar-closed";
 const LARGE_SCREEN = "(min-width: 1024px)";
 
@@ -71,22 +72,24 @@ export interface LayoutProps {
   onSignOut: () => void;
 }
 
-/* Sidebar, top bar and the current page. Hidden when printing, so only the page prints. */
+/* Sidebar, top bar and the current page. The surrounding layout is hidden when printing. */
 export function Layout({ email, onSignOut }: LayoutProps) {
   const { status, error, reload, isRefreshing, lastLoadedAt, today } = useBookingData();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  /* Large screens: the sidebar sits beside the page and can be closed for more room. */
+  /* On large screens the sidebar sits beside the page and can be collapsed. */
   const [isSidebarOpen, setIsSidebarOpen] = useState(_readSidebarOpen);
   const setSidebar = (open: boolean) => {
     setIsSidebarOpen(open);
     try {
       localStorage.setItem(SIDEBAR_KEY, open ? "0" : "1");
     } catch {
-      /* Private browsing can block storage; the choice then lasts until the page reloads. */
+      /*
+        Private browsing can block storage. In that case the setting lasts until the page reloads.
+      */
     }
   };
   const isLargeScreen = () => window.matchMedia(LARGE_SCREEN).matches;
-  /* Phones and tablets: the sidebar slides in over the page. */
+  /* On phones and tablets the sidebar slides in over the page. */
   const toggleSidebar = () => {
     if (isLargeScreen()) setSidebar(!isSidebarOpen);
     else setIsMenuOpen(!isMenuOpen);
@@ -97,7 +100,7 @@ export function Layout({ email, onSignOut }: LayoutProps) {
   };
   const location = useLocation();
   const [menuPath, setMenuPath] = useState(location.pathname);
-  /* Closes the phone menu after navigating. */
+  /* Closes the mobile menu after navigating. */
   if (menuPath !== location.pathname) {
     setMenuPath(location.pathname);
     setIsMenuOpen(false);
@@ -149,10 +152,7 @@ export function Layout({ email, onSignOut }: LayoutProps) {
             )}
           />
         </NavLink>
-        {/*
-          The management pages stay hidden until the PIN is entered. They slide open on unlock and
-          close again when the area is locked.
-        */}
+        {/* The management links stay hidden until the PIN is entered. They slide open on unlock and close again when the area locks. */}
         <div
           className={cx(
             "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
@@ -245,10 +245,29 @@ export function Layout({ email, onSignOut }: LayoutProps) {
           <p className="truncate" title={email}>
             Signed in as <span className="text-parchment">{email}</span>
           </p>
+          {/* Links to the other sites. Shown only while the Management only area is unlocked. */}
+          {managementUnlocked && (
+            <div className="flex flex-col gap-1">
+              <a href={assetUrl("webadmin/")} className={navLinkState({ isActive: false })}>
+                <span aria-hidden className="w-4 text-center text-gold">
+                  ⚙
+                </span>
+                Web Admin dashboard
+              </a>
+              <a
+                href={assetUrl("")}
+                target="_blank"
+                rel="noreferrer"
+                className={navLinkState({ isActive: false })}
+              >
+                <span aria-hidden className="w-4 text-center text-gold">
+                  ↗
+                </span>
+                Official website
+              </a>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2 [&>*]:px-3 [&>*]:whitespace-nowrap">
-            <a href={assetUrl("webadmin/")} className={SMALL_BUTTON}>
-              Web Admin dashboard
-            </a>
             <button type="button" className={SMALL_BUTTON} onClick={onSignOut}>
               Sign out
             </button>

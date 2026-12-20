@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { checkManagementPin } from "./managementPin";
+import { cleanPin, MANAGEMENT_PIN_LENGTH } from "./managementPin";
 
-describe("checkManagementPin", () => {
-  it("accepts the current PIN", async () => {
-    expect(await checkManagementPin("000000")).toBe(true);
-  });
-
-  it("rejects any other PIN", async () => {
-    expect(await checkManagementPin("000001")).toBe(false);
-    expect(await checkManagementPin("")).toBe(false);
+describe("cleanPin", () => {
+  it("keeps digits only, up to the PIN length", () => {
+    expect(cleanPin("12a3 4-5678")).toBe("123456");
+    expect(cleanPin("")).toBe("");
+    expect(MANAGEMENT_PIN_LENGTH).toBe(6);
   });
 });

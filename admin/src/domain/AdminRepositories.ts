@@ -96,7 +96,7 @@ export interface ReviewScreenshotEditor {
 /* Everything the dashboard needs. Null when Supabase is not configured. */
 export interface AdminServices {
   auth: AdminAuth;
-  /* Reports that the admin is online, for the booking system's Management only → Activity page. */
+  /* Reports that the admin is online, for the Activity page in the AiLove System. */
   presence?: StaffPresence;
   images: ImageStore;
   tourPackages: TourPackageEditor;
