@@ -811,6 +811,11 @@ begin
     end if;
   end loop;
 
+  if p ? 'details' and (jsonb_typeof(p -> 'details') <> 'object'
+    or octet_length((p -> 'details')::text) > 20000) then
+    perform public.booking_fail('The booking form answers could not be read.');
+  end if;
+
   if public.jtext(p, 'id') = '' then
     -- New walk-in booking.
     if public.jtext(p, 'client_key') ~* '^[0-9a-f-]{36}$' then
@@ -841,7 +846,9 @@ begin
     contact_method = public.jtext(p, 'contact_method'),
     pickup_location = public.jtext(p, 'pickup_location'),
     special_requests = public.jtext(p, 'special_requests'),
-    remarks = public.jtext(p, 'remarks')
+    remarks = public.jtext(p, 'remarks'),
+    -- Form answers such as food allergy, rentals and equipment. Left alone when not sent.
+    details = case when p ? 'details' then p -> 'details' else details end
   where id = v_id;
 
   delete from public.booking_guests where booking_id = v_id;
@@ -1282,6 +1289,55 @@ begin
 end;
 $$;
 
+-- Owner accounts. Only they can add staff accounts, change access and change the manager PIN.
+-- The first run makes every account that has both apps at that moment an owner. Accounts created
+-- later are never added, whatever access they are given.
+create table if not exists public.pin_owners (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  added_at timestamptz not null default now()
+);
+alter table public.pin_owners enable row level security;
+revoke all on public.pin_owners from anon, authenticated;
+
+do $$
+begin
+  if not exists (select 1 from public.pin_owners) then
+    insert into public.pin_owners (user_id)
+    select a.user_id
+    from public.admins a
+    join public.booking_staff b on b.user_id = a.user_id;
+  end if;
+end;
+$$;
+
+create or replace function public.is_owner()
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  return public.is_account_manager()
+    and exists (select 1 from public.pin_owners where user_id = (select auth.uid()));
+end;
+$$;
+
+create or replace function public.require_owner()
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_owner() then
+    raise exception using errcode = '42501',
+      message = 'Only owner accounts can add staff accounts or change access.';
+  end if;
+end;
+$$;
+
 -- All staff accounts with their access, newest first.
 create or replace function public.list_staff_accounts()
 returns jsonb
@@ -1303,7 +1359,8 @@ begin
         u.created_at,
         u.last_sign_in_at,
         u.email_confirmed_at is not null as email_confirmed,
-        u.id = (select auth.uid()) as is_me
+        u.id = (select auth.uid()) as is_me,
+        exists (select 1 from public.pin_owners o where o.user_id = u.id) as is_owner
       from auth.users u
       left join public.admins a on a.user_id = u.id
       left join public.booking_staff b on b.user_id = u.id
@@ -1379,7 +1436,7 @@ as $$
 declare
   v_user auth.users;
 begin
-  perform public.require_account_manager();
+  perform public.require_owner();
   if p_access not in ('both', 'admin', 'booking') then
     perform public.booking_fail('Choose the account type.');
   end if;
@@ -1405,7 +1462,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform public.require_account_manager();
+  perform public.require_owner();
   if p_user_id = (select auth.uid()) then
     perform public.booking_fail('You cannot change your own access. Ask another manager.');
   end if;
@@ -1493,7 +1550,7 @@ as $$
 declare
   v_email text := lower(btrim(coalesce(p_email, '')));
 begin
-  perform public.require_account_manager();
+  perform public.require_owner();
   if p_access not in ('both', 'admin', 'booking') then
     perform public.booking_fail('Choose the account type.');
   end if;
@@ -1796,6 +1853,8 @@ revoke all on function public.update_booking_charge(jsonb) from public;
 revoke all on function public.void_payment(uuid, text) from public;
 revoke all on function public.set_tour_status(uuid, text, text) from public;
 revoke all on function public.require_account_manager() from public;
+revoke all on function public.require_owner() from public, anon, authenticated;
+revoke all on function public.is_owner() from public, anon;
 revoke all on function public.list_staff_accounts() from public;
 revoke all on function public.add_staff_account(text, text) from public;
 revoke all on function public.set_staff_access(uuid, text) from public;
@@ -1850,6 +1909,7 @@ grant execute on function public.update_booking_charge(jsonb) to authenticated;
 grant execute on function public.void_payment(uuid, text) to authenticated;
 grant execute on function public.set_tour_status(uuid, text, text) to authenticated;
 grant execute on function public.list_staff_accounts() to authenticated;
+grant execute on function public.is_owner() to authenticated;
 grant execute on function public.add_staff_account(text, text) to authenticated;
 grant execute on function public.set_staff_access(uuid, text) to authenticated;
 grant execute on function public.invite_staff_account(text, text) to authenticated;

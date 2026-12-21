@@ -11,7 +11,7 @@ const WAVE =
 
 export function HomeHero() {
   return (
-    <section className="relative grid min-h-[92svh] items-center overflow-clip md:min-h-svh">
+    <section className="relative overflow-clip">
       <div
         aria-hidden
         className="absolute inset-0 scale-105 bg-linear-180 from-black/42 to-black/62"
@@ -21,7 +21,8 @@ export function HomeHero() {
         className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-deep-sea to-transparent"
       />
 
-      <Container className="relative z-10 grid items-center gap-12 py-16 lg:grid-cols-2 xl:gap-16">
+      {/* Text and reviews start on the same line, right below the header. */}
+      <Container className="relative z-10 grid items-start gap-12 pt-10 pb-16 lg:grid-cols-2 lg:pt-12 xl:gap-16">
         <Reveal className="max-w-3xl">
           <Eyebrow variant="plain">Luxury Island Travel Experience</Eyebrow>
           <h1 className="mb-4 text-5xl leading-[1.06] font-bold text-white sm:text-6xl lg:text-7xl">

@@ -15,16 +15,25 @@ describe("staff accounts", () => {
 
   it("reads the account list safely", () => {
     const [account] = parseStaffAccounts([
-      { user_id: "u1", email: "x@y.z", access: "admin", email_confirmed: true, is_me: true },
+      {
+        user_id: "u1",
+        email: "x@y.z",
+        access: "admin",
+        email_confirmed: true,
+        is_me: true,
+        is_owner: true,
+      },
     ]);
     expect(account).toMatchObject({
       userId: "u1",
       access: "admin",
       emailConfirmed: true,
       isMe: true,
+      isOwner: true,
     });
     expect(parseStaffAccounts([{ access: "both" }])[0]?.access).toBe("both");
     expect(parseStaffAccounts([{ access: "weird" }])[0]?.access).toBe("booking");
+    expect(parseStaffAccounts([{ access: "both" }])[0]?.isOwner).toBe(false);
     expect(parseStaffAccounts(null)).toEqual([]);
   });
 });

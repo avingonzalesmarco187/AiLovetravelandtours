@@ -11,7 +11,7 @@ import { usePresenceHeartbeat } from "@shared/hooks/usePresenceHeartbeat";
 import { ErrorState } from "@shared/components/states/ErrorState";
 import { assetUrl } from "@shared/lib/assetUrl";
 import { cx } from "@shared/lib/classnames";
-import { NOTICE_ERROR, PRIMARY_BUTTON, SMALL_BUTTON } from "./styles";
+import { NOTICE_ERROR, SMALL_BUTTON } from "./styles";
 
 const NAV = [
   { to: PATHS.calendar, label: "Calendar", icon: "▦" },
@@ -325,9 +325,6 @@ export function Layout({ email, onSignOut }: LayoutProps) {
           >
             Refresh
           </button>
-          <Link to={PATHS.newBooking} className={PRIMARY_BUTTON}>
-            + Walk-in booking
-          </Link>
         </header>
 
         <main className="p-4 sm:p-6 print:p-0">

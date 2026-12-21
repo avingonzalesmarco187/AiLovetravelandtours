@@ -76,6 +76,8 @@ export function AccountsPage() {
   };
 
   const accounts = state.status === "ready" ? state.accounts : [];
+  /* Only owner accounts can add accounts or change access. The database enforces this too. */
+  const isOwner = accounts.some((account) => account.isMe && account.isOwner);
   const groups = ACCOUNT_TYPES.map((type) => ({
     ...type,
     accounts: accounts.filter((account) => account.access === type.value),
@@ -87,6 +89,12 @@ export function AccountsPage() {
         title="Staff accounts"
         description="Create staff accounts and choose what each person can open: the Web Admin dashboard, the AiLove System, or both."
       />
+
+      {state.status === "ready" && !isOwner && (
+        <p className="mb-4 text-sm text-muted">
+          Only owner accounts can add staff accounts or change access. You can view the list.
+        </p>
+      )}
 
       <ChangePinPanel />
 
@@ -129,7 +137,7 @@ export function AccountsPage() {
                   </h2>
                   <p className="text-xs text-muted">{group.description}</p>
                 </div>
-                {group.value === "both" && (
+                {group.value === "both" && isOwner && (
                   <button
                     type="button"
                     className={SMALL_BUTTON}
@@ -159,6 +167,11 @@ export function AccountsPage() {
                           <span className="block text-cream">
                             {account.fullName || account.email}
                             {account.isMe && <span className="text-xs text-gold"> (you)</span>}
+                            {account.isOwner && (
+                              <span className="ml-2 inline-flex rounded-full border border-gold/50 bg-gold/10 px-2 py-0.5 align-middle text-[10px] font-semibold tracking-wider text-gold-light uppercase">
+                                Owner
+                              </span>
+                            )}
                           </span>
                           {account.fullName && (
                             <span className="block text-xs text-muted">{account.email}</span>
@@ -183,9 +196,13 @@ export function AccountsPage() {
                           {formatDateTime(account.createdAt)}
                         </td>
                         <td className="min-w-48">
-                          {account.isMe ? (
+                          {!isOwner ? (
                             <span className="text-xs text-muted">
-                              Your own access can only be changed by another manager.
+                              {ACCOUNT_LABELS[account.access]}
+                            </span>
+                          ) : account.isMe ? (
+                            <span className="text-xs text-muted">
+                              Your own access can only be changed by another owner.
                             </span>
                           ) : (
                             <select

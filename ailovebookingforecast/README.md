@@ -60,10 +60,14 @@ in the sidebar and need the 6-digit manager PIN. The PIN is asked every time the
 moving between its pages stays unlocked, and leaving the area locks it again.
 
 The PIN is checked in the database. Set it up by running `backend/managementpin.sql` in the
-Supabase SQL Editor after `schema.sql`; the existing PIN keeps working. Only **PIN owners** can
-change it, from **Change PIN** at the top of the Accounts page. The PIN owners are the accounts
-that had both Web Admin dashboard and AiLove System access when that file first ran. Accounts
-created later are not PIN owners, and rerunning the file does not add them.
+Supabase SQL Editor after `schema.sql`; the existing PIN keeps working.
+
+**Owner accounts** are the only ones that can change the PIN (**Change PIN** at the top of the
+Accounts page), add staff accounts and change anyone's access. They are the accounts that had both
+Web Admin dashboard and AiLove System access the first time `schema.sql` set them up, and they
+are marked **Owner** on the Accounts page. Accounts created later are never owners, even with
+access to both apps, and rerunning the SQL files does not add them. Other managers can still open
+the Management only area and view the accounts list.
 
 ### Activity
 

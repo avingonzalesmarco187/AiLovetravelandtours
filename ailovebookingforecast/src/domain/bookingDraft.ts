@@ -1,6 +1,12 @@
 import { isIsoDate } from "@forecast/lib/dates";
 import { parseAmount, roundCentavos, sumAmounts } from "@forecast/lib/money";
 import { type Catalogue, lineTotal, listPrice } from "./catalogue";
+import {
+  emptyFormAnswers,
+  type FormAnswers,
+  formAnswersFrom,
+  formAnswersToDetails,
+} from "./formAnswers";
 import type { Booking, BookingType, Pricing, PriceSource } from "./types";
 
 /*
@@ -55,6 +61,10 @@ export interface BookingDraft {
   guests: GuestDraft[];
   tours: TourDraft[];
   adjustments: AdjustmentDraft[];
+  /* Answers to the same extra questions as the website booking form. */
+  answers: FormAnswers;
+  /* The saved details, so keys the form does not show are kept on save. */
+  savedDetails: Record<string, unknown>;
 }
 
 export type DraftErrors = Partial<Record<string, string>>;
@@ -63,6 +73,23 @@ let _keyCounter = 0;
 export function newRowKey(): string {
   _keyCounter += 1;
   return `row-${_keyCounter}`;
+}
+
+export function emptyGuestDraft(name = ""): GuestDraft {
+  return { key: newRowKey(), name, age: "", gender: "", nationality: "" };
+}
+
+/*
+  Like the website form, the booking is under the first guest's name and every tour carries one
+  passenger per guest, so neither is typed separately.
+*/
+export function syncWithGuests(draft: BookingDraft): BookingDraft {
+  const pax = String(Math.max(1, draft.guests.length));
+  return {
+    ...draft,
+    customerName: draft.guests[0]?.name.trim() ?? "",
+    tours: draft.tours.map((tour) => (tour.pax === pax ? tour : { ...tour, pax })),
+  };
 }
 
 export function emptyTourDraft(tourDate: string): TourDraft {
@@ -88,14 +115,16 @@ export function emptyDraft(tourDate: string): BookingDraft {
     pickupLocation: "",
     specialRequests: "",
     remarks: "",
-    guests: [],
+    guests: [emptyGuestDraft()],
     tours: [emptyTourDraft(tourDate)],
     adjustments: [],
+    answers: emptyFormAnswers(),
+    savedDetails: {},
   };
 }
 
 export function draftFromBooking(booking: Booking): BookingDraft {
-  return {
+  return syncWithGuests({
     customerName: booking.customerName,
     email: booking.email,
     phone: booking.phone,
@@ -103,7 +132,10 @@ export function draftFromBooking(booking: Booking): BookingDraft {
     pickupLocation: booking.pickupLocation,
     specialRequests: booking.specialRequests,
     remarks: booking.remarks,
-    guests: booking.guests.map((guest) => ({
+    guests: (booking.guests.length > 0
+      ? booking.guests
+      : [{ name: booking.customerName, age: null, gender: "", nationality: "" }]
+    ).map((guest) => ({
       key: newRowKey(),
       name: guest.name,
       age: guest.age === null ? "" : String(guest.age),
@@ -134,7 +166,9 @@ export function draftFromBooking(booking: Booking): BookingDraft {
       label: adjustment.label,
       amount: String(adjustment.amount),
     })),
-  };
+    answers: formAnswersFrom(booking.details, booking.source === "website"),
+    savedDetails: booking.details,
+  });
 }
 
 function _pax(text: string): number {
@@ -213,7 +247,7 @@ export function previewTotals(draft: BookingDraft, catalogue: Catalogue): DraftT
 /* Validates the form before it is submitted. The database repeats every check. */
 export function validateDraft(draft: BookingDraft): DraftErrors {
   const errors: DraftErrors = {};
-  if (!draft.customerName.trim()) errors.customerName = "Enter the customer or booking name.";
+  if (draft.guests.length === 0) errors.guests = "Add at least one guest.";
   if (draft.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email.trim())) {
     errors.email = "Enter a valid email address.";
   }
@@ -232,7 +266,8 @@ export function validateDraft(draft: BookingDraft): DraftErrors {
   });
   draft.guests.forEach((guest, index) => {
     if (!guest.name.trim())
-      errors[`guests.${index}.name`] = "Enter the guest's name or remove the row.";
+      errors[`guests.${index}.name`] =
+        index === 0 ? "Enter the lead guest's name." : "Enter the guest's name or remove the row.";
     if (guest.age && (!/^\d{1,3}$/.test(guest.age) || Number(guest.age) > 130)) {
       errors[`guests.${index}.age`] = "Age must be a number up to 130.";
     }
@@ -262,6 +297,7 @@ export function draftToPayload(
     pickup_location: draft.pickupLocation.trim(),
     special_requests: draft.specialRequests.trim(),
     remarks: draft.remarks.trim(),
+    details: formAnswersToDetails(draft.answers, draft.savedDetails),
     guests: draft.guests.map((guest) => ({
       name: guest.name.trim(),
       age: guest.age.trim(),

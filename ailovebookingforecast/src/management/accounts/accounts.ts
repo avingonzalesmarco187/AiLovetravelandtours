@@ -23,7 +23,8 @@ export const ACCOUNT_TYPES: readonly {
   {
     value: "both",
     label: "Web Admin dashboard + AiLove System",
-    description: "Both apps, plus manager tools: staff accounts and activity.",
+    description:
+      "Both apps, plus the Management only area. Only owners can add accounts or change access.",
   },
 ];
 
@@ -42,6 +43,8 @@ export interface StaffAccount {
   lastSignInAt: string | null;
   emailConfirmed: boolean;
   isMe: boolean;
+  /* Owner accounts can add staff accounts, change access and change the manager PIN. */
+  isOwner: boolean;
 }
 
 /* Parses the list returned by list_staff_accounts. Unexpected values fall back to defaults. */
@@ -58,6 +61,7 @@ export function parseStaffAccounts(value: unknown): StaffAccount[] {
       lastSignInAt: typeof row.last_sign_in_at === "string" ? row.last_sign_in_at : null,
       emailConfirmed: row.email_confirmed === true,
       isMe: row.is_me === true,
+      isOwner: row.is_owner === true,
     }));
 }
 

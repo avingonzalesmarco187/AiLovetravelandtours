@@ -81,12 +81,6 @@ export function DashboardPage() {
         />
         <StatCard label="Today's passengers" value={stats.todaysPassengers} to={PATHS.tourReport} />
         <StatCard
-          label="Tomorrow's tours"
-          value={stats.tomorrowsTours}
-          hint={`${stats.tomorrowsPassengers} passengers`}
-          to={`${PATHS.tourReport}?date=${addDays(today, 1)}`}
-        />
-        <StatCard
           label="Van arrivals today"
           value={arrivals.value}
           hint={arrivals.hint}
@@ -97,12 +91,6 @@ export function DashboardPage() {
           value={departures.value}
           hint={departures.hint}
           to={`${PATHS.van}?from=${today}&days=1`}
-        />
-        <StatCard
-          label="Upcoming bookings"
-          value={stats.upcomingBookings}
-          hint="Tours after today"
-          to={PATHS.calendar}
         />
         <StatCard
           label="Completed tours"

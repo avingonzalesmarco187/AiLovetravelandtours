@@ -164,18 +164,22 @@ export function BarChart({ data, formatValue, title, height = 200 }: BarChartPro
         </div>
       )}
 
-      <table id={tableId} className="sr-only">
-        <caption>{title}</caption>
-        <tbody>
-          {data.map((datum, index) => (
-            <tr key={`${datum.label}-${index}`}>
-              <th scope="row">{datum.fullLabel ?? datum.label}</th>
-              <td>{formatValue(datum.value)}</td>
-              {datum.detail && <td>{datum.detail}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Hidden copy of the numbers for screen readers. A table ignores the 1px size of sr-only and
+          keeps its full height, which stretched the page, so the wrapper is what gets hidden. */}
+      <div className="sr-only">
+        <table id={tableId}>
+          <caption>{title}</caption>
+          <tbody>
+            {data.map((datum, index) => (
+              <tr key={`${datum.label}-${index}`}>
+                <th scope="row">{datum.fullLabel ?? datum.label}</th>
+                <td>{formatValue(datum.value)}</td>
+                {datum.detail && <td>{datum.detail}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

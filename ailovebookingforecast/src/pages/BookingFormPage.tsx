@@ -1,6 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { BackButton } from "@forecast/components/BackButton";
+import { GuestCards } from "@forecast/components/GuestCards";
+import { FIELD_INPUT, FormField } from "@shared/components/ui/FormField";
+import { cx } from "@shared/lib/classnames";
 import { PageHeader } from "@forecast/components/PageHeader";
 import {
   INPUT,
@@ -21,14 +24,23 @@ import {
   emptyDraft,
   emptyTourDraft,
   type GuestDraft,
-  newRowKey,
+  emptyGuestDraft,
+  syncWithGuests,
   previewTotals,
   previewTour,
   type TourDraft,
   validateDraft,
 } from "@forecast/domain/bookingDraft";
 import type { Catalogue } from "@forecast/domain/catalogue";
+import {
+  AGREEMENT_OPTIONS,
+  type FormAnswers,
+  ISSUED_EQUIPMENT,
+  RENTAL_ADD_ONS,
+  YES_NO,
+} from "@forecast/domain/formAnswers";
 import { BOOKING_TYPES, type BookingType } from "@forecast/domain/types";
+import { BookingFormTerms } from "@website/components/booking/BookingFormTerms";
 import { formatMoney } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
 import { useServices } from "@forecast/services";
@@ -44,6 +56,83 @@ function FieldError({ message }: { message?: string }) {
       {message}
     </span>
   ) : null;
+}
+
+/* One answer from a short list, shown as buttons. Clicking the chosen one again clears it. */
+function ChoiceRow({
+  legend,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  options: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className={LABEL}>{legend}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onChange(value === option ? "" : option)}
+            className={`rounded-lg border px-4 py-2 text-sm transition-colors ${
+              value === option
+                ? "border-gold bg-gold/15 text-gold-light"
+                : "border-gold/20 text-parchment hover:border-gold/50"
+            }`}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/* Any number of answers from a list, as tick boxes. */
+function CheckboxRow({
+  legend,
+  options,
+  values,
+  onChange,
+}: {
+  legend: string;
+  options: readonly string[];
+  values: string[];
+  onChange: (values: string[]) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className={LABEL}>{legend}</legend>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {options.map((option) => (
+          <label
+            key={option}
+            className="flex items-center gap-2 rounded-lg border border-gold/15 bg-ink/40 px-3 py-2 text-sm text-parchment"
+          >
+            <input
+              type="checkbox"
+              checked={values.includes(option)}
+              onChange={(event) =>
+                onChange(
+                  event.target.checked
+                    ? options.filter((item) => item === option || values.includes(item))
+                    : values.filter((item) => item !== option),
+                )
+              }
+              className="size-4 accent-gold"
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 /* Form for a new walk-in booking, or for editing any booking from the website or walk-in. */
@@ -89,9 +178,12 @@ export function BookingFormPage() {
 
   const totals = previewTotals(draft, catalogue);
   const update = (patch: Partial<BookingDraft>) =>
-    setDraft((current) => ({ ...current, ...patch }));
+    setDraft((current) => syncWithGuests({ ...current, ...patch }));
   const updateTour = (index: number, patch: Partial<TourDraft>) =>
     update({ tours: draft.tours.map((tour, i) => (i === index ? { ...tour, ...patch } : tour)) });
+  const answers = draft.answers;
+  const updateAnswers = (patch: Partial<FormAnswers>) =>
+    setDraft((current) => ({ ...current, answers: { ...current.answers, ...patch } }));
   const updateGuest = (index: number, patch: Partial<GuestDraft>) =>
     update({
       guests: draft.guests.map((guest, i) => (i === index ? { ...guest, ...patch } : guest)),
@@ -149,43 +241,93 @@ export function BookingFormPage() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-gold/35 bg-gold/8 px-6 py-4">
+            <div aria-live="polite" className="min-w-48 flex-1">
+              <p className="text-xs tracking-[0.16em] text-muted uppercase">Total amount</p>
+              <p
+                key={totals.total}
+                className="animate-bump font-serif text-3xl text-gold tabular-nums"
+              >
+                {formatMoney(totals.total)}
+              </p>
+              <ul className="mt-1 space-y-1 text-xs text-muted">
+                {draft.tours.map((tour) => {
+                  const preview = previewTour(tour, catalogue);
+                  const guestLabel = `${tour.pax} guest${tour.pax === "1" ? "" : "s"}`;
+                  return (
+                    <li key={tour.key}>
+                      {tour.tourId || tour.tourName.trim()
+                        ? `${preview.name} (${tour.bookingType}) · `
+                        : "Choose a tour · "}
+                      {preview.unitPrice === null
+                        ? "price to be quoted"
+                        : preview.pricing === "per_pax"
+                          ? `${formatMoney(preview.unitPrice)} × ${guestLabel}`
+                          : `${formatMoney(preview.lineTotal ?? 0)} for the group of ${tour.pax}`}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div className="sm:text-right">
+              <p className="text-xs tracking-[0.16em] text-muted uppercase">
+                Number of guests (pax)
+              </p>
+              <p key={draft.guests.length} className="animate-bump font-serif text-3xl text-cream">
+                {draft.guests.length}
+              </p>
+            </div>
+          </div>
+
+          <section className="rounded-2xl border border-gold/20 bg-ink/40 p-4 sm:p-6">
+            <h2 className="mb-6 font-serif text-xl text-gold">Guest Information</h2>
+            <div className="flex flex-col gap-6">
+              <FormField
+                label="Guest Email Address (for Booking Confirmation)"
+                error={errors.email}
+                hint="A valid email address where the booking confirmation and reference number can be sent."
+              >
+                {({ id, errorId, invalidClass }) => (
+                  <input
+                    id={id}
+                    type="email"
+                    autoComplete="off"
+                    maxLength={200}
+                    value={draft.email}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? errorId : undefined}
+                    onChange={(event) => update({ email: event.target.value })}
+                    className={cx(FIELD_INPUT, invalidClass)}
+                  />
+                )}
+              </FormField>
+              <GuestCards
+                guests={draft.guests}
+                errors={errors}
+                onChange={updateGuest}
+                onAdd={() => update({ guests: [...draft.guests, emptyGuestDraft()] })}
+                onRemove={(index) => update({ guests: draft.guests.filter((_, i) => i !== index) })}
+              />
+            </div>
+          </section>
+
           <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Customer</h2>
+            <h2 className={`${PANEL_TITLE} mb-4`}>Contact &amp; tour details</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="sm:col-span-2">
-                <span className={LABEL}>Customer or booking name *</span>
-                <input
-                  value={draft.customerName}
-                  maxLength={120}
-                  onChange={(event) => update({ customerName: event.target.value })}
-                  className={INPUT}
-                />
-                <FieldError message={errors.customerName} />
-              </label>
               <label>
-                <span className={LABEL}>Contact number</span>
+                <span className={LABEL}>Mobile / phone number</span>
                 <input
                   type="tel"
                   value={draft.phone}
                   maxLength={40}
+                  placeholder="Enter mobile number"
                   onChange={(event) => update({ phone: event.target.value })}
                   className={INPUT}
                 />
                 <FieldError message={errors.phone} />
               </label>
               <label>
-                <span className={LABEL}>Email</span>
-                <input
-                  type="email"
-                  value={draft.email}
-                  maxLength={200}
-                  onChange={(event) => update({ email: event.target.value })}
-                  className={INPUT}
-                />
-                <FieldError message={errors.email} />
-              </label>
-              <label>
-                <span className={LABEL}>Preferred contact</span>
+                <span className={LABEL}>Preferred contact method</span>
                 <select
                   value={draft.contactMethod}
                   onChange={(event) => update({ contactMethod: event.target.value })}
@@ -199,12 +341,12 @@ export function BookingFormPage() {
                   )}
                 </select>
               </label>
-              <label>
-                <span className={LABEL}>Pickup location</span>
+              <label className="sm:col-span-2">
+                <span className={LABEL}>Pickup location / hotel and room number</span>
                 <input
                   value={draft.pickupLocation}
                   maxLength={300}
-                  placeholder="Hotel or meeting point"
+                  placeholder="Hotel, room number or meeting point"
                   onChange={(event) => update({ pickupLocation: event.target.value })}
                   className={INPUT}
                 />
@@ -221,13 +363,7 @@ export function BookingFormPage() {
                 disabled={draft.tours.length >= 10}
                 onClick={() =>
                   update({
-                    tours: [
-                      ...draft.tours,
-                      {
-                        ...emptyTourDraft(draft.tours.at(-1)?.tourDate ?? today),
-                        pax: draft.tours.at(-1)?.pax ?? "1",
-                      },
-                    ],
+                    tours: [...draft.tours, emptyTourDraft(draft.tours.at(-1)?.tourDate ?? today)],
                   })
                 }
               >
@@ -249,7 +385,7 @@ export function BookingFormPage() {
                     <legend className="px-1 text-xs font-semibold text-gold-light">
                       Tour {index + 1}
                     </legend>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[9.5rem_8rem_minmax(0,1fr)_5.5rem]">
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[9.5rem_8rem_minmax(0,1fr)_5rem]">
                       <label>
                         <span className={LABEL}>Tour date *</span>
                         <input
@@ -305,19 +441,15 @@ export function BookingFormPage() {
                         </select>
                         <FieldError message={errors[`tours.${index}.tour`]} />
                       </label>
-                      <label>
-                        <span className={LABEL}>Pax *</span>
-                        <input
-                          inputMode="numeric"
-                          value={tour.pax}
-                          maxLength={3}
-                          onChange={(event) =>
-                            updateTour(index, { pax: event.target.value.replace(/\D/g, "") })
-                          }
-                          className={INPUT}
-                        />
-                        <FieldError message={errors[`tours.${index}.pax`]} />
-                      </label>
+                      <div>
+                        <span className={LABEL}>Pax</span>
+                        <p
+                          className="flex h-10 items-center text-sm font-semibold text-cream tabular-nums"
+                          title="One passenger per guest"
+                        >
+                          {tour.pax}
+                        </p>
+                      </div>
                     </div>
                     {selectValue === OTHER_TOUR && (
                       <label className="mt-3 block">
@@ -414,115 +546,134 @@ export function BookingFormPage() {
           </section>
 
           <section className={PANEL}>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className={PANEL_TITLE}>Guests</h2>
-              <button
-                type="button"
-                className={SMALL_BUTTON}
-                disabled={draft.guests.length >= 100}
-                onClick={() =>
-                  update({
-                    guests: [
-                      ...draft.guests,
-                      { key: newRowKey(), name: "", age: "", gender: "", nationality: "" },
-                    ],
-                  })
-                }
-              >
-                + Add guest
-              </button>
-            </div>
-            {draft.guests.length === 0 && (
-              <p className="text-sm text-muted">Optional. Add guest names for the manifest.</p>
-            )}
-            <div className="space-y-2">
-              {draft.guests.map((guest, index) => (
-                <div
-                  key={guest.key}
-                  className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_8rem_9rem_auto]"
-                >
-                  <div>
-                    <input
-                      aria-label={`Guest ${index + 1} name`}
-                      placeholder="Full name"
-                      value={guest.name}
-                      maxLength={120}
-                      onChange={(event) => updateGuest(index, { name: event.target.value })}
-                      className={INPUT}
-                    />
-                    <FieldError message={errors[`guests.${index}.name`]} />
-                  </div>
-                  <div>
-                    <input
-                      aria-label={`Guest ${index + 1} age`}
-                      placeholder="Age"
-                      inputMode="numeric"
-                      maxLength={3}
-                      value={guest.age}
-                      onChange={(event) =>
-                        updateGuest(index, { age: event.target.value.replace(/\D/g, "") })
-                      }
-                      className={INPUT}
-                    />
-                    <FieldError message={errors[`guests.${index}.age`]} />
-                  </div>
-                  <select
-                    aria-label={`Guest ${index + 1} gender`}
-                    value={guest.gender}
-                    onChange={(event) => updateGuest(index, { gender: event.target.value })}
-                    className={`${SELECT} ${guest.gender ? "" : "!text-muted/60"}`}
-                  >
-                    <option value="">Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    {guest.gender && guest.gender !== "Male" && guest.gender !== "Female" && (
-                      <option value={guest.gender}>{guest.gender}</option>
-                    )}
-                  </select>
-                  <input
-                    aria-label={`Guest ${index + 1} nationality`}
-                    placeholder="Nationality"
-                    value={guest.nationality}
-                    maxLength={60}
-                    onChange={(event) => updateGuest(index, { nationality: event.target.value })}
-                    className={INPUT}
-                  />
-                  <button
-                    type="button"
-                    className="h-10 text-xs text-red-300 hover:underline"
-                    onClick={() => update({ guests: draft.guests.filter((_, i) => i !== index) })}
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Notes</h2>
+            <h2 className={`${PANEL_TITLE} mb-4`}>Special requirements</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label>
-                <span className={LABEL}>Special requests (printed on the voucher)</span>
+                <span className={LABEL}>Food allergy / dietary requirements</span>
                 <textarea
-                  rows={4}
+                  rows={3}
+                  maxLength={1000}
+                  value={answers.foodAllergy}
+                  onChange={(event) => updateAnswers({ foodAllergy: event.target.value })}
+                  className={`${INPUT} h-auto py-2`}
+                />
+              </label>
+              <label>
+                <span className={LABEL}>Special request (printed on the voucher)</span>
+                <textarea
+                  rows={3}
                   maxLength={2000}
                   value={draft.specialRequests}
                   onChange={(event) => update({ specialRequests: event.target.value })}
                   className={`${INPUT} h-auto py-2`}
                 />
               </label>
+            </div>
+          </section>
+
+          <section className={PANEL}>
+            <h2 className={`${PANEL_TITLE} mb-4`}>Complimentary equipment &amp; rental add-ons</h2>
+            <ChoiceRow
+              legend="Mask and snorkel (complimentary)"
+              options={YES_NO}
+              value={answers.maskAndSnorkel}
+              onChange={(maskAndSnorkel) => updateAnswers({ maskAndSnorkel })}
+            />
+            <hr className="my-4 border-gold/15" />
+            <CheckboxRow
+              legend="Equipment & rental add-ons"
+              options={RENTAL_ADD_ONS}
+              values={answers.rentalAddOns}
+              onChange={(rentalAddOns) => updateAnswers({ rentalAddOns })}
+            />
+          </section>
+
+          <section className={PANEL}>
+            <h2 className={`${PANEL_TITLE} mb-4`}>Additional information</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
               <label>
-                <span className={LABEL}>Internal remarks (team only)</span>
+                <span className={LABEL}>Emergency contact name and contact number</span>
                 <textarea
-                  rows={4}
-                  maxLength={4000}
-                  value={draft.remarks}
-                  onChange={(event) => update({ remarks: event.target.value })}
+                  rows={3}
+                  maxLength={500}
+                  value={answers.emergencyContact}
+                  onChange={(event) => updateAnswers({ emergencyContact: event.target.value })}
+                  className={`${INPUT} h-auto py-2`}
+                />
+              </label>
+              <label>
+                <span className={LABEL}>Additional notes</span>
+                <textarea
+                  rows={3}
+                  maxLength={2000}
+                  value={answers.additionalNotes}
+                  onChange={(event) => updateAnswers({ additionalNotes: event.target.value })}
                   className={`${INPUT} h-auto py-2`}
                 />
               </label>
             </div>
+          </section>
+
+          <section className={PANEL}>
+            <h2 className={`${PANEL_TITLE} mb-4`}>Terms and conditions</h2>
+            <BookingFormTerms />
+            <div className="mt-5 space-y-4">
+              <CheckboxRow
+                legend="Equipment issued"
+                options={ISSUED_EQUIPMENT}
+                values={answers.equipmentIssued}
+                onChange={(equipmentIssued) => updateAnswers({ equipmentIssued })}
+              />
+              <label className="block">
+                <span className={LABEL}>Other equipment details</span>
+                <input
+                  value={answers.otherEquipmentDetails}
+                  maxLength={500}
+                  onChange={(event) => updateAnswers({ otherEquipmentDetails: event.target.value })}
+                  className={INPUT}
+                />
+              </label>
+              <label className="block">
+                <span className={LABEL}>Remarks / equipment condition</span>
+                <textarea
+                  rows={3}
+                  maxLength={1000}
+                  value={answers.equipmentRemarks}
+                  onChange={(event) => updateAnswers({ equipmentRemarks: event.target.value })}
+                  className={`${INPUT} h-auto py-2`}
+                />
+              </label>
+              <ChoiceRow
+                legend="Equipment acknowledgement"
+                options={AGREEMENT_OPTIONS}
+                value={answers.equipmentAcknowledgement}
+                onChange={(equipmentAcknowledgement) => updateAnswers({ equipmentAcknowledgement })}
+              />
+              <label className="flex items-start gap-2 rounded-xl border border-gold/20 bg-ink/40 p-3 text-sm text-parchment">
+                <input
+                  type="checkbox"
+                  checked={answers.hasAgreedToTerms}
+                  onChange={(event) => updateAnswers({ hasAgreedToTerms: event.target.checked })}
+                  className="mt-0.5 size-4 accent-gold"
+                />
+                The guest has read and agrees to the Terms and Conditions of AiLove Travel &amp;
+                Tours.
+              </label>
+            </div>
+          </section>
+
+          <section className={PANEL}>
+            <h2 className={`${PANEL_TITLE} mb-4`}>Internal remarks</h2>
+            <label className="block">
+              <span className={LABEL}>Team only, not shown to the guest</span>
+              <textarea
+                rows={4}
+                maxLength={4000}
+                value={draft.remarks}
+                onChange={(event) => update({ remarks: event.target.value })}
+                className={`${INPUT} h-auto py-2`}
+              />
+            </label>
           </section>
         </div>
 

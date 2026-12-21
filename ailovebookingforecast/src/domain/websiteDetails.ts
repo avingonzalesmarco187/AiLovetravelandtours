@@ -11,6 +11,7 @@ const LABELS: [key: string, label: string][] = [
   ["equipmentIssued", "Equipment issued"],
   ["otherEquipmentDetails", "Other equipment"],
   ["equipmentRemarks", "Equipment remarks"],
+  ["equipmentAcknowledgement", "Equipment acknowledgement"],
   ["additionalNotes", "Additional notes"],
 ];
 
