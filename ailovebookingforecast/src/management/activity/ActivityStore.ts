@@ -15,7 +15,7 @@ import { setOpenAlertCount } from "./alertsState";
 export const ACTIVITY_PAGE = 100;
 
 /*
-  Online status, the change log and security alerts for the Activity page. Only managers (Web Admin
+  Online status, the change log and security alerts for the Activity page. Only managers (AiLove Command Center
   dashboard + AiLove System) can read them.
 */
 export class ActivityStore {

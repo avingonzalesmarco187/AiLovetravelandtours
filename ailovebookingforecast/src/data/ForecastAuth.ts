@@ -6,7 +6,7 @@ const NO_ACCESS =
   "This account doesn't have access to the AiLove System. Ask an admin to add it under Management only → Accounts.";
 
 /*
-  Sign-in for the AiLove System. Accounts with AiLove System access can sign in, while Web Admin
+  Sign-in for the AiLove System. Accounts with AiLove System access can sign in, while AiLove Command Center
   dashboard only accounts can't. Until the staff accounts update is installed in Supabase, only
   admins can sign in.
 */
@@ -58,14 +58,14 @@ export class ForecastAuth implements AdminAuth {
   }
 
   /*
-    True for managers, meaning accounts with access to both the Web Admin dashboard and the AiLove
+    True for managers, meaning accounts with access to both the AiLove Command Center and the AiLove
     System.
   */
   async isAccountManager(): Promise<boolean> {
     try {
       return await this.rpcFlag("is_account_manager");
     } catch (error) {
-      /* The access update isn't installed yet, so Web Admin dashboard accounts act as managers. */
+      /* The access update isn't installed yet, so AiLove Command Center accounts act as managers. */
       if (error instanceof MissingFunctionError) return this.rpcFlag("is_admin");
       throw error;
     }

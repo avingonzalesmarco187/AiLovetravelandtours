@@ -1,6 +1,6 @@
 # Admin backend (Supabase)
 
-The backend of the admin dashboard (`admin/`, opened at **/webadmin/** on the website). It is
+The backend of the admin dashboard (`admin/`, opened at **/ailovecommandcenter/** on the website). It is
 a free Supabase project: a Postgres database, image storage and sign-in. There is no server of
 our own to run.
 
@@ -53,7 +53,7 @@ only accounts listed in `public.admins` can add, change or delete anything or up
      VITE_SUPABASE_ANON_KEY=eyJ...
      ```
 
-     then restart `npm run dev` and open <http://localhost:5173/webadmin/>.
+     then restart `npm run dev` and open <http://localhost:5173/ailovecommandcenter/>.
 
    - For the live website: GitHub → the repository → **Settings → Secrets and variables →
      Actions → New repository secret**: `SUPABASE_URL` and `SUPABASE_ANON_KEY`.

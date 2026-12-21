@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { BackButton } from "@forecast/components/BackButton";
 import { PageHeader } from "@forecast/components/PageHeader";
@@ -6,17 +6,15 @@ import { PaymentDialog } from "@forecast/components/PaymentDialog";
 import { ReasonDialog } from "@forecast/components/ReasonDialog";
 import { StatusBadge } from "@forecast/components/StatusBadge";
 import {
-  DANGER_BUTTON,
+  DARK_BUTTON,
   NOTICE_ERROR,
   PANEL,
-  PANEL_TITLE,
   PRIMARY_BUTTON,
   SMALL_BUTTON,
   TABLE,
 } from "@forecast/components/styles";
 import { useBooking, useBookingData } from "@forecast/data/BookingDataContext";
 import { websiteDetails } from "@forecast/domain/websiteDetails";
-import { PAYMENT_STATUS_LABELS, TOUR_STATUS_LABELS } from "@forecast/domain/status";
 import type { BookingEvent, Payment } from "@forecast/domain/types";
 import { formatDate, formatDateTime } from "@forecast/lib/dates";
 import { formatMoney } from "@forecast/lib/money";
@@ -37,6 +35,9 @@ type Dialog =
   | { kind: "van" }
   | { kind: "void"; payment: Payment }
   | null;
+
+const CARD = "rounded-2xl border border-gold/40 bg-[#14120e] p-5";
+const CARD_TITLE = "mb-4 font-sans text-lg font-semibold text-cream";
 
 const KIND_LABELS: Record<Payment["kind"], string> = {
   deposit: "Deposit",
@@ -164,38 +165,43 @@ export function BookingDetailsPage() {
   const isCancelled = booking.tourStatus === "cancelled";
   const extras = websiteDetails(booking.details);
 
+  const firstTour = booking.tours[0];
+  const activePayments = bookingPayments.filter((payment) => !payment.voidedAt);
+  const paidShare =
+    booking.totalAmount > 0
+      ? Math.max(0, Math.min(100, Math.round((booking.amountPaid / booking.totalAmount) * 100)))
+      : 0;
+  const moreActions: { label: string; onSelect: () => void; danger?: boolean }[] = [
+    ...(!isCancelled
+      ? [{ label: "Additional charges", onSelect: () => setDialog({ kind: "charges" }) }]
+      : []),
+    ...(booking.tourStatus === "scheduled"
+      ? [{ label: "Mark tour as completed", onSelect: () => void setStatus("completed") }]
+      : []),
+    ...(booking.tourStatus === "completed"
+      ? [{ label: "Mark as not completed", onSelect: () => void setStatus("scheduled") }]
+      : []),
+    ...(booking.amountPaid > 0
+      ? [{ label: "Record refund", onSelect: () => setDialog({ kind: "refund" }) }]
+      : []),
+    isCancelled
+      ? { label: "Reopen booking", onSelect: () => void setStatus("scheduled") }
+      : { label: "Cancel booking", onSelect: () => setDialog({ kind: "cancel" }), danger: true },
+  ];
+
   return (
     <>
-      <BackButton fallback={PATHS.bookings} />
       <PageHeader
+        eyebrow={<BackButton fallback={PATHS.bookings} />}
         title={booking.customerName}
-        description={
-          <>
-            {booking.reference} ·{" "}
-            {booking.source === "website" ? "Website booking" : "Walk-in booking"} · booked{" "}
-            {formatDateTime(booking.createdAt)}
-            {booking.createdByEmail &&
-              booking.source === "walk_in" &&
-              ` by ${booking.createdByEmail}`}
-          </>
-        }
         actions={
           <>
-            <Link to={PATHS.voucher(booking.reference)} className={SMALL_BUTTON}>
-              Print voucher
+            <Link to={PATHS.editBooking(booking.reference)} className={DARK_BUTTON}>
+              Edit
             </Link>
-            <Link to={PATHS.editBooking(booking.reference)} className={SMALL_BUTTON}>
-              Edit booking
+            <Link to={PATHS.voucher(booking.reference)} className={DARK_BUTTON}>
+              Voucher
             </Link>
-            {!isCancelled && (
-              <button
-                type="button"
-                className={SMALL_BUTTON}
-                onClick={() => setDialog({ kind: "charges" })}
-              >
-                Additional charges
-              </button>
-            )}
             {!isCancelled && (
               <button
                 type="button"
@@ -205,66 +211,23 @@ export function BookingDetailsPage() {
                 Record payment
               </button>
             )}
+            <MoreMenu actions={moreActions} disabled={isWorking} />
           </>
         }
       />
-
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <StatusBadge status={booking.displayStatus} className="px-3 py-1 text-sm" />
-        <span className="text-sm text-muted">
-          Tour: <strong className="text-cream">{TOUR_STATUS_LABELS[booking.tourStatus]}</strong> ·
-          Payment:{" "}
-          <strong className="text-cream">{PAYMENT_STATUS_LABELS[booking.paymentStatus]}</strong>
+      <div className="-mt-3 mb-5 flex flex-wrap items-center gap-4 text-[0.95rem] text-muted">
+        <StatusBadge
+          status={booking.displayStatus}
+          className="min-w-36 justify-center !py-1.5 text-sm"
+        />
+        <span>
+          {booking.reference}
+          {firstTour && ` · ${firstTour.tourName}`} · {booking.pax} passenger
+          {booking.pax === 1 ? "" : "s"}
+          {booking.firstTourDate && ` · ${formatDate(booking.firstTourDate)}`}
+          {" · "}
+          {booking.source === "website" ? "Website booking" : "Walk-in booking"}
         </span>
-        <div className="ml-auto flex flex-wrap gap-2">
-          {booking.tourStatus === "scheduled" && (
-            <button
-              type="button"
-              className={SMALL_BUTTON}
-              disabled={isWorking}
-              onClick={() => void setStatus("completed")}
-            >
-              Mark tour as completed
-            </button>
-          )}
-          {booking.tourStatus === "completed" && (
-            <button
-              type="button"
-              className={SMALL_BUTTON}
-              disabled={isWorking}
-              onClick={() => void setStatus("scheduled")}
-            >
-              Mark as not completed
-            </button>
-          )}
-          {booking.amountPaid > 0 && (
-            <button
-              type="button"
-              className={SMALL_BUTTON}
-              onClick={() => setDialog({ kind: "refund" })}
-            >
-              Record refund
-            </button>
-          )}
-          {isCancelled ? (
-            <button
-              type="button"
-              className={SMALL_BUTTON}
-              disabled={isWorking}
-              onClick={() => void setStatus("scheduled")}
-            >
-              Reopen booking
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={DANGER_BUTTON}
-              onClick={() => setDialog({ kind: "cancel" })}
-            >
-              Cancel booking
-            </button>
-          )}
-        </div>
       </div>
       {booking.tourStatus === "completed" && booking.paymentStatus !== "paid" && (
         <p className="mb-4 rounded-xl border border-pink-400/40 bg-pink-400/10 px-4 py-3 text-sm text-pink-100">
@@ -283,82 +246,134 @@ export function BookingDetailsPage() {
         </p>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.85fr)]">
         <div className="space-y-5">
-          <section className={`${PANEL} overflow-x-auto`}>
-            <h2 className={`${PANEL_TITLE} mb-3`}>Tours and price</h2>
-            <table className={TABLE}>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Tour</th>
-                  <th className="text-right">Pax</th>
-                  <th className="text-right">Price</th>
-                  <th className="text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {booking.tours.map((tour) => (
-                  <tr key={tour.id}>
-                    <td className="whitespace-nowrap">{formatDate(tour.tourDate)}</td>
-                    <td className="text-cream">
-                      {tour.tourName}
-                      <span className="block text-xs text-muted">
-                        {tour.bookingType}
-                        {tour.priceSource === "manual" && " · custom price"}
-                      </span>
-                    </td>
-                    <td className="text-right tabular-nums">{tour.pax}</td>
-                    <td className="text-right whitespace-nowrap tabular-nums">
+          <section className={CARD}>
+            <h2 className={CARD_TITLE}>Contact and pickup</h2>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+              {(
+                [
+                  ["Mobile", booking.phone],
+                  ["Pickup", booking.pickupLocation],
+                  ["Email", booking.email],
+                  ["Contact via", booking.contactMethod],
+                  ["Special requests", booking.specialRequests],
+                  ["Internal remarks", booking.remarks],
+                  ...extras,
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="break-words whitespace-pre-line text-cream">{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className={CARD}>
+            <h2 className={CARD_TITLE}>Tours and price</h2>
+            <div className="space-y-4">
+              {booking.tours.map((tour, index) => (
+                <dl
+                  key={tour.id}
+                  className={`grid grid-cols-2 gap-x-6 gap-y-3 text-sm ${index > 0 ? "border-t border-white/8 pt-4" : ""}`}
+                >
+                  <div>
+                    <dt className="text-xs text-muted">Tour</dt>
+                    <dd className="text-cream">{tour.tourName}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Date</dt>
+                    <dd className="text-cream">{formatDate(tour.tourDate)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Type</dt>
+                    <dd className="text-cream">{tour.bookingType}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Passengers</dt>
+                    <dd className="text-cream">{tour.pax}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Rate</dt>
+                    <dd className="whitespace-nowrap text-cream">
                       {tour.unitPrice === null
                         ? "To be quoted"
                         : `${formatMoney(tour.unitPrice)} ${tour.pricing === "per_pax" ? "/ pax" : "/ group"}`}
-                    </td>
-                    <td className="text-right tabular-nums">
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Tour total</dt>
+                    <dd className="font-semibold whitespace-nowrap text-gold">
                       {tour.lineTotal === null ? "—" : formatMoney(tour.lineTotal)}
-                    </td>
-                  </tr>
-                ))}
-                {booking.adjustments.map((item, index) => (
-                  <tr key={`adjustment-${index}`}>
-                    <td />
-                    <td colSpan={3}>
-                      {item.kind === "charge" ? "Additional charge" : "Discount"}: {item.label}
-                    </td>
-                    <td className="text-right tabular-nums">
-                      {item.kind === "discount" ? "− " : "+ "}
-                      {formatMoney(item.amount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-
-          <section className={`${PANEL} overflow-x-auto`}>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className={PANEL_TITLE}>Payments</h2>
-              {!isCancelled && (
-                <button
-                  type="button"
-                  className={SMALL_BUTTON}
-                  onClick={() => setDialog({ kind: "payment" })}
-                >
-                  + Payment
-                </button>
+                    </dd>
+                  </div>
+                </dl>
+              ))}
+              {booking.adjustments.length > 0 && (
+                <ul className="space-y-1 border-t border-white/8 pt-3 text-sm">
+                  {booking.adjustments.map((item, index) => (
+                    <li key={`adjustment-${index}`} className="flex justify-between gap-3">
+                      <span className="text-muted">
+                        {item.kind === "charge" ? "Charge" : "Discount"} ·{" "}
+                        <span className="text-cream">{item.label}</span>
+                      </span>
+                      <span className="whitespace-nowrap text-cream tabular-nums">
+                        {item.kind === "discount" ? "− " : "+ "}
+                        {formatMoney(item.amount)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-            {bookingPayments.length === 0 ? (
-              <p className="text-sm text-muted">No payments recorded yet.</p>
+          </section>
+
+          <section className={`${CARD} overflow-x-auto`}>
+            <h2 className={CARD_TITLE}>Guest list</h2>
+            {booking.guests.length === 0 ? (
+              <p className="text-sm text-muted">No guest names recorded.</p>
             ) : (
               <table className={TABLE}>
                 <thead>
                   <tr>
-                    <th>Received</th>
-                    <th>Type</th>
+                    <th className="!pl-0 !normal-case">Guest</th>
+                    <th className="!normal-case">Age</th>
+                    <th className="!normal-case">Gender</th>
+                    <th className="!normal-case">Nationality</th>
+                  </tr>
+                </thead>
+                <tbody className="[&_tr:last-child_td]:border-b-0">
+                  {booking.guests.map((guest, index) => (
+                    <tr key={`${guest.name}-${index}`}>
+                      <td className="!pl-0 text-cream">
+                        {guest.name}
+                        {index === 0 && " (lead)"}
+                      </td>
+                      <td className="text-cream">{guest.age ?? "—"}</td>
+                      <td className="text-cream">{guest.gender || "—"}</td>
+                      <td className="text-cream">{guest.nationality || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        </div>
+
+        <div className="space-y-5">
+          <section className={`${CARD} overflow-x-auto`}>
+            <h2 className={CARD_TITLE}>Payments</h2>
+            {bookingPayments.length === 0 ? (
+              <p className="text-sm text-muted">No payments recorded yet.</p>
+            ) : (
+              <table className="w-full text-left text-sm [&_td]:py-1.5 [&_td]:pr-3 [&_th]:pr-3 [&_th]:pb-1 [&_th]:text-xs [&_th]:font-normal [&_th]:text-muted">
+                <thead>
+                  <tr>
+                    <th>Date</th>
                     <th>Method</th>
-                    <th>Reference</th>
-                    <th className="text-right">Amount</th>
+                    <th>Amount</th>
+                    <th>Received by</th>
                     <th>
                       <span className="sr-only">Actions</span>
                     </th>
@@ -367,31 +382,33 @@ export function BookingDetailsPage() {
                 <tbody>
                   {bookingPayments.map((payment) => (
                     <tr key={payment.id} className={payment.voidedAt ? "opacity-55" : undefined}>
-                      <td className="whitespace-nowrap">{formatDate(payment.paidOn)}</td>
-                      <td>
-                        {KIND_LABELS[payment.kind]}
+                      <td className="whitespace-nowrap text-cream">
+                        {formatDate(payment.paidOn).replace(/^\w+,? /, "")}
+                        <span className="block text-xs text-muted">
+                          {KIND_LABELS[payment.kind]}
+                          {payment.referenceNo && ` · ${payment.referenceNo}`}
+                        </span>
                         {payment.voidedAt && (
                           <span className="block text-xs text-red-300">
                             Voided: {payment.voidReason}
                           </span>
                         )}
-                        {payment.notes && (
-                          <span className="block text-xs text-muted">{payment.notes}</span>
-                        )}
                       </td>
-                      <td>{payment.method}</td>
-                      <td className="text-xs">{payment.referenceNo || "—"}</td>
+                      <td className="text-cream">{payment.method}</td>
                       <td
-                        className={`text-right whitespace-nowrap tabular-nums ${payment.voidedAt ? "line-through" : ""}`}
+                        className={`whitespace-nowrap text-cream tabular-nums ${payment.voidedAt ? "line-through" : ""}`}
                       >
                         {payment.kind === "refund" ? "− " : ""}
                         {formatMoney(payment.amount)}
+                      </td>
+                      <td className="max-w-28 truncate text-cream" title={payment.recordedByEmail}>
+                        {_shortName(payment.recordedByEmail)}
                       </td>
                       <td className="text-right">
                         {!payment.voidedAt && (
                           <button
                             type="button"
-                            className="text-xs text-red-300 hover:underline"
+                            className="text-sm font-semibold text-red-400 hover:underline"
                             onClick={() => setDialog({ kind: "void", payment })}
                           >
                             Void
@@ -403,35 +420,11 @@ export function BookingDetailsPage() {
                 </tbody>
               </table>
             )}
-          </section>
-
-          <section className={`${PANEL} overflow-x-auto`}>
-            <h2 className={`${PANEL_TITLE} mb-3`}>Guests ({booking.guests.length})</h2>
-            {booking.guests.length === 0 ? (
-              <p className="text-sm text-muted">No guest names recorded.</p>
-            ) : (
-              <table className={TABLE}>
-                <thead>
-                  <tr>
-                    <th className="w-10">#</th>
-                    <th>Name</th>
-                    <th>Age</th>
-                    <th>Gender</th>
-                    <th>Nationality</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {booking.guests.map((guest, index) => (
-                    <tr key={`${guest.name}-${index}`}>
-                      <td className="text-muted">{index + 1}</td>
-                      <td className="text-cream">{guest.name}</td>
-                      <td>{guest.age ?? "—"}</td>
-                      <td>{guest.gender || "—"}</td>
-                      <td>{guest.nationality || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {booking.balance > 0 && !isCancelled && (
+              <p className="mt-2 text-xs text-muted">
+                Balance of {formatMoney(booking.balance)} is still due
+                {activePayments.length === 0 ? "." : " before the tour."}
+              </p>
             )}
           </section>
 
@@ -443,75 +436,49 @@ export function BookingDetailsPage() {
           />
 
           <DocumentsPanel booking={booking} />
-
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-3`}>Booking history</h2>
-            {events.length === 0 ? (
-              <p className="text-sm text-muted">No history yet.</p>
-            ) : (
-              <ol className="space-y-3 border-l border-gold/25 pl-4">
-                {events.map((event) => (
-                  <li key={event.id} className="relative text-sm">
-                    <span
-                      aria-hidden
-                      className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-gold"
-                    />
-                    <p className="text-cream">{event.action}</p>
-                    {_describe(event) && (
-                      <p className="text-xs text-parchment">{_describe(event)}</p>
-                    )}
-                    <p className="text-xs text-muted">
-                      {formatDateTime(event.at)} · {event.actor || "System"}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
         </div>
 
-        <aside className="space-y-5">
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-3`}>Financial breakdown</h2>
-            <dl className="space-y-1.5 text-sm">
+        <aside className="space-y-5 lg:col-span-2 xl:col-span-1">
+          <section className={CARD}>
+            <h2 className={CARD_TITLE}>Financial breakdown</h2>
+            <dl className="space-y-1.5 text-[0.95rem]">
               {(
                 [
                   ["Tours", formatMoney(booking.toursTotal)],
-                  ["Additional charges", `+ ${formatMoney(booking.charges)}`],
+                  ["Charges", `+ ${formatMoney(booking.charges)}`],
                   ["Discounts", `− ${formatMoney(booking.discounts)}`],
                 ] as const
               ).map(([label, value]) => (
-                <div key={label} className="flex justify-between">
+                <div key={label} className="flex justify-between text-sm">
                   <dt className="text-muted">{label}</dt>
                   <dd className="tabular-nums">{value}</dd>
                 </div>
               ))}
-              <div className="flex justify-between border-t border-gold/20 pt-2 text-base">
-                <dt className="font-semibold text-cream">Total amount</dt>
+              <div className="flex justify-between pt-1">
+                <dt className="text-muted">Total amount</dt>
                 <dd className="font-semibold text-cream tabular-nums">
                   {formatMoney(booking.totalAmount)}
                 </dd>
               </div>
-              {(
-                [
-                  ["Deposit", formatMoney(booking.deposits)],
-                  ["Additional payments", formatMoney(booking.additionalPayments)],
-                  ["Refunds", `− ${formatMoney(booking.refunds)}`],
-                  ["Total paid", formatMoney(booking.amountPaid)],
-                ] as const
-              ).map(([label, value]) => (
-                <div key={label} className="flex justify-between">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="tabular-nums">{value}</dd>
-                </div>
-              ))}
-              <div className="flex justify-between border-t border-gold/20 pt-2 text-base">
-                <dt className="font-semibold text-cream">Remaining balance</dt>
-                <dd className="font-semibold text-gold-light tabular-nums">
-                  {formatMoney(booking.balance)}
-                </dd>
+              <div className="flex justify-between">
+                <dt className="text-muted">Payments</dt>
+                <dd className="text-cream tabular-nums">− {formatMoney(booking.amountPaid)}</dd>
               </div>
             </dl>
+            <div className="mt-4 border-t border-white/10 pt-4">
+              <p className="font-semibold text-cream">Remaining balance</p>
+              <p className="font-serif text-[2.6rem] leading-tight text-gold tabular-nums">
+                {formatMoney(booking.balance)}
+              </p>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#2a2619]">
+                <div className="h-full rounded-full bg-gold" style={{ width: `${paidShare}%` }} />
+              </div>
+              <p className="mt-2 text-xs text-muted">
+                {paidShare}% paid
+                {booking.deposits > 0 && ` · Deposit ${formatMoney(booking.deposits)}`}
+                {booking.refunds > 0 && ` · Refunds ${formatMoney(booking.refunds)}`}
+              </p>
+            </div>
             {booking.needsQuote && (
               <p className="mt-3 text-xs text-yellow-200">
                 A tour still needs a price. Edit the booking to enter it.
@@ -524,26 +491,29 @@ export function BookingDetailsPage() {
             )}
           </section>
 
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-3`}>Contact and pickup</h2>
-            <dl className="space-y-2 text-sm">
-              {(
-                [
-                  ["Phone", booking.phone],
-                  ["Email", booking.email],
-                  ["Preferred contact", booking.contactMethod],
-                  ["Pickup", booking.pickupLocation],
-                  ["Special requests", booking.specialRequests],
-                  ["Internal remarks", booking.remarks],
-                  ...extras,
-                ] as const
-              ).map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="whitespace-pre-line text-cream">{value || "—"}</dd>
-                </div>
-              ))}
-            </dl>
+          <section className={CARD}>
+            <h2 className={CARD_TITLE}>Booking history</h2>
+            {events.length === 0 ? (
+              <p className="text-sm text-muted">No history yet.</p>
+            ) : (
+              <ol className="ml-1 space-y-4 border-l border-gold/40 pl-4">
+                {events.map((event) => (
+                  <li key={event.id} className="relative text-sm">
+                    <span
+                      aria-hidden
+                      className="absolute top-1 -left-[1.3rem] size-2 rounded-full bg-gold"
+                    />
+                    <p className="text-xs text-muted">
+                      {formatDateTime(event.at)} · {_shortName(event.actor) || "System"}
+                    </p>
+                    <p className="text-cream">
+                      {event.action}
+                      {_describe(event) && ` · ${_describe(event)}`}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         </aside>
       </div>
@@ -593,5 +563,77 @@ export function BookingDetailsPage() {
         />
       )}
     </>
+  );
+}
+
+/* ana@ailove.ph becomes Ana, so staff names stay short in tables. */
+function _shortName(emailOrName: string): string {
+  if (!emailOrName.includes("@")) return emailOrName;
+  const name = emailOrName.split("@")[0] ?? "";
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/* The More button beside Record payment: less common actions in a small menu. */
+function MoreMenu({
+  actions,
+  disabled,
+}: {
+  actions: { label: string; onSelect: () => void; danger?: boolean }[];
+  disabled: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === "Escape"
+          : !wrapper.current?.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [isOpen]);
+  return (
+    <div ref={wrapper} className="relative">
+      <button
+        type="button"
+        className={DARK_BUTTON}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        disabled={disabled}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        More
+      </button>
+      {isOpen && (
+        <div
+          role="menu"
+          className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-gold/30 bg-[#14120e] py-1 shadow-[0_18px_40px_rgb(0_0_0/0.5)]"
+        >
+          {actions.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
+                action.onSelect();
+              }}
+              className={`block w-full px-4 py-2.5 text-left text-sm hover:bg-white/5 ${action.danger ? "text-red-300" : "text-cream hover:text-gold"}`}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

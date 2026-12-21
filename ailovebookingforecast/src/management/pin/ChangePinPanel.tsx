@@ -7,6 +7,7 @@ import {
   NOTICE_SUCCESS,
   PANEL,
   PANEL_TITLE,
+  OUTLINE_BUTTON,
   PRIMARY_BUTTON,
   SMALL_BUTTON,
 } from "@forecast/components/styles";
@@ -42,18 +43,26 @@ export function ChangePinPanel() {
 
   return (
     <section className={`${PANEL} mb-5`}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className={PANEL_TITLE}>Manager PIN</h2>
-          <p className="text-xs text-muted">
-            {info?.updatedByEmail
-              ? `Last changed ${formatDateTime(info.updatedAt)} by ${info.updatedByEmail}.`
-              : "Only PIN owners can change the PIN for the Management only area."}
+          <p className="text-sm text-muted">
+            Six digits that unlock this area. Only owners can change it.
           </p>
+          {info?.updatedByEmail && (
+            <p className="mt-0.5 text-xs text-muted">
+              Last changed {formatDateTime(info.updatedAt)} by {info.updatedByEmail}
+            </p>
+          )}
         </div>
+        <span aria-hidden className="flex gap-2">
+          {Array.from({ length: MANAGEMENT_PIN_LENGTH }, (_, index) => (
+            <span key={index} className="size-3 rounded-full bg-gold" />
+          ))}
+        </span>
         <button
           type="button"
-          className={SMALL_BUTTON}
+          className={OUTLINE_BUTTON}
           onClick={() => {
             setNotice(null);
             setOpen(true);

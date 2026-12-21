@@ -35,3 +35,8 @@ export function fromRateDraft(
   }
   return { rate: { id, tour, ratesPerPax, ...(draft.isBestValue ? { isBestValue: true } : {}) } };
 }
+
+/* "2-3 pax" is shown as "2–3 pax". */
+export function groupLabel(size: string): string {
+  return size.replace("-", "–");
+}

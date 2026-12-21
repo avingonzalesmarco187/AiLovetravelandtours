@@ -1,6 +1,6 @@
 # Admin dashboard
 
-The owner's Web Admin dashboard, opened at **/webadmin/** (locally <http://localhost:5173/webadmin/>). It is
+The owner's AiLove Command Center, opened at **/ailovecommandcenter/** (locally <http://localhost:5173/ailovecommandcenter/>). It is
 a separate page from the website: visitors never download this code.
 
 From here the owner can:
@@ -21,7 +21,7 @@ for the one-time setup. Without the Supabase settings the page explains what's m
 
 | Folder                   | What's in it                                                   |
 | ------------------------ | -------------------------------------------------------------- |
-| `../webadmin/index.html` | The dashboard page (built to `dist/webadmin/index.html`).      |
+| `../ailovecommandcenter/index.html` | The dashboard page (built to `dist/ailovecommandcenter/index.html`).      |
 | `src/main.tsx`           | Starts the dashboard and connects it to Supabase.              |
 | `src/components/`        | Sign-in, the tabs, and one panel per thing the owner can edit. |
 | `src/data/`              | Sign-in, uploads and saving, through Supabase.                 |

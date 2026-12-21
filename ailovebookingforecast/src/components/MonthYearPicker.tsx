@@ -65,7 +65,7 @@ export function MonthYearPicker({
           setYear(selectedYear);
           setIsOpen((open) => !open);
         }}
-        className="flex items-center gap-2 rounded-lg px-2 py-1 font-serif text-xl text-cream transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-gold"
+        className="flex items-center gap-3 rounded-lg px-2 py-1 font-serif text-2xl text-cream transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-gold"
       >
         {children}
         <svg

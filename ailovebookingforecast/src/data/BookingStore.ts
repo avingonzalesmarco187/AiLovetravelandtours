@@ -74,7 +74,7 @@ export class BookingStore {
   }
 
   /*
-    Bookable tours. The Web Admin dashboard's lists come first, followed by the website's built-in
+    Bookable tours. The AiLove Command Center's lists come first, followed by the website's built-in
     lists.
   */
   async loadCatalogue(): Promise<Catalogue> {

@@ -43,9 +43,9 @@ function phpBackend(): Plugin {
 }
 
 /*
-  Serves the Web Admin dashboard for its tab URLs (such as /webadmin/destinations) and the AiLove
+  Serves the AiLove Command Center for its tab URLs (such as /ailovecommandcenter/destinations) and the AiLove
   System for its pages (such as /ailovesystem/bookings/AL2612-00042) under npm run dev and npm run
-  preview. The old /admin/ and /ailovebookingforecast/ addresses redirect to the new ones.
+  preview. The old /admin/, /webadmin/ and /ailovebookingforecast/ addresses redirect to the new ones.
   public/.htaccess does the same on Hostinger.
 */
 function adminTabPages(): Plugin {
@@ -56,7 +56,7 @@ function adminTabPages(): Plugin {
       response: { statusCode: number; setHeader(name: string, value: string): void; end(): void },
       next: () => void,
     ) => {
-      const adminPath = `${base}webadmin/`;
+      const adminPath = `${base}ailovecommandcenter/`;
       const forecastPath = `${base}ailovesystem/`;
       const [path = "", query] = (request.url ?? "").split("?");
       /*
@@ -65,6 +65,7 @@ function adminTabPages(): Plugin {
       */
       for (const [oldFolder, newPath] of [
         ["admin", adminPath],
+        ["webadmin", adminPath],
         ["ailovebookingforecast", forecastPath],
       ] as const) {
         const oldPath = `${base}${oldFolder}`;
@@ -80,7 +81,7 @@ function adminTabPages(): Plugin {
         }
       }
       /*
-        Matches a single extra path segment without a dot, so /webadmin/destinations matches and a
+        Matches a single extra path segment without a dot, so /ailovecommandcenter/destinations matches and a
         source file doesn't.
       */
       if (path.startsWith(adminPath) && /^[\w-]+\/?$/.test(path.slice(adminPath.length))) {
@@ -121,13 +122,13 @@ export default defineConfig({
   build: {
     rollupOptions: {
       /*
-        Three separate entry pages. The website, the Web Admin dashboard at /webadmin/ and the
+        Three separate entry pages. The website, the AiLove Command Center at /ailovecommandcenter/ and the
         AiLove System at /ailovesystem/. Website visitors never download the dashboard or AiLove
         System code.
       */
       input: {
         site: fileURLToPath(new URL("./index.html", import.meta.url)),
-        admin: fileURLToPath(new URL("./webadmin/index.html", import.meta.url)),
+        admin: fileURLToPath(new URL("./ailovecommandcenter/index.html", import.meta.url)),
         forecast: fileURLToPath(new URL("./ailovesystem/index.html", import.meta.url)),
       },
     },

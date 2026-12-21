@@ -1,16 +1,14 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, Fragment, type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { BackButton } from "@forecast/components/BackButton";
-import { GuestCards } from "@forecast/components/GuestCards";
-import { FIELD_INPUT, FormField } from "@shared/components/ui/FormField";
 import { cx } from "@shared/lib/classnames";
 import { PageHeader } from "@forecast/components/PageHeader";
+import { StatusBadge } from "@forecast/components/StatusBadge";
 import {
   INPUT,
   LABEL,
   NOTICE_ERROR,
   PANEL,
-  PANEL_TITLE,
   PRIMARY_BUTTON,
   SELECT,
   SMALL_BUTTON,
@@ -39,6 +37,7 @@ import {
   RENTAL_ADD_ONS,
   YES_NO,
 } from "@forecast/domain/formAnswers";
+import { paymentStatusFor } from "@forecast/domain/status";
 import { BOOKING_TYPES, type BookingType } from "@forecast/domain/types";
 import { BookingFormTerms } from "@website/components/booking/BookingFormTerms";
 import { formatMoney } from "@forecast/lib/money";
@@ -49,6 +48,8 @@ import { toError } from "@shared/types/asyncState";
 const EMPTY_CATALOGUE: Catalogue = { joiners: [], privates: [] };
 const CONTACT_METHODS = ["Viber", "WhatsApp", "Phone call", "SMS", "Email", "Messenger"];
 const OTHER_TOUR = "__other__";
+const CHIP_BUTTON =
+  "rounded-full bg-[#26231a] px-4 py-1.5 text-xs font-semibold text-gold transition-colors hover:bg-[#322d20] disabled:opacity-50";
 
 function FieldError({ message }: { message?: string }) {
   return message ? (
@@ -219,112 +220,62 @@ export function BookingFormPage() {
         }))
       : catalogue.privates.map((tour) => ({ id: tour.id, label: `${tour.name} · group price` }));
 
+  const lead = draft.guests[0];
+  const balanceAfter = totals.total - (booking?.amountPaid ?? 0);
+  const previewStatus = paymentStatusFor(totals.total, booking?.amountPaid ?? 0, totals.needsQuote);
+
   return (
     <form onSubmit={submit} noValidate>
-      <BackButton fallback={booking ? PATHS.booking(booking.reference) : PATHS.bookings} />
       <PageHeader
-        title={booking ? `Edit ${booking.reference}` : "New walk-in booking"}
-        description={
-          booking
-            ? "Changes are saved to the booking history."
-            : "Saved in the same list as website bookings, with its own booking reference."
+        eyebrow={
+          <BackButton fallback={booking ? PATHS.booking(booking.reference) : PATHS.bookings} />
         }
-        actions={
-          <Link
-            to={booking ? PATHS.booking(booking.reference) : PATHS.bookings}
-            className={SMALL_BUTTON}
-          >
-            Cancel
-          </Link>
-        }
+        title={booking ? "Edit booking" : "New booking"}
       />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_17.5rem]">
         <div className="space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-gold/35 bg-gold/8 px-6 py-4">
-            <div aria-live="polite" className="min-w-48 flex-1">
-              <p className="text-xs tracking-[0.16em] text-muted uppercase">Total amount</p>
-              <p
-                key={totals.total}
-                className="animate-bump font-serif text-3xl text-gold tabular-nums"
-              >
-                {formatMoney(totals.total)}
-              </p>
-              <ul className="mt-1 space-y-1 text-xs text-muted">
-                {draft.tours.map((tour) => {
-                  const preview = previewTour(tour, catalogue);
-                  const guestLabel = `${tour.pax} guest${tour.pax === "1" ? "" : "s"}`;
-                  return (
-                    <li key={tour.key}>
-                      {tour.tourId || tour.tourName.trim()
-                        ? `${preview.name} (${tour.bookingType}) · `
-                        : "Choose a tour · "}
-                      {preview.unitPrice === null
-                        ? "price to be quoted"
-                        : preview.pricing === "per_pax"
-                          ? `${formatMoney(preview.unitPrice)} × ${guestLabel}`
-                          : `${formatMoney(preview.lineTotal ?? 0)} for the group of ${tour.pax}`}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            <div className="sm:text-right">
-              <p className="text-xs tracking-[0.16em] text-muted uppercase">
-                Number of guests (pax)
-              </p>
-              <p key={draft.guests.length} className="animate-bump font-serif text-3xl text-cream">
-                {draft.guests.length}
-              </p>
-            </div>
-          </div>
-
-          <section className="rounded-2xl border border-gold/20 bg-ink/40 p-4 sm:p-6">
-            <h2 className="mb-6 font-serif text-xl text-gold">Guest Information</h2>
-            <div className="flex flex-col gap-6">
-              <FormField
-                label="Guest Email Address (for Booking Confirmation)"
-                error={errors.email}
-                hint="A valid email address where the booking confirmation and reference number can be sent."
-              >
-                {({ id, errorId, invalidClass }) => (
-                  <input
-                    id={id}
-                    type="email"
-                    autoComplete="off"
-                    maxLength={200}
-                    value={draft.email}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? errorId : undefined}
-                    onChange={(event) => update({ email: event.target.value })}
-                    className={cx(FIELD_INPUT, invalidClass)}
-                  />
-                )}
-              </FormField>
-              <GuestCards
-                guests={draft.guests}
-                errors={errors}
-                onChange={updateGuest}
-                onAdd={() => update({ guests: [...draft.guests, emptyGuestDraft()] })}
-                onRemove={(index) => update({ guests: draft.guests.filter((_, i) => i !== index) })}
-              />
-            </div>
-          </section>
-
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Contact &amp; tour details</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+          <FormCard number={1} title="Guest information">
+            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <label>
-                <span className={LABEL}>Mobile / phone number</span>
+                <span className={LABEL}>Full name *</span>
+                <input
+                  value={lead?.name ?? ""}
+                  maxLength={160}
+                  autoComplete="off"
+                  aria-invalid={Boolean(errors["guests.0.name"])}
+                  onChange={(event) =>
+                    lead
+                      ? updateGuest(0, { name: event.target.value })
+                      : update({ guests: [{ ...emptyGuestDraft(), name: event.target.value }] })
+                  }
+                  className={INPUT}
+                />
+                <FieldError message={errors["guests.0.name"]} />
+              </label>
+              <label>
+                <span className={LABEL}>Mobile</span>
                 <input
                   type="tel"
                   value={draft.phone}
                   maxLength={40}
-                  placeholder="Enter mobile number"
                   onChange={(event) => update({ phone: event.target.value })}
                   className={INPUT}
                 />
                 <FieldError message={errors.phone} />
+              </label>
+              <label>
+                <span className={LABEL}>Email for booking confirmation</span>
+                <input
+                  type="email"
+                  autoComplete="off"
+                  maxLength={200}
+                  value={draft.email}
+                  aria-invalid={Boolean(errors.email)}
+                  onChange={(event) => update({ email: event.target.value })}
+                  className={INPUT}
+                />
+                <FieldError message={errors.email} />
               </label>
               <label>
                 <span className={LABEL}>Preferred contact method</span>
@@ -346,20 +297,30 @@ export function BookingFormPage() {
                 <input
                   value={draft.pickupLocation}
                   maxLength={300}
-                  placeholder="Hotel, room number or meeting point"
                   onChange={(event) => update({ pickupLocation: event.target.value })}
                   className={INPUT}
                 />
               </label>
+              <label className="sm:col-span-2">
+                <span className={LABEL}>Emergency contact</span>
+                <input
+                  value={answers.emergencyContact}
+                  maxLength={500}
+                  placeholder="Name · number · relationship"
+                  onChange={(event) => updateAnswers({ emergencyContact: event.target.value })}
+                  className={INPUT}
+                />
+              </label>
             </div>
-          </section>
+          </FormCard>
 
-          <section className={PANEL}>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className={PANEL_TITLE}>Tours</h2>
+          <FormCard
+            number={2}
+            title="Tours"
+            action={
               <button
                 type="button"
-                className={SMALL_BUTTON}
+                className={CHIP_BUTTON}
                 disabled={draft.tours.length >= 10}
                 onClick={() =>
                   update({
@@ -369,53 +330,38 @@ export function BookingFormPage() {
               >
                 + Add tour
               </button>
-            </div>
+            }
+          >
             <FieldError message={errors.tours} />
-            <div className="space-y-4">
+            <div className="space-y-5">
               {draft.tours.map((tour, index) => {
                 const preview = previewTour(tour, catalogue);
                 const options = toursFor(tour.bookingType);
                 const isKnown = options.some((option) => option.id === tour.tourId);
                 const selectValue = tour.tourId ? tour.tourId : tour.tourName ? OTHER_TOUR : "";
+                const isCustom = tour.priceSource === "manual";
                 return (
                   <fieldset
                     key={tour.key}
-                    className="rounded-xl border border-gold/15 bg-ink/40 p-3"
+                    className={cx(index > 0 && "border-t border-white/8 pt-4")}
                   >
-                    <legend className="px-1 text-xs font-semibold text-gold-light">
-                      Tour {index + 1}
-                    </legend>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[9.5rem_8rem_minmax(0,1fr)_5rem]">
-                      <label>
-                        <span className={LABEL}>Tour date *</span>
-                        <input
-                          type="date"
-                          value={tour.tourDate}
-                          onChange={(event) => updateTour(index, { tourDate: event.target.value })}
-                          className={INPUT}
-                        />
-                        <FieldError message={errors[`tours.${index}.tourDate`]} />
-                      </label>
-                      <label>
-                        <span className={LABEL}>Type</span>
-                        <select
-                          value={tour.bookingType}
-                          onChange={(event) =>
-                            updateTour(index, {
-                              bookingType: event.target.value as BookingType,
-                              tourId: "",
-                              pricing: event.target.value === "Private" ? "per_group" : "per_pax",
-                            })
+                    {draft.tours.length > 1 && (
+                      <legend className="mb-2 flex w-full items-center justify-between text-xs font-semibold text-gold">
+                        Tour {index + 1}
+                        <button
+                          type="button"
+                          className="text-xs font-normal text-red-300 hover:underline"
+                          onClick={() =>
+                            update({ tours: draft.tours.filter((_, i) => i !== index) })
                           }
-                          className={SELECT}
                         >
-                          {BOOKING_TYPES.map((type) => (
-                            <option key={type}>{type}</option>
-                          ))}
-                        </select>
-                      </label>
+                          Remove
+                        </button>
+                      </legend>
+                    )}
+                    <div className="grid gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                       <label>
-                        <span className={LABEL}>Tour *</span>
+                        <span className={LABEL}>Choose a tour *</span>
                         <select
                           value={selectValue}
                           onChange={(event) => {
@@ -441,170 +387,277 @@ export function BookingFormPage() {
                         </select>
                         <FieldError message={errors[`tours.${index}.tour`]} />
                       </label>
+                      <label>
+                        <span className={LABEL}>Date *</span>
+                        <input
+                          type="date"
+                          value={tour.tourDate}
+                          onChange={(event) => updateTour(index, { tourDate: event.target.value })}
+                          className={INPUT}
+                        />
+                        <FieldError message={errors[`tours.${index}.tourDate`]} />
+                      </label>
+                      {selectValue === OTHER_TOUR && (
+                        <label className="sm:col-span-2">
+                          <span className={LABEL}>Tour name *</span>
+                          <input
+                            value={tour.tourName.trimStart()}
+                            maxLength={160}
+                            onChange={(event) =>
+                              updateTour(index, { tourName: event.target.value })
+                            }
+                            className={INPUT}
+                          />
+                        </label>
+                      )}
+                    </div>
+                    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_4.5rem_minmax(0,1.2fr)] gap-x-4 gap-y-3">
+                      <label>
+                        <span className={LABEL}>Type</span>
+                        <select
+                          value={tour.bookingType}
+                          onChange={(event) =>
+                            updateTour(index, {
+                              bookingType: event.target.value as BookingType,
+                              tourId: "",
+                              pricing: event.target.value === "Private" ? "per_group" : "per_pax",
+                            })
+                          }
+                          className={SELECT}
+                        >
+                          {BOOKING_TYPES.map((type) => (
+                            <option key={type}>{type}</option>
+                          ))}
+                        </select>
+                      </label>
                       <div>
-                        <span className={LABEL}>Pax</span>
+                        <span className={LABEL}>Passengers</span>
                         <p
-                          className="flex h-10 items-center text-sm font-semibold text-cream tabular-nums"
-                          title="One passenger per guest"
+                          className={`${INPUT} flex items-center tabular-nums`}
+                          title="One passenger per guest in the guest list"
                         >
                           {tour.pax}
                         </p>
                       </div>
-                    </div>
-                    {selectValue === OTHER_TOUR && (
-                      <label className="mt-3 block">
-                        <span className={LABEL}>Tour name *</span>
-                        <input
-                          value={tour.tourName.trimStart()}
-                          maxLength={160}
-                          onChange={(event) => updateTour(index, { tourName: event.target.value })}
-                          className={INPUT}
-                        />
-                      </label>
-                    )}
-                    <div className="mt-3 flex flex-wrap items-end gap-3">
-                      <label className="inline-flex items-center gap-2 text-sm text-parchment">
-                        <input
-                          type="checkbox"
-                          checked={tour.priceSource === "manual"}
+                      <label>
+                        <span className={LABEL}>Price basis</span>
+                        <select
+                          value={isCustom ? tour.pricing : preview.pricing}
+                          disabled={!isCustom}
                           onChange={(event) =>
                             updateTour(index, {
-                              priceSource: event.target.checked ? "manual" : "list",
-                              unitPrice:
-                                event.target.checked &&
-                                !tour.unitPrice &&
-                                preview.unitPrice !== null
-                                  ? String(preview.unitPrice)
-                                  : tour.unitPrice,
-                              pricing: preview.pricing,
+                              pricing: event.target.value === "per_group" ? "per_group" : "per_pax",
                             })
                           }
-                          className="size-4 accent-gold"
-                        />
-                        Custom price
-                      </label>
-                      {tour.priceSource === "manual" && (
-                        <>
-                          <label className="w-36">
-                            <span className={LABEL}>Price (₱)</span>
-                            <input
-                              inputMode="decimal"
-                              value={tour.unitPrice}
-                              onChange={(event) =>
-                                updateTour(index, { unitPrice: event.target.value })
-                              }
-                              className={INPUT}
-                            />
-                          </label>
-                          <label className="w-40">
-                            <span className={LABEL}>Charged</span>
-                            <select
-                              value={tour.pricing}
-                              onChange={(event) =>
-                                updateTour(index, {
-                                  pricing:
-                                    event.target.value === "per_group" ? "per_group" : "per_pax",
-                                })
-                              }
-                              className={SELECT}
-                            >
-                              <option value="per_pax">Per passenger</option>
-                              <option value="per_group">For the whole group</option>
-                            </select>
-                          </label>
-                        </>
-                      )}
-                      <p className="ml-auto text-right text-sm">
-                        <span className="block text-xs text-muted">
-                          {preview.unitPrice === null
-                            ? "Price to be quoted"
-                            : preview.pricing === "per_pax"
-                              ? `${formatMoney(preview.unitPrice)} × ${tour.pax || 0} pax`
-                              : "Group price"}
-                        </span>
-                        <span className="font-semibold text-cream tabular-nums">
-                          {preview.lineTotal === null ? "—" : formatMoney(preview.lineTotal)}
-                        </span>
-                      </p>
-                      {draft.tours.length > 1 && (
-                        <button
-                          type="button"
-                          className="text-xs text-red-300 hover:underline"
-                          onClick={() =>
-                            update({ tours: draft.tours.filter((_, i) => i !== index) })
-                          }
+                          className={SELECT}
                         >
-                          Remove
-                        </button>
-                      )}
+                          <option value="per_pax">Per passenger</option>
+                          <option value="per_group">Whole group</option>
+                        </select>
+                      </label>
                     </div>
-                    <FieldError message={errors[`tours.${index}.unitPrice`]} />
+                    <div className="mt-3 grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                      <label>
+                        <span className={LABEL}>
+                          {(isCustom ? tour.pricing : preview.pricing) === "per_group"
+                            ? "Group rate"
+                            : "Rate per passenger"}
+                        </span>
+                        {isCustom ? (
+                          <input
+                            inputMode="decimal"
+                            value={tour.unitPrice}
+                            onChange={(event) =>
+                              updateTour(index, { unitPrice: event.target.value })
+                            }
+                            className={INPUT}
+                          />
+                        ) : (
+                          <p className={`${INPUT} flex items-center tabular-nums`}>
+                            {preview.unitPrice === null
+                              ? "To be quoted"
+                              : formatMoney(preview.unitPrice)}
+                          </p>
+                        )}
+                        <FieldError message={errors[`tours.${index}.unitPrice`]} />
+                      </label>
+                      <div>
+                        <span className={LABEL}>Tour total</span>
+                        <p className={`${INPUT} flex items-center tabular-nums`}>
+                          {preview.lineTotal === null ? "—" : formatMoney(preview.lineTotal)}
+                        </p>
+                      </div>
+                    </div>
+                    <label className="mt-3 inline-flex items-center gap-2 text-xs text-muted">
+                      <input
+                        type="checkbox"
+                        checked={isCustom}
+                        onChange={(event) =>
+                          updateTour(index, {
+                            priceSource: event.target.checked ? "manual" : "list",
+                            unitPrice:
+                              event.target.checked && !tour.unitPrice && preview.unitPrice !== null
+                                ? String(preview.unitPrice)
+                                : tour.unitPrice,
+                            pricing: preview.pricing,
+                          })
+                        }
+                        className="size-3.5 accent-gold"
+                      />
+                      Custom price
+                    </label>
                   </fieldset>
                 );
               })}
             </div>
-          </section>
+          </FormCard>
+        </div>
 
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Special requirements</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-5">
+          <FormCard
+            number={3}
+            title="Guests"
+            action={
+              <button
+                type="button"
+                className={CHIP_BUTTON}
+                onClick={() => update({ guests: [...draft.guests, emptyGuestDraft()] })}
+              >
+                + Guest
+              </button>
+            }
+          >
+            <FieldError message={errors.guests} />
+            <div className="grid grid-cols-[minmax(0,1fr)_3.25rem_6.5rem_minmax(0,0.85fr)_1rem] gap-x-2 gap-y-2 text-xs text-muted">
+              <span>Full name</span>
+              <span>Age</span>
+              <span>Gender</span>
+              <span>Nationality</span>
+              <span />
+              {draft.guests.map((guest, index) => (
+                <Fragment key={guest.key}>
+                  <input
+                    aria-label={`Guest ${index + 1} name`}
+                    value={guest.name}
+                    maxLength={160}
+                    aria-invalid={Boolean(errors[`guests.${index}.name`])}
+                    title={errors[`guests.${index}.name`]}
+                    onChange={(event) => updateGuest(index, { name: event.target.value })}
+                    className={cx(INPUT, errors[`guests.${index}.name`] && "border-red-400/70")}
+                  />
+                  <input
+                    aria-label={`Guest ${index + 1} age`}
+                    inputMode="numeric"
+                    value={guest.age}
+                    maxLength={3}
+                    title={errors[`guests.${index}.age`]}
+                    onChange={(event) =>
+                      updateGuest(index, { age: event.target.value.replace(/\D/g, "") })
+                    }
+                    className={cx(INPUT, errors[`guests.${index}.age`] && "border-red-400/70")}
+                  />
+                  <select
+                    aria-label={`Guest ${index + 1} gender`}
+                    value={guest.gender}
+                    onChange={(event) => updateGuest(index, { gender: event.target.value })}
+                    className={cx(SELECT, "!pr-6")}
+                  >
+                    <option value="">—</option>
+                    {[...new Set(["Male", "Female", guest.gender].filter(Boolean))].map(
+                      (gender) => (
+                        <option key={gender}>{gender}</option>
+                      ),
+                    )}
+                  </select>
+                  <input
+                    aria-label={`Guest ${index + 1} nationality`}
+                    value={guest.nationality}
+                    maxLength={80}
+                    onChange={(event) => updateGuest(index, { nationality: event.target.value })}
+                    className={INPUT}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove guest ${index + 1}`}
+                    disabled={draft.guests.length === 1}
+                    onClick={() => update({ guests: draft.guests.filter((_, i) => i !== index) })}
+                    className="text-base text-muted hover:text-red-300 disabled:invisible"
+                  >
+                    ×
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+            {Object.keys(errors).some((key) => key.startsWith("guests.")) && (
+              <p className="mt-2 text-xs text-red-300">
+                {Object.entries(errors)
+                  .filter(([key]) => key.startsWith("guests."))
+                  .map(([, message]) => message)
+                  .filter((message, i, all) => all.indexOf(message) === i)
+                  .join(" ")}
+              </p>
+            )}
+          </FormCard>
+
+          <FormCard number={4} title="Charges & discounts">
+            {booking && booking.adjustments.length > 0 ? (
+              <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2 text-xs text-muted">
+                <span>Description</span>
+                <span>Amount</span>
+                {booking.adjustments.map((adjustment) => (
+                  <Fragment key={adjustment.id}>
+                    <p className={`${INPUT} flex items-center truncate`}>{adjustment.label}</p>
+                    <p className={`${INPUT} flex items-center tabular-nums`}>
+                      {adjustment.kind === "discount" ? "− " : ""}
+                      {formatMoney(adjustment.amount)}
+                    </p>
+                  </Fragment>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted">No charges or discounts.</p>
+            )}
+            <p className="mt-3 text-xs text-muted">
+              {booking
+                ? "Add or change charges and discounts on the guest folio."
+                : "Add charges and discounts on the guest folio after saving."}
+            </p>
+          </FormCard>
+
+          <FormCard number={5} title="Additional information">
+            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
               <label>
-                <span className={LABEL}>Food allergy / dietary requirements</span>
-                <textarea
-                  rows={3}
+                <span className={LABEL}>Food allergy</span>
+                <input
                   maxLength={1000}
                   value={answers.foodAllergy}
                   onChange={(event) => updateAnswers({ foodAllergy: event.target.value })}
-                  className={`${INPUT} h-auto py-2`}
+                  className={INPUT}
                 />
               </label>
               <label>
-                <span className={LABEL}>Special request (printed on the voucher)</span>
-                <textarea
-                  rows={3}
+                <span className={LABEL}>Special request, printed on voucher</span>
+                <input
                   maxLength={2000}
                   value={draft.specialRequests}
                   onChange={(event) => update({ specialRequests: event.target.value })}
-                  className={`${INPUT} h-auto py-2`}
+                  className={INPUT}
                 />
               </label>
-            </div>
-          </section>
-
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Complimentary equipment &amp; rental add-ons</h2>
-            <ChoiceRow
-              legend="Mask and snorkel (complimentary)"
-              options={YES_NO}
-              value={answers.maskAndSnorkel}
-              onChange={(maskAndSnorkel) => updateAnswers({ maskAndSnorkel })}
-            />
-            <hr className="my-4 border-gold/15" />
-            <CheckboxRow
-              legend="Equipment & rental add-ons"
-              options={RENTAL_ADD_ONS}
-              values={answers.rentalAddOns}
-              onChange={(rentalAddOns) => updateAnswers({ rentalAddOns })}
-            />
-          </section>
-
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Additional information</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label>
-                <span className={LABEL}>Emergency contact name and contact number</span>
+              <label className="sm:col-span-2">
+                <span className={LABEL}>Internal remarks · Team only</span>
                 <textarea
-                  rows={3}
-                  maxLength={500}
-                  value={answers.emergencyContact}
-                  onChange={(event) => updateAnswers({ emergencyContact: event.target.value })}
+                  rows={2}
+                  maxLength={4000}
+                  value={draft.remarks}
+                  onChange={(event) => update({ remarks: event.target.value })}
                   className={`${INPUT} h-auto py-2`}
                 />
               </label>
-              <label>
+              <label className="sm:col-span-2">
                 <span className={LABEL}>Additional notes</span>
                 <textarea
-                  rows={3}
+                  rows={2}
                   maxLength={2000}
                   value={answers.additionalNotes}
                   onChange={(event) => updateAnswers({ additionalNotes: event.target.value })}
@@ -612,12 +665,88 @@ export function BookingFormPage() {
                 />
               </label>
             </div>
-          </section>
+          </FormCard>
+        </div>
 
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Terms and conditions</h2>
-            <BookingFormTerms />
-            <div className="mt-5 space-y-4">
+        <aside className="rounded-2xl border border-gold/40 bg-[#14120e] p-5 xl:sticky xl:top-24 xl:row-span-2 xl:self-start">
+          <h2 className="mb-4 font-serif text-2xl text-cream">Financial breakdown</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-muted">Tours</dt>
+              <dd className="tabular-nums">{formatMoney(totals.toursTotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Charges</dt>
+              <dd className="tabular-nums">{formatMoney(totals.charges)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Discounts</dt>
+              <dd className="tabular-nums">− {formatMoney(totals.discounts)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-white/10 pt-3">
+              <dt className="text-cream">Total amount</dt>
+              <dd className="font-semibold text-cream tabular-nums">{formatMoney(totals.total)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Paid so far</dt>
+              <dd className="tabular-nums">{formatMoney(booking?.amountPaid ?? 0)}</dd>
+            </div>
+          </dl>
+          <div className="mt-4 border-t border-white/10 pt-4" aria-live="polite">
+            <p className="text-sm text-muted">Balance after saving</p>
+            <p
+              key={balanceAfter}
+              className="animate-bump font-serif text-[2.6rem] leading-tight text-gold tabular-nums"
+            >
+              {formatMoney(balanceAfter)}
+            </p>
+            <StatusBadge status={previewStatus} className="mt-3" />
+          </div>
+          {totals.needsQuote && (
+            <p className="mt-3 text-xs text-yellow-200">
+              A tour has no price yet. Tick Custom price to enter one, or quote it later.
+            </p>
+          )}
+          <p className="mt-3 text-xs text-muted">
+            {booking
+              ? `Saving updates ${booking.reference} and its booking history.`
+              : "Saved in the same list as website bookings, with its own booking reference."}
+          </p>
+          {saveError && (
+            <p role="alert" className={`mt-3 ${NOTICE_ERROR}`}>
+              {saveError}
+            </p>
+          )}
+          <button type="submit" className={`${PRIMARY_BUTTON} mt-6 w-full`} disabled={isSaving}>
+            {isSaving ? "Saving…" : "Save booking"}
+          </button>
+          <Link
+            to={booking ? PATHS.booking(booking.reference) : PATHS.bookings}
+            className="mt-3 flex h-10 items-center justify-center rounded-full bg-ink text-sm font-semibold text-cream hover:text-gold"
+          >
+            Cancel
+          </Link>
+        </aside>
+
+        <div className="space-y-5 xl:col-span-2">
+          <details className={PANEL}>
+            <summary className="cursor-pointer text-lg font-semibold text-cream marker:text-gold">
+              Equipment, rental add-ons and terms
+            </summary>
+            <div className="mt-5 space-y-5">
+              <ChoiceRow
+                legend="Mask and snorkel (complimentary)"
+                options={YES_NO}
+                value={answers.maskAndSnorkel}
+                onChange={(maskAndSnorkel) => updateAnswers({ maskAndSnorkel })}
+              />
+              <CheckboxRow
+                legend="Equipment & rental add-ons"
+                options={RENTAL_ADD_ONS}
+                values={answers.rentalAddOns}
+                onChange={(rentalAddOns) => updateAnswers({ rentalAddOns })}
+              />
+              <BookingFormTerms />
               <CheckboxRow
                 legend="Equipment issued"
                 options={ISSUED_EQUIPMENT}
@@ -660,80 +789,35 @@ export function BookingFormPage() {
                 Tours.
               </label>
             </div>
-          </section>
-
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-4`}>Internal remarks</h2>
-            <label className="block">
-              <span className={LABEL}>Team only, not shown to the guest</span>
-              <textarea
-                rows={4}
-                maxLength={4000}
-                value={draft.remarks}
-                onChange={(event) => update({ remarks: event.target.value })}
-                className={`${INPUT} h-auto py-2`}
-              />
-            </label>
-          </section>
+          </details>
         </div>
-
-        <aside className="xl:sticky xl:top-20 xl:self-start">
-          <section className={PANEL}>
-            <h2 className={`${PANEL_TITLE} mb-3`}>Financial breakdown</h2>
-            <dl className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">Tours</dt>
-                <dd className="tabular-nums">{formatMoney(totals.toursTotal)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">Additional charges</dt>
-                <dd className="tabular-nums">+ {formatMoney(totals.charges)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">Discounts</dt>
-                <dd className="tabular-nums">− {formatMoney(totals.discounts)}</dd>
-              </div>
-              <div className="flex justify-between border-t border-gold/20 pt-2 text-base">
-                <dt className="font-semibold text-cream">Total</dt>
-                <dd className="font-semibold text-gold-light tabular-nums">
-                  {formatMoney(totals.total)}
-                </dd>
-              </div>
-              {booking && (
-                <>
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Paid so far</dt>
-                    <dd className="tabular-nums">{formatMoney(booking.amountPaid)}</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Balance after saving</dt>
-                    <dd className="tabular-nums">
-                      {formatMoney(totals.total - booking.amountPaid)}
-                    </dd>
-                  </div>
-                </>
-              )}
-            </dl>
-            {totals.needsQuote && (
-              <p className="mt-3 text-xs text-yellow-200">
-                A tour has no price yet. Tick Custom price to enter one, or quote it later.
-              </p>
-            )}
-            <p className="mt-3 text-xs text-muted">
-              Total = tour price × passengers (or the group price) + charges − discounts. The
-              database checks the prices again when you save.
-            </p>
-            {saveError && (
-              <p role="alert" className={`mt-3 ${NOTICE_ERROR}`}>
-                {saveError}
-              </p>
-            )}
-            <button type="submit" className={`${PRIMARY_BUTTON} mt-4 w-full`} disabled={isSaving}>
-              {isSaving ? "Saving…" : booking ? "Save changes" : "Create booking"}
-            </button>
-          </section>
-        </aside>
       </div>
     </form>
+  );
+}
+
+/* Numbered card of the booking form, as in 1 Guest information. */
+function FormCard({
+  number,
+  title,
+  action,
+  children,
+}: {
+  number: number;
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-gold/40 bg-[#14120e] p-4 sm:p-5">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="grid size-7 flex-none place-items-center rounded-full bg-gold text-xs font-bold text-ink">
+          {number}
+        </span>
+        <h2 className="font-sans text-lg font-semibold text-cream">{title}</h2>
+        {action && <div className="ml-auto">{action}</div>}
+      </div>
+      {children}
+    </section>
   );
 }

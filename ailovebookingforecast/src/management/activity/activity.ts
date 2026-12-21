@@ -5,7 +5,7 @@ export type ActivityArea = "booking" | "website" | "accounts" | "security";
 
 export const AREA_LABELS: Record<ActivityArea, string> = {
   booking: "Bookings and payments",
-  website: "Web Admin dashboard",
+  website: "AiLove Command Center",
   accounts: "Staff accounts",
   security: "Security",
 };

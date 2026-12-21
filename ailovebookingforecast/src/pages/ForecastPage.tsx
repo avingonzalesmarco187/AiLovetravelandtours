@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router";
 import { BarChart } from "@forecast/components/BarChart";
 import { PageHeader } from "@forecast/components/PageHeader";
-import { PANEL, PANEL_TITLE, SEGMENT, TABLE } from "@forecast/components/styles";
+import { StatCard } from "@forecast/components/StatCard";
+import { PANEL, TABLE } from "@forecast/components/styles";
 import { useBookingData } from "@forecast/data/BookingDataContext";
 import {
   forecastByDay,
@@ -11,12 +12,14 @@ import {
 } from "@forecast/domain/analytics";
 import { addDays, endOfMonth, formatDate, formatMonth, formatShortDate } from "@forecast/lib/dates";
 import { formatMoney, formatMoneyShort, sumAmounts } from "@forecast/lib/money";
+import { cx } from "@shared/lib/classnames";
 
 const RANGES = {
-  past90: { label: "Past 90 days", from: -89, to: 0 },
+  next7: { label: "Next 7 days", from: 0, to: 6 },
   next30: { label: "Next 30 days", from: 0, to: 29 },
   next90: { label: "Next 90 days", from: 0, to: 89 },
   next365: { label: "Next 12 months", from: 0, to: 364 },
+  past90: { label: "Past 90 days", from: -89, to: 0 },
 } as const;
 type RangeKey = keyof typeof RANGES;
 const PERIODS: readonly Period[] = ["day", "week", "month"];
@@ -38,7 +41,9 @@ export function ForecastPage() {
       ? "month"
       : rangeKey === "next90"
         ? "week"
-        : "day";
+        : rangeKey === "next30"
+          ? "week"
+          : "day";
 
   const from = addDays(today, range.from);
   const to =
@@ -71,60 +76,72 @@ export function ForecastPage() {
   const set = (next: { range?: RangeKey; by?: Period }) =>
     setParams({ range: next.range ?? rangeKey, ...(next.by ? { by: next.by } : {}) });
 
+  const topDemand = Math.max(1, ...demand.map((row) => row.bookings));
+
   return (
     <>
       <PageHeader
         title="Forecast"
-        description="Upcoming tours, passengers and expected sales from saved bookings, by tour date."
+        description="Upcoming tours, passengers and expected sales by tour date"
       />
-      <div className="mb-5 flex flex-wrap gap-3">
-        <div className={SEGMENT} role="group" aria-label="Date range">
-          {(Object.keys(RANGES) as RangeKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={rangeKey === key}
-              onClick={() => set({ range: key })}
-            >
-              {RANGES[key].label}
-            </button>
-          ))}
-        </div>
-        <div className={SEGMENT} role="group" aria-label="Group by">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        {(Object.keys(RANGES) as RangeKey[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={rangeKey === key}
+            onClick={() => set({ range: key })}
+            className={cx(
+              "h-9 rounded-full px-5 text-sm font-semibold transition-colors",
+              rangeKey === key ? "bg-gold text-ink" : "bg-[#1d1a14] text-cream hover:text-gold",
+            )}
+          >
+            {RANGES[key].label}
+          </button>
+        ))}
+        <div
+          className="ml-auto flex items-center gap-1 rounded-full border border-gold/30 bg-[#0f0e0b] p-1 pl-4 text-sm"
+          role="group"
+          aria-label="Group by"
+        >
+          <span className="mr-3 text-muted">Group by</span>
           {PERIODS.map((option) => (
             <button
               key={option}
               type="button"
               aria-pressed={period === option}
               onClick={() => set({ by: option })}
-              className="capitalize"
+              className={cx(
+                "rounded-full px-4 py-1.5 capitalize transition-colors",
+                period === option
+                  ? "bg-[#26231a] font-semibold text-gold"
+                  : "text-cream hover:text-gold",
+              )}
             >
-              By {option}
+              {option}
             </button>
           ))}
         </div>
       </div>
 
-      <section className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Totals">
-        {[
-          ["Bookings", String(totals.bookings)],
-          ["Passengers", String(totals.passengers)],
-          ["Expected revenue", formatMoney(totals.expectedRevenue)],
-          ["Balance still to collect", formatMoney(totals.balanceDue)],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-2xl border border-gold/15 bg-ink-2/90 p-4">
-            <p className="text-xs font-semibold tracking-wider text-muted uppercase">{label}</p>
-            <p className="mt-2 font-serif text-2xl text-cream tabular-nums">{value}</p>
-          </div>
-        ))}
+      <section className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Totals">
+        <StatCard label="Bookings" value={String(totals.bookings)} />
+        <StatCard label="Passengers" value={String(totals.passengers)} />
+        <StatCard label="Expected revenue" value={formatPeso(totals.expectedRevenue)} gold />
+        <StatCard label="To collect" value={formatPeso(totals.balanceDue)} gold />
       </section>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <section className={PANEL}>
-          <h2 className={`${PANEL_TITLE} mb-3`}>Passengers by {period}</h2>
+      <div className="grid gap-5 xl:grid-cols-[1.45fr_1fr]">
+        <section className={`${PANEL} sm:p-6`}>
+          <h2 className="font-serif text-2xl text-cream">Passengers by {period}</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            {RANGES[rangeKey].label} · {period === "day" ? "daily" : `${period}ly`} totals,{" "}
+            {totals.passengers} passengers
+          </p>
           <BarChart
             title={`Passengers by ${period}, ${RANGES[rangeKey].label.toLowerCase()}`}
             formatValue={(value) => String(Math.round(value))}
+            height={250}
             data={rows.map((row) => ({
               label: shortLabelFor(row.start),
               fullLabel: labelFor(row.start),
@@ -133,24 +150,51 @@ export function ForecastPage() {
             }))}
           />
         </section>
-        <section className={PANEL}>
-          <h2 className={`${PANEL_TITLE} mb-3`}>Expected revenue by {period}</h2>
-          <BarChart
-            title={`Expected revenue by ${period}, ${RANGES[rangeKey].label.toLowerCase()}`}
-            formatValue={formatMoneyShort}
-            data={rows.map((row) => ({
-              label: shortLabelFor(row.start),
-              fullLabel: labelFor(row.start),
-              value: row.expectedRevenue,
-              detail: `${formatMoney(row.balanceDue)} still to collect`,
-            }))}
-          />
+        <section className={`${PANEL} sm:p-6`}>
+          <h2 className="font-serif text-2xl text-cream">Tour package demand</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">
+            Bookings by package, {RANGES[rangeKey].label.toLowerCase()}
+          </p>
+          {demand.length === 0 ? (
+            <p className="text-sm text-muted">No tours in this period.</p>
+          ) : (
+            <table className={TABLE}>
+              <thead>
+                <tr>
+                  <th className="!pl-0">Package</th>
+                  <th className="text-right">Bkgs</th>
+                  <th className="w-[45%]">Demand</th>
+                </tr>
+              </thead>
+              <tbody>
+                {demand.map((row) => (
+                  <tr key={row.tourName}>
+                    <td className="!pl-0 text-cream">{row.tourName}</td>
+                    <td className="text-right font-semibold text-cream tabular-nums">
+                      {row.bookings}
+                    </td>
+                    <td className="!pr-0">
+                      <span
+                        className="block h-2 overflow-hidden rounded-full bg-[#1d1a14]"
+                        title={`${row.passengers} pax · ${formatMoneyShort(row.revenue)}`}
+                      >
+                        <span
+                          className="block h-full rounded-full bg-gold"
+                          style={{ width: `${(row.bookings / topDemand) * 100}%` }}
+                        />
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </section>
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[3fr_2fr]">
-        <section className={`${PANEL} overflow-x-auto`}>
-          <h2 className={`${PANEL_TITLE} mb-3`}>Breakdown</h2>
+      <div className="mt-5 grid gap-5 xl:grid-cols-[1.45fr_1fr]">
+        <section className={`${PANEL} overflow-x-auto sm:p-6`}>
+          <h2 className="mb-4 font-serif text-2xl text-cream">Breakdown</h2>
           <table className={TABLE}>
             <thead>
               <tr>
@@ -178,34 +222,26 @@ export function ForecastPage() {
             discounts and balances count on its first tour date.
           </p>
         </section>
-        <section className={PANEL}>
-          <h2 className={`${PANEL_TITLE} mb-3`}>Tour package demand</h2>
-          {demand.length === 0 ? (
-            <p className="text-sm text-muted">No tours in this period.</p>
-          ) : (
-            <table className={TABLE}>
-              <thead>
-                <tr>
-                  <th>Tour</th>
-                  <th className="text-right">Bookings</th>
-                  <th className="text-right">Pax</th>
-                  <th className="text-right">Value</th>
-                </tr>
-              </thead>
-              <tbody>
-                {demand.map((row) => (
-                  <tr key={row.tourName}>
-                    <td className="text-cream">{row.tourName}</td>
-                    <td className="text-right tabular-nums">{row.bookings}</td>
-                    <td className="text-right tabular-nums">{row.passengers}</td>
-                    <td className="text-right tabular-nums">{formatMoneyShort(row.revenue)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+        <section className={`${PANEL} sm:p-6`}>
+          <h2 className="font-serif text-2xl text-cream">Expected revenue by {period}</h2>
+          <p className="mt-1 mb-4 text-sm text-muted">{RANGES[rangeKey].label}</p>
+          <BarChart
+            title={`Expected revenue by ${period}, ${RANGES[rangeKey].label.toLowerCase()}`}
+            formatValue={formatMoneyShort}
+            data={rows.map((row) => ({
+              label: shortLabelFor(row.start),
+              fullLabel: labelFor(row.start),
+              value: row.expectedRevenue,
+              detail: `${formatMoney(row.balanceDue)} still to collect`,
+            }))}
+          />
         </section>
       </div>
     </>
   );
+}
+
+/* ₱642,500 without the centavos, for the headline figures. */
+function formatPeso(amount: number): string {
+  return `₱${Math.round(amount).toLocaleString("en-PH")}`;
 }

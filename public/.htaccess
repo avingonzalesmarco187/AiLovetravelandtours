@@ -22,7 +22,8 @@ RewriteRule ^ /contact-us [R=301,L]
 
 # Old app addresses -> new ones. Placed before the real-file rule so a leftover old folder on the
 # server can never be served instead.
-RewriteRule ^admin(/(.*))?$ /webadmin/$2 [R=301,L]
+RewriteRule ^admin(/(.*))?$ /ailovecommandcenter/$2 [R=301,L]
+RewriteRule ^webadmin(/(.*))?$ /ailovecommandcenter/$2 [R=301,L]
 RewriteRule ^ailovebookingforecast(/(.*))?$ /ailovesystem/$2 [R=301,L]
 
 # Serve real files and folders directly (images, videos, JS, CSS)
@@ -30,8 +31,8 @@ RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-# Web Admin dashboard tabs (/webadmin/destinations, …) are pages inside the dashboard app
-RewriteRule ^webadmin/ webadmin/index.html [L]
+# AiLove Command Center tabs (/ailovecommandcenter/destinations, …) are pages inside the dashboard app
+RewriteRule ^ailovecommandcenter/ ailovecommandcenter/index.html [L]
 
 # AiLove System pages (/ailovesystem/bookings, …) are pages inside the AiLove System app
 RewriteRule ^ailovesystem/ ailovesystem/index.html [L]

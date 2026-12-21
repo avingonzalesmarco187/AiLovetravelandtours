@@ -50,8 +50,12 @@ export function DocumentsPanel({ booking }: { booking: Booking }) {
   return (
     <section className={PANEL}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className={PANEL_TITLE}>Import file ({active.length})</h2>
-        <button type="button" className={SMALL_BUTTON} onClick={() => setIsScanning(true)}>
+        <h2 className={PANEL_TITLE}>Import file</h2>
+        <button
+          type="button"
+          className="rounded-full bg-gold px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-gold-light"
+          onClick={() => setIsScanning(true)}
+        >
           + Import file
         </button>
       </div>
@@ -74,19 +78,19 @@ export function DocumentsPanel({ booking }: { booking: Booking }) {
       )}
 
       {state.status === "ready" && active.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2">
           {active.map((document) => {
             const link = state.links[document.filePath];
             const isImage = document.mimeType.startsWith("image/");
             return (
               <li
                 key={document.id}
-                className="flex flex-col overflow-hidden rounded-xl border border-gold/15 bg-ink/50"
+                className="flex flex-col overflow-hidden rounded-xl bg-[#0d0c09]"
               >
                 <button
                   type="button"
                   onClick={() => setViewing(document)}
-                  className="block h-40 w-full shrink-0 overflow-hidden bg-black/40"
+                  className="block h-32 w-full shrink-0 overflow-hidden bg-black/30"
                   aria-label={`Open ${documentTitle(document)}`}
                 >
                   {isImage && link ? (

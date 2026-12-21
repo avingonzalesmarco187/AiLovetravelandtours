@@ -1,40 +1,56 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { PageHeader } from "@forecast/components/PageHeader";
 import { ReasonDialog } from "@forecast/components/ReasonDialog";
 import {
-  INPUT,
   NOTICE_ERROR,
+  OUTLINE_BUTTON,
   PANEL,
   PRIMARY_BUTTON,
-  SEGMENT,
-  SMALL_BUTTON,
   TABLE,
 } from "@forecast/components/styles";
 import { useBookingData } from "@forecast/data/BookingDataContext";
-import { addDays, formatDate, formatWeekday, isIsoDate } from "@forecast/lib/dates";
+import { addDays, formatDate, isIsoDate } from "@forecast/lib/dates";
+import { cx } from "@shared/lib/classnames";
 import { PATHS } from "@forecast/lib/paths";
 import { useServices } from "@forecast/services";
 import { toError } from "@shared/types/asyncState";
-import { formatMoney } from "@forecast/lib/money";
 import { formatTime } from "./time";
 import { TransferDialog } from "./TransferDialog";
 import {
   emptyTransferForm,
   formFromTransfer,
   scheduleByDay,
-  serviceLabel,
   type TransferForm,
   type VanTransfer,
 } from "./transfers";
 
 const RANGES = [
   { days: 1, label: "1 day" },
+  { days: 3, label: "3 days" },
   { days: 7, label: "7 days" },
   { days: 30, label: "30 days" },
 ] as const;
 
-const COLUMNS = 10;
+const NAV_BUTTON =
+  "grid size-8 place-items-center rounded-full bg-[#1d1a14] text-gold transition-colors hover:bg-[#28241b]";
+
+const CHIP_DATE = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+
+/* Mon 21 Dec */
+function _chipLabel(iso: string): string {
+  return CHIP_DATE.format(new Date(`${iso}T00:00:00Z`)).replace(",", "");
+}
+
+/* ₱1,200 without the centavos, as on the schedule. */
+function _formatPesoWhole(amount: number): string {
+  return `₱${Math.round(amount).toLocaleString("en-PH")}`;
+}
 
 type LoadState =
   | { status: "loading" }
@@ -51,7 +67,7 @@ export function VanSchedulePage() {
   const [params, setParams] = useSearchParams();
   const requested = params.get("from") ?? "";
   const from = isIsoDate(requested) ? requested : today;
-  const days = RANGES.find((range) => String(range.days) === params.get("days"))?.days ?? 7;
+  const days = RANGES.find((range) => String(range.days) === params.get("days"))?.days ?? 3;
   const to = addDays(from, days - 1);
 
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -76,76 +92,96 @@ export function VanSchedulePage() {
     setParams({ from: nextFrom, days: String(nextDays) });
 
   const schedule = state.status === "ready" ? scheduleByDay(state.transfers) : [];
-  const all = schedule.flatMap((day) => day.transfers);
-  const arrivals = all.filter((transfer) => transfer.direction === "arrival").length;
-  const pax = all.reduce((sum, transfer) => sum + transfer.pax, 0);
-  const fares = all.reduce((sum, transfer) => sum + (transfer.fare ?? 0), 0);
+
+  const chipDays = Array.from({ length: Math.min(days, 7) }, (_, index) => addDays(from, index));
 
   return (
     <>
       <PageHeader
         title="Van transfers"
-        description="Airport pickups and drop-offs by date. Transfers linked to a tour booking also show on that guest folio."
+        description="Airport pickups and drop-offs by date."
         actions={
-          <button
-            type="button"
-            className={PRIMARY_BUTTON}
-            onClick={() => setEditing(emptyTransferForm(from))}
-          >
-            + Add van transfer
-          </button>
+          <>
+            <button type="button" className={OUTLINE_BUTTON} onClick={() => window.print()}>
+              Print schedule
+            </button>
+            <button
+              type="button"
+              className={PRIMARY_BUTTON}
+              onClick={() => setEditing(emptyTransferForm(from))}
+            >
+              + Add van transfer
+            </button>
+          </>
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className={SEGMENT} role="group" aria-label="Days shown">
-          {RANGES.map((range) => (
-            <button
-              key={range.days}
-              type="button"
-              aria-pressed={days === range.days}
-              onClick={() => go(from, range.days)}
-            >
-              {range.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center gap-1">
+      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-gold/30 bg-[#14120e] p-3 print:hidden">
+        <button
+          type="button"
+          className={NAV_BUTTON}
+          aria-label="Previous dates"
+          onClick={() => go(addDays(from, -days))}
+        >
+          ‹
+        </button>
+        {chipDays.map((date) => (
           <button
+            key={date}
             type="button"
-            className={SMALL_BUTTON}
-            aria-label="Previous dates"
-            onClick={() => go(addDays(from, -days))}
+            onClick={() => go(date)}
+            aria-pressed={date === from}
+            className={cx(
+              "h-9 rounded-full px-4 text-sm font-semibold transition-colors",
+              date === from ? "bg-gold text-ink" : "bg-[#1d1a14] text-cream hover:text-gold",
+            )}
           >
-            ‹
+            {_chipLabel(date)}
           </button>
-          <input
-            type="date"
-            aria-label="Start date"
-            value={from}
-            onChange={(event) => event.target.value && go(event.target.value)}
-            className={`${INPUT} w-40`}
-          />
-          <button
-            type="button"
-            className={SMALL_BUTTON}
-            aria-label="Next dates"
-            onClick={() => go(addDays(from, days))}
-          >
-            ›
-          </button>
+        ))}
+        <button
+          type="button"
+          className={NAV_BUTTON}
+          aria-label="Next dates"
+          onClick={() => go(addDays(from, days))}
+        >
+          ›
+        </button>
+        <p className="ml-3 text-sm text-muted">
+          Showing {days === 1 ? "1 day" : `${days} days`} from {_chipLabel(from)}
           {from !== today && (
-            <button type="button" className={SMALL_BUTTON} onClick={() => go(today)}>
-              Today
+            <button
+              type="button"
+              onClick={() => go(today)}
+              className="ml-3 font-semibold text-gold hover:text-gold-light"
+            >
+              Back to today
             </button>
           )}
-        </div>
-        <p className="text-sm text-parchment sm:ml-auto">
-          <strong className="text-cream">{all.length}</strong> transfers ·{" "}
-          <strong className="text-cream">{pax}</strong> pax · {arrivals} arrivals ·{" "}
-          {all.length - arrivals} departures · fares{" "}
-          <strong className="text-cream">{formatMoney(fares)}</strong>
         </p>
+        <label className="ml-auto flex items-center gap-2 text-sm text-muted">
+          <span className="sr-only">Start date</span>
+          <input
+            type="date"
+            value={from}
+            onChange={(event) => event.target.value && go(event.target.value)}
+            className="h-9 rounded-full border border-gold/25 bg-ink px-3 text-sm text-cream [color-scheme:dark]"
+          />
+        </label>
+        <label>
+          <span className="sr-only">Days shown</span>
+          <select
+            value={days}
+            onChange={(event) => go(from, Number(event.target.value))}
+            className="field-select h-9 rounded-full border border-gold/25 bg-ink pr-9 pl-5 text-sm font-semibold text-gold"
+          >
+            {RANGES.map((range) => (
+              <option key={range.days} value={range.days}>
+                {range.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {notice && (
@@ -161,137 +197,120 @@ export function VanSchedulePage() {
           {state.message}
         </p>
       )}
+      {state.status === "loading" && (
+        <p className="py-8 text-center text-muted">Loading transfers…</p>
+      )}
+      {state.status === "ready" && schedule.length === 0 && (
+        <p className={`${PANEL} py-8 text-center text-muted`}>No van transfers on these dates.</p>
+      )}
 
-      <section className={`${PANEL} overflow-x-auto !p-0`}>
-        <table className={TABLE}>
-          <thead>
-            <tr>
-              <th className="w-20">Time</th>
-              <th>Transfer</th>
-              <th>Service</th>
-              <th>Guest</th>
-              <th className="text-right">Pax</th>
-              <th className="text-right">Fare</th>
-              <th>Pickup</th>
-              <th>Drop-off</th>
-              <th>Booking</th>
-              <th className="text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.status === "loading" && (
-              <tr>
-                <td colSpan={COLUMNS} className="py-8 text-center text-muted">
-                  Loading transfers…
-                </td>
-              </tr>
-            )}
-            {state.status === "ready" && schedule.length === 0 && (
-              <tr>
-                <td colSpan={COLUMNS} className="py-8 text-center text-muted">
-                  No van transfers on these dates.
-                </td>
-              </tr>
-            )}
-            {schedule.map((day) => (
-              <Fragment key={day.date}>
-                <tr className="bg-gold/8">
-                  <td colSpan={COLUMNS} className="!py-2">
-                    <span className="font-semibold text-gold-light">
-                      {formatWeekday(day.date)}, {formatDate(day.date)}
-                    </span>
-                    {day.date === today && (
-                      <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-ink uppercase">
-                        Today
-                      </span>
-                    )}
-                    <span className="ml-3 text-xs text-muted">
-                      {day.transfers.length} transfer{day.transfers.length === 1 ? "" : "s"} ·{" "}
-                      {day.pax} pax
-                    </span>
-                  </td>
-                </tr>
-                {day.transfers.map((transfer) => (
-                  <tr key={transfer.id} className="hover:bg-white/3">
-                    <td className="font-semibold text-cream tabular-nums">
-                      {formatTime(transfer.pickupTime) || "—"}
-                    </td>
-                    <td>
-                      <span
-                        className={
-                          transfer.direction === "arrival" ? "text-emerald-300" : "text-sky-300"
-                        }
-                      >
-                        {transfer.direction === "arrival" ? "Arrival" : "Departure"}
-                      </span>
-                      <span className="block text-xs text-muted">
-                        {transfer.direction === "arrival" ? "Airport to Town" : "Town to Airport"}
-                      </span>
-                    </td>
-                    <td className="text-parchment">{serviceLabel(transfer.service)}</td>
-                    <td>
-                      <span className="text-cream">{transfer.guestName}</span>
-                      {transfer.guests.length > 1 && (
-                        <ul className="mt-0.5 text-xs text-parchment">
-                          {transfer.guests.slice(1).map((guest, index) => (
-                            <li key={index}>{guest.name}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {transfer.phone && (
-                        <span className="block text-xs text-muted">{transfer.phone}</span>
-                      )}
-                    </td>
-                    <td className="text-right text-cream tabular-nums">{transfer.pax}</td>
-                    <td className="text-right whitespace-nowrap text-cream tabular-nums">
-                      {transfer.fare === null ? (
-                        <span className="text-muted">—</span>
-                      ) : (
-                        formatMoney(transfer.fare)
-                      )}
-                    </td>
-                    <td className="text-parchment">{transfer.pickupLocation || "—"}</td>
-                    <td className="text-parchment">
-                      {transfer.dropoffLocation || "—"}
-                      {transfer.notes && (
-                        <span className="block text-xs text-muted">{transfer.notes}</span>
-                      )}
-                    </td>
-                    <td>
-                      {transfer.bookingReference ? (
-                        <Link
-                          to={PATHS.booking(transfer.bookingReference)}
-                          className="text-gold underline-offset-2 hover:underline"
-                        >
-                          {transfer.bookingReference}
-                        </Link>
-                      ) : (
-                        <span className="text-muted">Van only</span>
-                      )}
-                    </td>
-                    <td className="text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        className="mr-3 text-xs font-semibold text-gold hover:text-gold-light"
-                        onClick={() => setEditing(formFromTransfer(transfer))}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="text-xs font-semibold text-red-300 hover:text-red-200"
-                        onClick={() => setCancelling(transfer)}
-                      >
-                        Cancel
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <div className="space-y-6">
+        {schedule.flatMap((day) =>
+          (["arrival", "departure"] as const).map((direction) => {
+            const list = day.transfers.filter((transfer) => transfer.direction === direction);
+            if (list.length === 0) return null;
+            return (
+              <section key={`${day.date}-${direction}`}>
+                <h2 className="mb-3 font-sans text-[0.95rem] text-cream">
+                  {direction === "arrival" ? "Arrivals" : "Departures"}{" "}
+                  <span className="text-muted">
+                    {_chipLabel(day.date)} · {list.length} transfer{list.length === 1 ? "" : "s"}
+                  </span>
+                </h2>
+                <div className={`${PANEL} overflow-x-auto !py-1`}>
+                  <table className={TABLE}>
+                    <thead>
+                      <tr>
+                        <th className="w-20">Time</th>
+                        <th>Guest</th>
+                        <th>Service</th>
+                        <th>Pickup</th>
+                        <th>Drop-off</th>
+                        <th>Booking</th>
+                        <th className="text-right">Fare</th>
+                        <th className="w-28">
+                          <span className="sr-only">Actions</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="[&_tr:last-child_td]:border-b-0">
+                      {list.map((transfer) => (
+                        <tr key={transfer.id}>
+                          <td className="font-semibold whitespace-nowrap text-cream tabular-nums">
+                            {formatTime(transfer.pickupTime) || "—"}
+                          </td>
+                          <td className="text-cream">
+                            {transfer.guestName}
+                            <span className="ml-1.5 text-xs text-muted">{transfer.pax} pax</span>
+                          </td>
+                          <td>
+                            <span
+                              className={cx(
+                                "rounded-full px-3 py-1 text-[0.7rem] font-semibold",
+                                transfer.service === "private"
+                                  ? "bg-[#3a3112] text-gold"
+                                  : "bg-[#26231d] text-gold-light",
+                              )}
+                            >
+                              {transfer.service === "private" ? "Private" : "Shared"}
+                            </span>
+                          </td>
+                          <td className="text-cream">{transfer.pickupLocation || "—"}</td>
+                          <td className="text-cream">
+                            {transfer.dropoffLocation || "—"}
+                            {transfer.notes && (
+                              <span className="block text-xs text-muted">{transfer.notes}</span>
+                            )}
+                          </td>
+                          <td>
+                            {transfer.bookingReference ? (
+                              <Link
+                                to={PATHS.booking(transfer.bookingReference)}
+                                className="font-semibold text-gold hover:underline"
+                              >
+                                {transfer.bookingReference}
+                              </Link>
+                            ) : (
+                              <span className="rounded-full bg-[#26231d] px-3 py-1 text-[0.7rem] font-semibold text-muted">
+                                Van only
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-right font-semibold whitespace-nowrap text-cream tabular-nums">
+                            {transfer.fare === null ? (
+                              <span className="text-muted">—</span>
+                            ) : (
+                              _formatPesoWhole(transfer.fare)
+                            )}
+                          </td>
+                          <td className="text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              className="text-sm font-semibold text-gold hover:text-gold-light"
+                              onClick={() => setEditing(formFromTransfer(transfer))}
+                            >
+                              View ›
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Cancel transfer for ${transfer.guestName}`}
+                              title="Cancel transfer"
+                              className="ml-3 text-sm text-muted hover:text-red-300 print:hidden"
+                              onClick={() => setCancelling(transfer)}
+                            >
+                              ×
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            );
+          }),
+        )}
+      </div>
 
       {editing && (
         <TransferDialog

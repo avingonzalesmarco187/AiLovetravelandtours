@@ -1,8 +1,8 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { LockIcon } from "@forecast/components/LockAnimations";
-import { INPUT, PANEL, PANEL_TITLE, PRIMARY_BUTTON } from "@forecast/components/styles";
-import { setManagementUnlocked } from "@forecast/lib/managementLock";
+import { PRIMARY_BUTTON } from "@forecast/components/styles";
+import { setManagementUnlocked, useManagementUnlocked } from "@forecast/lib/managementLock";
 import { cleanPin, MANAGEMENT_PIN_LENGTH } from "@forecast/lib/managementPin";
 import { SecurityAlertsBanner } from "@forecast/management/activity/SecurityAlertsBanner";
 import { useServices } from "@forecast/services";
@@ -51,6 +51,15 @@ export function ManagementPinGate() {
   const [wrongTries, setWrongTries] = useState(() => _readNumber(TRIES_KEY));
   const [lockedUntil, setLockedUntil] = useState(() => _readNumber(LOCKED_KEY));
 
+  const areaUnlocked = useManagementUnlocked();
+
+  /* The Lock button in the top bar locks the area again while it is open. */
+  if (unlocked && !areaUnlocked) {
+    setUnlocked(false);
+    setOpening(false);
+    setPin("");
+  }
+
   /* Leaving the management area locks it and closes the sidebar padlock. */
   useEffect(() => () => setManagementUnlocked(false), []);
 
@@ -62,6 +71,11 @@ export function ManagementPinGate() {
       </>
     );
   }
+
+  const typeDigit = (digit: string) => {
+    setPin((current) => cleanPin(current + digit));
+    setError("");
+  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -111,21 +125,31 @@ export function ManagementPinGate() {
     }
   };
 
+  const keyClass =
+    "h-14 rounded-xl bg-[#1d1a14] text-xl font-semibold text-cream tabular-nums transition-colors hover:bg-[#26231a] disabled:opacity-50";
+  const busy = checking || opening;
+
   return (
     <div className="flex min-h-[calc(100dvh-9rem)] items-center justify-center py-10">
-      <form onSubmit={onSubmit} className={`${PANEL} w-full max-w-sm text-center`} noValidate>
-        <LockIcon
-          locked={!opening}
-          className={`mx-auto mb-3 h-12 w-12 transition-colors duration-300 ${opening ? "text-emerald-300" : "text-gold"}`}
-        />
-        <p className="mb-2 inline-block rounded-full border border-gold/40 bg-gold/10 px-3 py-0.5 text-[11px] font-semibold tracking-wider text-gold-light uppercase">
-          Restricted · Management only
-        </p>
-        <h1 className={`${PANEL_TITLE} mb-4`}>Management area</h1>
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-sm rounded-3xl border border-gold/40 bg-[#14120e] px-7 py-8 text-center"
+        noValidate
+      >
+        <span className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full border border-gold/40 bg-[#1d1a14]">
+          <LockIcon
+            locked={!opening}
+            className={`h-8 w-8 transition-colors duration-300 ${opening ? "text-emerald-300" : "text-gold"}`}
+          />
+        </span>
+        <h1 className="font-serif text-3xl text-cream">
+          Management <em className="text-gold">area</em>
+        </h1>
+        <p className="mt-1 mb-5 text-sm text-muted">Enter the 6-digit manager PIN</p>
         <label htmlFor="management-pin" className="sr-only">
           Manager PIN
         </label>
-        {/* A plain text field rather than a password field, so the browser never offers to save the PIN. The digits are hidden and the dots underneath show how many have been entered. */}
+        {/* A plain text field rather than a password field, so the browser never offers to save the PIN. It sits behind the digit boxes, which show a dot for each digit typed. */}
         <div className="relative">
           <input
             id="management-pin"
@@ -149,32 +173,74 @@ export function ManagementPinGate() {
             }}
             aria-invalid={error !== ""}
             aria-describedby={error ? "management-pin-error" : undefined}
-            className={`${INPUT} !h-14 text-transparent caret-transparent selection:bg-transparent`}
+            className="absolute inset-0 h-full w-full cursor-pointer bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center gap-3"
-          >
+          <div aria-hidden="true" className="pointer-events-none grid grid-cols-6 gap-2">
             {Array.from({ length: MANAGEMENT_PIN_LENGTH }, (_, index) => (
               <span
                 key={index}
-                className={`h-3.5 w-3.5 rounded-full border transition-colors duration-150 ${
-                  index < pin.length ? "border-gold bg-gold" : "border-gold/40 bg-transparent"
+                className={`flex h-14 items-center justify-center rounded-xl border bg-[#0d0c09] transition-colors duration-150 ${
+                  index === pin.length
+                    ? "border-gold"
+                    : index < pin.length
+                      ? "border-gold/60"
+                      : "border-white/10"
                 }`}
-              />
+              >
+                {index < pin.length && <span className="size-3 rounded-full bg-gold" />}
+              </span>
             ))}
           </div>
         </div>
         <p id="management-pin-error" role="alert" className="mt-2 min-h-5 text-sm text-red-300">
           {error}
         </p>
+        <div className="mt-2 grid grid-cols-3 gap-2.5">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+            <button
+              key={digit}
+              type="button"
+              className={keyClass}
+              disabled={busy}
+              onClick={() => typeDigit(digit)}
+            >
+              {digit}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`${keyClass} !text-sm !font-normal !text-muted`}
+            disabled={busy}
+            onClick={() => {
+              setPin("");
+              setError("");
+            }}
+          >
+            Clear
+          </button>
+          <button type="button" className={keyClass} disabled={busy} onClick={() => typeDigit("0")}>
+            0
+          </button>
+          <button
+            type="button"
+            className={`${keyClass} !text-sm !font-normal !text-muted`}
+            disabled={busy}
+            onClick={() => {
+              setPin((current) => current.slice(0, -1));
+              setError("");
+            }}
+          >
+            Back
+          </button>
+        </div>
         <button
           type="submit"
-          className={`${PRIMARY_BUTTON} mt-2 w-full`}
-          disabled={checking || opening || pin.length !== MANAGEMENT_PIN_LENGTH}
+          className={`${PRIMARY_BUTTON} mt-5 h-12 w-full`}
+          disabled={busy || pin.length !== MANAGEMENT_PIN_LENGTH}
         >
           {opening ? "Unlocked" : checking ? "Verifying…" : "Unlock"}
         </button>
+        <p className="mt-3 text-xs text-muted">Locks again when you leave this area</p>
       </form>
     </div>
   );

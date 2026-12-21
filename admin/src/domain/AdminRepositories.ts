@@ -11,6 +11,8 @@ import type { TourPackage } from "@shared/domain/entities/TourPackage";
 /* The currently signed-in user. */
 export interface AdminUser {
   email: string;
+  /* Full name from the staff account, if one was entered. */
+  name?: string;
 }
 
 /* Signs the owner in and out. */

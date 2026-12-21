@@ -178,7 +178,7 @@ create trigger touch_updated_at before update on public.bookings
 
 -- ---------------------------------------------------------------------------------------
 -- Staff accounts. Each person can have access to one or both apps.
---   Web Admin dashboard, through public.admins (see admin/backend/schema.sql).
+--   AiLove Command Center, through public.admins (see admin/backend/schema.sql).
 --   AiLove System, through public.booking_staff.
 -- People with both are managers and can open Accounts and Activity in the AiLove System.
 -- ---------------------------------------------------------------------------------------
@@ -201,8 +201,8 @@ create table if not exists public.staff_access_log (
 alter table public.staff_access_log enable row level security;
 revoke all on public.staff_access_log from anon, authenticated;
 
--- One-time upgrade. Web Admin dashboard accounts used to include the AiLove System, so they keep
--- both. It only runs once, so choosing Web Admin dashboard only later is never undone.
+-- One-time upgrade. AiLove Command Center accounts used to include the AiLove System, so they keep
+-- both. It only runs once, so choosing AiLove Command Center only later is never undone.
 do $$
 begin
   if to_regclass('public.staff_access_upgraded') is null then
@@ -226,7 +226,7 @@ as $$
   select exists (select 1 from public.booking_staff where user_id = (select auth.uid()));
 $$;
 
--- True for managers, meaning access to both the Web Admin dashboard and the AiLove System.
+-- True for managers, meaning access to both the AiLove Command Center and the AiLove System.
 create or replace function public.is_account_manager()
 returns boolean
 language sql
@@ -237,7 +237,7 @@ as $$
   select public.is_admin() and public.is_booking_user();
 $$;
 
--- Returns 'both', 'admin' (Web Admin dashboard only), 'booking' (AiLove System only) or 'none'.
+-- Returns 'both', 'admin' (AiLove Command Center only), 'booking' (AiLove System only) or 'none'.
 create or replace function public.staff_access_of(p_user_id uuid)
 returns text
 language sql
@@ -428,7 +428,7 @@ as $$
   end;
 $$;
 
--- List price for a tour line. Checks the Web Admin dashboard tables first, then the built-in list.
+-- List price for a tour line. Checks the AiLove Command Center tables first, then the built-in list.
 -- Joiners pay per person and private tours pay one price for the group. unit_price is null when
 -- the tour is unknown or the group is too large, in which case the team quotes a price.
 create or replace function public.list_price(
@@ -1284,7 +1284,7 @@ as $$
 begin
   if not public.is_account_manager() then
     raise exception using errcode = '42501',
-      message = 'Only managers (Web Admin dashboard + AiLove System) can manage staff accounts.';
+      message = 'Only managers (AiLove Command Center + AiLove System) can manage staff accounts.';
   end if;
 end;
 $$;
@@ -1370,7 +1370,7 @@ begin
 end;
 $$;
 
--- Sets a person's access to exactly 'both', 'admin' (Web Admin dashboard only), 'booking'
+-- Sets a person's access to exactly 'both', 'admin' (AiLove Command Center only), 'booking'
 -- (AiLove System only) or 'none'. Used internally by the functions below.
 create or replace function public.apply_staff_access(p_user_id uuid, p_access text, p_actor text, p_action text)
 returns void
@@ -1401,7 +1401,7 @@ begin
     select count(*) from public.admins a join public.booking_staff b on b.user_id = a.user_id
   ) <= 1 then
     perform public.booking_fail(
-      'There must always be at least one manager with Web Admin dashboard + AiLove System access.');
+      'There must always be at least one manager with AiLove Command Center + AiLove System access.');
   end if;
 
   if p_access in ('both', 'admin') then
@@ -1418,8 +1418,8 @@ begin
 
   insert into public.staff_access_log (actor, target_email, action)
     values (p_actor, v_email, coalesce(p_action, case p_access
-      when 'both' then 'Access set to Web Admin dashboard + AiLove System'
-      when 'admin' then 'Access set to Web Admin dashboard only'
+      when 'both' then 'Access set to AiLove Command Center + AiLove System'
+      when 'admin' then 'Access set to AiLove Command Center only'
       when 'booking' then 'Access set to AiLove System only'
       else 'Access removed' end));
 end;
@@ -1524,8 +1524,8 @@ begin
   end if;
   perform public.apply_staff_access(new.id, v_invite.access, v_invite.invited_by_email,
     case v_invite.access
-      when 'both' then 'Account created: Web Admin dashboard + AiLove System'
-      when 'admin' then 'Account created: Web Admin dashboard only'
+      when 'both' then 'Account created: AiLove Command Center + AiLove System'
+      when 'admin' then 'Account created: AiLove Command Center only'
       else 'Account created: AiLove System only' end);
   return new;
 end;
@@ -1587,7 +1587,7 @@ create table if not exists public.staff_presence (
 alter table public.staff_presence enable row level security;
 revoke all on public.staff_presence from anon, authenticated;
 
--- Changes made in the Web Admin dashboard (tours, rates, offers, destinations and reviews).
+-- Changes made in the AiLove Command Center (tours, rates, offers, destinations and reviews).
 create table if not exists public.staff_activity (
   id bigint generated always as identity primary key,
   at timestamptz not null default now(),
@@ -1616,7 +1616,7 @@ create index if not exists security_alerts_at_idx on public.security_alerts (at 
 alter table public.security_alerts enable row level security;
 revoke all on public.security_alerts from anon, authenticated;
 
--- Heartbeat from the AiLove System or the Web Admin dashboard. p_online false marks a sign-out.
+-- Heartbeat from the AiLove System or the AiLove Command Center. p_online false marks a sign-out.
 create or replace function public.touch_presence(p_app text, p_page text, p_online boolean)
 returns void
 language plpgsql
@@ -1676,7 +1676,7 @@ begin
 end;
 $$;
 
--- Logs every change made in the Web Admin dashboard to staff_activity.
+-- Logs every change made in the AiLove Command Center to staff_activity.
 create or replace function public.log_website_change()
 returns trigger
 language plpgsql

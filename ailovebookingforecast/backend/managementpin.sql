@@ -5,7 +5,7 @@
 --
 -- The PIN is checked here in the database rather than in the app, so it can be changed from
 -- the Accounts page without a new release. Only PIN owners can change it. The first run makes
--- every account that currently has both Web Admin dashboard and AiLove System access a PIN
+-- every account that currently has both AiLove Command Center and AiLove System access a PIN
 -- owner. Accounts created after that are not, whatever access they are given.
 --
 -- The existing PIN keeps working: the table starts with the same scrambled value the app used.

@@ -4,15 +4,23 @@ import { NAV_ITEMS } from "@website/data/content/navigation";
 import { cx } from "@shared/lib/classnames";
 import { Container } from "@shared/components/ui/Container";
 import { useScrolledPast } from "@website/hooks/useScrolledPast";
+import { SlidingBubble } from "@website/components/animations/SlidingBubble";
+import { useSlidingBubble } from "@website/components/animations/useSlidingBubble";
 import { BrandLogo } from "./BrandLogo";
 
-function _navLinkClasses({ isActive }: { isActive: boolean }) {
-  return cx(
-    "block rounded-full px-4 py-2 text-sm transition-colors duration-150",
-    isActive
-      ? "bg-linear-135 from-gold to-gold-soft text-ink shadow-[0_0_20px_rgb(212_175_55/0.25)]"
-      : "text-white hover:bg-linear-135 hover:from-gold hover:to-gold-soft hover:text-ink",
-  );
+/*
+  Classes for a menu link. On phones each link has its own gold background. On desktop one gold
+  bubble slides under the links, so the link only changes its text colour.
+*/
+function navLinkClasses(isUnderBubble: boolean) {
+  return ({ isActive }: { isActive: boolean }) =>
+    cx(
+      "relative block rounded-full px-4 py-2 text-sm transition-colors duration-300",
+      isActive
+        ? `max-lg:bg-linear-135 max-lg:from-gold max-lg:to-gold-soft max-lg:text-ink`
+        : "text-white max-lg:hover:bg-linear-135 max-lg:hover:from-gold max-lg:hover:to-gold-soft max-lg:hover:text-ink",
+      isUnderBubble ? "lg:text-ink" : "lg:text-white lg:hover:text-gold",
+    );
 }
 
 export function SiteHeader() {
@@ -23,6 +31,10 @@ export function SiteHeader() {
   const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null);
   const isMenuOpen = menuOpenedOn === pathname;
   const isScrolled = useScrolledPast(8);
+
+  /* On desktop a gold bubble slides to the clicked link when the page changes. */
+  const activeTo = NAV_ITEMS.find((item) => item.to === pathname)?.to ?? null;
+  const { listRef, place, canSlide } = useSlidingBubble(activeTo);
 
   return (
     <header
@@ -79,10 +91,23 @@ export function SiteHeader() {
           )}
         >
           <div className="overflow-hidden lg:overflow-visible">
-            <ul className="mt-2 flex flex-col gap-2 rounded-2xl border border-gold/18 bg-black/96 p-4 lg:mt-0 lg:flex-row lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0">
+            <ul
+              ref={listRef}
+              className="relative mt-2 flex flex-col gap-2 rounded-2xl border border-gold/18 bg-black/96 p-4 lg:mt-0 lg:flex-row lg:items-center lg:gap-2 lg:border-0 lg:bg-transparent lg:p-0"
+            >
+              <SlidingBubble
+                place={place}
+                canSlide={canSlide}
+                className="hidden bg-linear-135 from-gold to-gold-soft shadow-[0_0_20px_rgb(212_175_55/0.25)] lg:block"
+              />
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
-                  <NavLink to={item.to} end className={_navLinkClasses}>
+                  <NavLink
+                    data-bubble-key={item.to}
+                    to={item.to}
+                    end
+                    className={navLinkClasses(item.to === activeTo)}
+                  >
                     {item.label}
                   </NavLink>
                 </li>

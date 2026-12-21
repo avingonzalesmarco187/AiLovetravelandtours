@@ -1,9 +1,18 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { describeSupabaseError, isNetworkFailure } from "@shared/data/supabase/supabaseConfig";
 import type { AdminAuth, AdminUser } from "@admin/domain/AdminRepositories";
 
 const NOT_AN_ADMIN =
   "This account isn't an admin yet. Add it to the admins table (see admin/backend/README.md).";
+
+/* The full name is stored in the account metadata when an owner creates the account. */
+function toAdminUser(user: User, fallbackEmail = ""): AdminUser {
+  const name: unknown = user.user_metadata.full_name;
+  return {
+    email: user.email ?? fallbackEmail,
+    ...(typeof name === "string" && name.trim() ? { name: name.trim() } : {}),
+  };
+}
 
 /*
   Email and password sign-in through Supabase Auth. Only accounts listed in public.admins are
@@ -20,7 +29,7 @@ export class SupabaseAdminAuth implements AdminAuth {
     const { data } = await this.supabase.auth.getSession();
     const user = data.session?.user;
     if (!user) return null;
-    return (await this.isAdmin()) ? { email: user.email ?? "" } : null;
+    return (await this.isAdmin()) ? toAdminUser(user) : null;
   }
 
   async signIn(email: string, password: string): Promise<AdminUser> {
@@ -40,7 +49,7 @@ export class SupabaseAdminAuth implements AdminAuth {
       await this.supabase.auth.signOut();
       throw new Error(NOT_AN_ADMIN);
     }
-    return { email: data.user.email ?? email };
+    return toAdminUser(data.user, email);
   }
 
   async signOut(): Promise<void> {

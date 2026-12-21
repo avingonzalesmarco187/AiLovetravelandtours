@@ -6,7 +6,7 @@ calendar, a forecast, and printable tour reports, sales reports and vouchers.
 - **Address:** `/ailovesystem/` on the live site, or
   `http://localhost:5173/ailovesystem/` with `npm run dev`. The old address
   `/ailovebookingforecast/` forwards there.
-- **Sign-in:** the same admin account as the Web Admin dashboard (`/webadmin/`).
+- **Sign-in:** the same admin account as the AiLove Command Center (`/ailovecommandcenter/`).
 - **Data:** stored in the same Supabase project as the dashboard.
 
 ## One-time setup
@@ -64,14 +64,14 @@ Supabase SQL Editor after `schema.sql`; the existing PIN keeps working.
 
 **Owner accounts** are the only ones that can change the PIN (**Change PIN** at the top of the
 Accounts page), add staff accounts and change anyone's access. They are the accounts that had both
-Web Admin dashboard and AiLove System access the first time `schema.sql` set them up, and they
+AiLove Command Center and AiLove System access the first time `schema.sql` set them up, and they
 are marked **Owner** on the Accounts page. Accounts created later are never owners, even with
 access to both apps, and rerunning the SQL files does not add them. Other managers can still open
 the Management only area and view the accounts list.
 
 ### Activity
 
-**Management only → Activity** shows managers (accounts with Web Admin dashboard + AiLove System access):
+**Management only → Activity** shows managers (accounts with AiLove Command Center + AiLove System access):
 
 - **Security alerts:** after 3 wrong manager PINs in a row, the PIN screen pauses for 30 seconds
   and an alert names who tried. A red notice appears on every Management only page, and a badge on
@@ -115,9 +115,9 @@ The code is in `src/importfile/`.
 **Management only → Accounts** creates staff accounts with one of three kinds of access:
 
 - **AiLove System only:** bookings, calendar, forecast, reports and payments.
-- **Web Admin dashboard only:** edits the website (tour packages, prices, offers, destinations,
+- **AiLove Command Center only:** edits the website (tour packages, prices, offers, destinations,
   reviews). Cannot sign in to the AiLove System.
-- **Web Admin dashboard + AiLove System:** both apps. These people are managers: they can create
+- **AiLove Command Center + AiLove System:** both apps. These people are managers: they can create
   accounts, change access and see Activity.
 
 Accounts that existed before this choice was added keep both apps. Nobody can change their own

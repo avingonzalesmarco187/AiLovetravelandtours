@@ -79,14 +79,14 @@ export function isWithin(iso: string, from: string, to: string): boolean {
   return iso >= from && iso <= to;
 }
 
-const LONG_DATE = new Intl.DateTimeFormat("en-PH", {
+const LONG_DATE = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   weekday: "short",
   day: "numeric",
   month: "short",
   year: "numeric",
 });
-const SHORT_DATE = new Intl.DateTimeFormat("en-PH", {
+const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   day: "numeric",
   month: "short",
@@ -97,7 +97,7 @@ const MONTH = new Intl.DateTimeFormat("en-PH", {
   year: "numeric",
 });
 const WEEKDAY = new Intl.DateTimeFormat("en-PH", { timeZone: "UTC", weekday: "short" });
-const DATE_TIME = new Intl.DateTimeFormat("en-PH", {
+const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
   timeZone: BUSINESS_TIME_ZONE,
   day: "numeric",
   month: "short",
@@ -119,6 +119,18 @@ export function formatShortDate(iso: string): string {
 /* December 2026 */
 export function formatMonth(iso: string): string {
   return isIsoDate(iso) ? MONTH.format(_toUtc(iso)) : "—";
+}
+
+const DAY_TITLE = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+/* Monday 21 December */
+export function formatDayTitle(iso: string): string {
+  return isIsoDate(iso) ? DAY_TITLE.format(_toUtc(iso)).replace(",", "") : "—";
 }
 
 export function formatWeekday(iso: string): string {

@@ -1,59 +1,81 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { type FormEvent, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { LockIcon } from "@forecast/components/LockAnimations";
 import { useBookingData } from "@forecast/data/BookingDataContext";
-import { formatDate } from "@forecast/lib/dates";
 import { PATHS } from "@forecast/lib/paths";
-import { useManagementUnlocked } from "@forecast/lib/managementLock";
+import { setManagementUnlocked, useManagementUnlocked } from "@forecast/lib/managementLock";
 import { useOpenAlertCount } from "@forecast/management/activity/alertsState";
 import { useServices } from "@forecast/services";
 import { usePresenceHeartbeat } from "@shared/hooks/usePresenceHeartbeat";
 import { ErrorState } from "@shared/components/states/ErrorState";
 import { assetUrl } from "@shared/lib/assetUrl";
 import { cx } from "@shared/lib/classnames";
-import { NOTICE_ERROR, SMALL_BUTTON } from "./styles";
+import { NOTICE_ERROR } from "./styles";
 
 const NAV = [
-  { to: PATHS.calendar, label: "Calendar", icon: "▦" },
-  { to: PATHS.van, label: "Van transfers", icon: "⇄" },
-  { to: PATHS.forecast, label: "Forecast", icon: "↗" },
-  { to: PATHS.bookings, label: "Bookings", icon: "☰" },
-  { to: PATHS.tourReport, label: "Daily tour report", icon: "⎙" },
+  { to: PATHS.calendar, label: "Calendar" },
+  { to: PATHS.van, label: "Van transfers" },
+  { to: PATHS.forecast, label: "Forecast" },
+  { to: PATHS.bookings, label: "Bookings" },
+  { to: PATHS.tourReport, label: "Daily tour report" },
 ] as const;
 
 /* Pages in the PIN-protected Management only area. */
 const MANAGEMENT_NAV = [
-  { to: PATHS.dashboard, label: "Dashboard", icon: "◧" },
-  { to: PATHS.salesReport, label: "Daily sales report", icon: "₱" },
-  { to: PATHS.activity, label: "Activity", icon: "◉" },
-  { to: PATHS.accounts, label: "Accounts", icon: "👤" },
+  { to: PATHS.dashboard, label: "Dashboard" },
+  { to: PATHS.salesReport, label: "Daily sales report" },
+  { to: PATHS.activity, label: "Activity" },
+  { to: PATHS.accounts, label: "Staff accounts", short: "Accounts" },
 ] as const;
 
-/* Page names shown to managers on the Activity page, as in online on Calendar. */
-function _pageName(pathname: string): string {
-  const all = [...NAV, ...MANAGEMENT_NAV];
-  const match = all
-    .filter((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))
-    .sort((a, b) => b.to.length - a.to.length)[0];
-  if (match) return match.label;
-  if (pathname.startsWith(PATHS.bookings)) return "Bookings";
-  return "AiLove System";
+/* The page a path belongs to: shown in the breadcrumb and to managers on the Activity page. */
+function _currentPage(pathname: string): { section: string; label: string } {
+  const managementMatch = MANAGEMENT_NAV.filter(
+    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
+  ).sort((a, b) => b.to.length - a.to.length)[0];
+  if (managementMatch) return { section: "Management only", label: managementMatch.label };
+  if (pathname === PATHS.newBooking) return { section: "Bookings", label: "New booking" };
+  const reference = /^\/bookings\/([^/]+)/.exec(pathname)?.[1];
+  if (reference) return { section: "Bookings", label: decodeURIComponent(reference) };
+  const match = NAV.filter(
+    (item) => pathname === item.to || (item.to !== "/" && pathname.startsWith(`${item.to}/`)),
+  ).sort((a, b) => b.to.length - a.to.length)[0];
+  return { section: "Operations", label: match?.label ?? "Calendar" };
 }
 
-const NAV_LINK = "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors";
+/* Mon, 21 Dec 2026 */
+const HEADER_DATE = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+function _initials(email: string): string {
+  const name = email.split("@")[0] ?? "";
+  const parts = name.split(/[._\-\s]+/).filter(Boolean);
+  const letters =
+    parts.length > 1 ? `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? ""}` : name.slice(0, 2);
+  return letters.toUpperCase() || "A";
+}
+
 const navLinkState = ({ isActive }: { isActive: boolean }) =>
   cx(
-    NAV_LINK,
+    "relative flex items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] transition-colors",
     isActive
-      ? "bg-gold/15 font-semibold text-gold-light"
-      : "text-parchment hover:bg-white/5 hover:text-cream",
+      ? "bg-[#1d1a14] font-semibold text-gold before:absolute before:inset-y-1 before:-left-3 before:w-0.5 before:rounded-full before:bg-gold"
+      : "text-parchment hover:bg-white/4 hover:text-cream",
   );
 
-const TIME = new Intl.DateTimeFormat("en-PH", {
-  timeZone: "Asia/Manila",
-  hour: "numeric",
-  minute: "2-digit",
-});
+function NavDot() {
+  return (
+    <span
+      aria-hidden
+      className="size-1.5 flex-none rounded-full bg-current opacity-50 [[aria-current=page]_&]:opacity-100"
+    />
+  );
+}
 
 /* Remembers whether the sidebar is collapsed on large screens. */
 const SIDEBAR_KEY = "ailove-forecast-sidebar-closed";
@@ -74,8 +96,10 @@ export interface LayoutProps {
 
 /* Sidebar, top bar and the current page. The surrounding layout is hidden when printing. */
 export function Layout({ email, onSignOut }: LayoutProps) {
-  const { status, error, reload, isRefreshing, lastLoadedAt, today } = useBookingData();
+  const { status, error, reload, isRefreshing, today } = useBookingData();
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [search, setSearch] = useState("");
   /* On large screens the sidebar sits beside the page and can be collapsed. */
   const [isSidebarOpen, setIsSidebarOpen] = useState(_readSidebarOpen);
   const setSidebar = (open: boolean) => {
@@ -109,7 +133,16 @@ export function Layout({ email, onSignOut }: LayoutProps) {
   const managementUnlocked = useManagementUnlocked();
   const openAlerts = useOpenAlertCount();
   const { presence } = useServices();
-  usePresenceHeartbeat(presence, "booking", _pageName(location.pathname));
+  const page = _currentPage(location.pathname);
+  const isManagementPage = page.section === "Management only";
+  usePresenceHeartbeat(presence, "booking", page.label);
+
+  /* The top search opens the bookings list filtered by what was typed. */
+  const onSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const query = search.trim();
+    void navigate(query ? `${PATHS.bookings}?q=${encodeURIComponent(query)}` : PATHS.bookings);
+  };
 
   const navigation = (
     <nav aria-label="AiLove System" className="flex flex-col gap-1">
@@ -120,38 +153,32 @@ export function Layout({ email, onSignOut }: LayoutProps) {
           end={item.to === PATHS.calendar}
           className={navLinkState}
         >
-          <span aria-hidden className="w-4 text-center text-gold">
-            {item.icon}
-          </span>
+          <NavDot />
           {item.label}
         </NavLink>
       ))}
 
-      <div
-        role="group"
-        aria-labelledby="management-nav-title"
-        className="mt-4 border-t border-gold/15 pt-4"
-      >
+      <div role="group" aria-labelledby="management-nav-title" className="mt-6">
         <NavLink
           to={PATHS.management}
           id="management-nav-title"
-          className={({ isActive }) =>
-            cx(
-              "flex items-center gap-2 rounded-lg px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase transition-colors",
-              isActive ? "text-gold-light" : "text-muted hover:text-cream",
-            )
-          }
+          className="flex items-center gap-2 rounded-lg px-1 py-1 text-xs font-semibold text-cream transition-colors hover:text-gold"
         >
-          Management only
           <LockIcon
             locked={!managementUnlocked}
             label={managementUnlocked ? "Unlocked" : "Locked, manager PIN required"}
-            className={cx(
-              "ml-auto h-4 w-4 shrink-0 transition-colors duration-300",
-              managementUnlocked ? "text-emerald-300" : "text-gold/80",
-            )}
+            className="size-4 shrink-0 text-gold"
           />
+          Management only
         </NavLink>
+        <span
+          className={cx(
+            "mt-2 ml-6 inline-block rounded-full px-3 py-1 text-[0.65rem] font-medium",
+            managementUnlocked ? "bg-[#2a2412] text-gold-light" : "bg-[#26231d] text-muted",
+          )}
+        >
+          {managementUnlocked ? "Unlocked" : "Locked"}
+        </span>
         {/* The management links stay hidden until the PIN is entered. They slide open on unlock and close again when the area locks. */}
         <div
           className={cx(
@@ -162,7 +189,7 @@ export function Layout({ email, onSignOut }: LayoutProps) {
           aria-hidden={!managementUnlocked}
         >
           <div className="overflow-hidden">
-            <div className="mt-1 ml-3 flex flex-col gap-1 border-l border-gold/15 pl-2">
+            <div className="mt-2 flex flex-col gap-1 pl-2 [&>a]:whitespace-nowrap">
               {MANAGEMENT_NAV.map((item) => (
                 <NavLink
                   key={item.to}
@@ -170,13 +197,10 @@ export function Layout({ email, onSignOut }: LayoutProps) {
                   end={item.to === PATHS.dashboard}
                   className={navLinkState}
                 >
-                  <span aria-hidden className="w-4 text-center text-gold">
-                    {item.icon}
-                  </span>
-                  {item.label}
+                  {"short" in item ? item.short : item.label}
                   {item.to === PATHS.activity && openAlerts > 0 && (
                     <span
-                      className="ml-auto rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white"
+                      className="ml-auto grid size-4.5 place-items-center rounded-full bg-[#e5484d] text-[0.6rem] font-bold text-white"
                       aria-label={`${openAlerts} security alert${openAlerts === 1 ? "" : "s"} to review`}
                     >
                       {openAlerts}
@@ -195,83 +219,83 @@ export function Layout({ email, onSignOut }: LayoutProps) {
     <div
       className={cx(
         "min-h-svh bg-ink text-text lg:grid print:block print:bg-white",
-        isSidebarOpen ? "lg:grid-cols-[15rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]",
+        isSidebarOpen ? "lg:grid-cols-[12.5rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]",
       )}
     >
       <aside
         className={cx(
-          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gold/15 bg-ink-2 p-4 transition-transform duration-200 lg:sticky lg:top-0 lg:h-svh lg:w-auto lg:translate-x-0 print:hidden",
+          "fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gold/20 bg-[#0f0e0b] px-4 py-5 transition-transform duration-200 lg:sticky lg:top-0 lg:h-svh lg:w-auto lg:translate-x-0 print:hidden",
           isMenuOpen ? "translate-x-0" : "-translate-x-full",
           !isSidebarOpen && "lg:hidden",
         )}
         id="forecast-sidebar"
       >
-        <button
-          type="button"
-          onClick={closeSidebar}
-          aria-label="Close sidebar"
-          title="Close sidebar"
-          className="absolute top-4 right-3 grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-white/5 hover:text-gold"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="M9 4v16M16 10l-2 2 2 2" />
-          </svg>
-        </button>
-        <Link to={PATHS.home} className="mb-6 flex items-center gap-3 px-1 pr-10">
-          <img
-            src={assetUrl("images/brand/official-logo.jpg")}
-            alt=""
-            className="size-10 rounded-full"
-          />
-          <span className="leading-tight">
-            <span className="block font-serif text-base text-cream">AiLove System</span>
-            <span className="block text-[11px] tracking-wider text-muted uppercase">
-              Forecast &amp; reports
+        <div className="relative mb-5 flex items-center gap-2.5">
+          <Link to={PATHS.home} className="flex min-w-0 items-center gap-2.5">
+            <img
+              src={assetUrl("images/brand/official-logo.jpg")}
+              alt=""
+              className="size-9 flex-none rounded-full object-cover"
+            />
+            <span className="font-serif text-[1.05rem] whitespace-nowrap text-cream">
+              AiLove <em className="text-gold">System</em>
             </span>
-          </span>
+          </Link>
+          <button
+            type="button"
+            onClick={closeSidebar}
+            aria-label="Close sidebar"
+            title="Close sidebar"
+            className="absolute top-1/2 -right-7 grid size-6 -translate-y-1/2 place-items-center rounded-full border border-gold/25 bg-[#0f0e0b] text-muted transition-colors hover:text-gold max-lg:right-0"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+        </div>
+        <Link
+          to={PATHS.newBooking}
+          className="mb-6 flex h-10 items-center justify-center rounded-full bg-linear-135 from-gold-soft to-gold text-sm font-semibold text-ink shadow-[0_8px_24px_rgb(212_175_55/0.2)] transition-transform active:scale-[0.97]"
+        >
+          + New booking
         </Link>
-        {navigation}
-        <div className="mt-auto space-y-2 border-t border-gold/10 pt-4 text-xs text-muted">
-          <p className="truncate" title={email}>
-            Signed in as <span className="text-parchment">{email}</span>
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">{navigation}</div>
+        <div className="mt-4 space-y-2 border-t border-gold/15 pt-4">
+          <p className="truncate text-xs text-muted" title={email}>
+            {email}
           </p>
           {/* Links to the other sites. Shown only while the Management only area is unlocked. */}
           {managementUnlocked && (
-            <div className="flex flex-col gap-1">
-              <a href={assetUrl("webadmin/")} className={navLinkState({ isActive: false })}>
-                <span aria-hidden className="w-4 text-center text-gold">
-                  ⚙
-                </span>
-                Web Admin dashboard
+            <div className="flex flex-col gap-1 text-xs">
+              <a href={assetUrl("ailovecommandcenter/")} className="text-parchment hover:text-gold">
+                AiLove Command Center ↗
               </a>
               <a
                 href={assetUrl("")}
                 target="_blank"
                 rel="noreferrer"
-                className={navLinkState({ isActive: false })}
+                className="text-parchment hover:text-gold"
               >
-                <span aria-hidden className="w-4 text-center text-gold">
-                  ↗
-                </span>
-                Official website
+                Official website ↗
               </a>
             </div>
           )}
-          <div className="flex flex-wrap gap-2 [&>*]:px-3 [&>*]:whitespace-nowrap">
-            <button type="button" className={SMALL_BUTTON} onClick={onSignOut}>
-              Sign out
-            </button>
-          </div>
+          <button
+            type="button"
+            className="text-sm font-semibold text-gold hover:text-gold-light"
+            onClick={onSignOut}
+          >
+            Sign out
+          </button>
         </div>
       </aside>
       {isMenuOpen && (
@@ -284,11 +308,11 @@ export function Layout({ email, onSignOut }: LayoutProps) {
       )}
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-gold/15 bg-ink/95 px-4 py-3 sm:px-6 print:hidden">
+        <header className="sticky top-0 z-20 flex items-center gap-4 border-b border-gold/15 bg-ink/95 px-4 py-4 backdrop-blur sm:px-7 print:hidden">
           <button
             type="button"
             className={cx(
-              "grid size-10 place-items-center rounded-lg border border-gold/25 text-gold transition-colors hover:bg-gold/10",
+              "grid size-9 flex-none place-items-center rounded-lg border border-gold/25 text-gold transition-colors hover:bg-gold/10",
               isSidebarOpen && "lg:hidden",
             )}
             aria-label="Open sidebar"
@@ -299,35 +323,68 @@ export function Layout({ email, onSignOut }: LayoutProps) {
           >
             ☰
           </button>
-          <p className="text-sm text-parchment">
-            <span className="text-muted">Today</span>{" "}
-            <strong className="font-semibold text-cream">{formatDate(today)}</strong>
+          <p className="min-w-0 truncate text-sm text-muted">
+            {page.section} <span aria-hidden>/</span>{" "}
+            <span className="text-cream">{page.label}</span>
           </p>
-          <p className="ml-auto flex items-center gap-2 text-xs text-muted" aria-live="polite">
-            <span
-              aria-hidden
-              className={cx(
-                "size-2 rounded-full",
-                error ? "bg-red-500" : isRefreshing ? "animate-pulse bg-gold" : "bg-emerald-500",
-              )}
+          <form role="search" onSubmit={onSearch} className="ml-auto hidden md:block">
+            <label htmlFor="top-search" className="sr-only">
+              Search bookings
+            </label>
+            <input
+              id="top-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search bookings, guests, references"
+              className="h-10 w-[20rem] rounded-full border border-gold/30 bg-[#0f0e0b] px-5 text-sm text-cream placeholder:text-muted/70 focus:border-gold focus:outline-none xl:w-[22rem]"
             />
-            {error
-              ? "Not up to date"
-              : lastLoadedAt
-                ? `Updated ${TIME.format(lastLoadedAt)}`
-                : "Loading…"}
-          </p>
+          </form>
           <button
             type="button"
-            className={SMALL_BUTTON}
             onClick={() => void reload()}
             disabled={isRefreshing}
+            aria-label={error ? "Not up to date. Refresh" : "Refresh bookings"}
+            title={error ? "Not up to date. Refresh" : "Refresh bookings"}
+            className="grid size-9 flex-none place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-gold disabled:opacity-60 max-md:ml-auto"
           >
-            Refresh
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={cx("size-4", isRefreshing && "animate-spin", error && "text-red-400")}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6" />
+            </svg>
           </button>
+          {isManagementPage ? (
+            <button
+              type="button"
+              onClick={() => setManagementUnlocked(false)}
+              className="h-10 flex-none rounded-full border border-gold/60 px-10 text-sm font-semibold text-gold transition-colors hover:bg-gold/10"
+            >
+              Lock
+            </button>
+          ) : (
+            <>
+              <p className="hidden flex-none text-sm text-cream sm:block">
+                {HEADER_DATE.format(new Date(`${today}T00:00:00Z`))}
+              </p>
+              <span
+                title={email}
+                className="grid size-9 flex-none place-items-center rounded-full bg-gold text-xs font-bold text-ink"
+              >
+                {_initials(email)}
+              </span>
+            </>
+          )}
         </header>
 
-        <main className="p-4 sm:p-6 print:p-0">
+        <main className="px-4 py-6 sm:px-7 print:p-0">
           {status === "loading" && (
             <div role="status" className="grid min-h-[50vh] place-items-center">
               <span className="size-10 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />

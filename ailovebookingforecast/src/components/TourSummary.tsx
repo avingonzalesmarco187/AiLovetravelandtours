@@ -23,18 +23,20 @@ export function TourSummary({
   const isCancelled = booking.tourStatus === "cancelled";
   const title = `${booking.customerName} · ${tour.tourName} · ${tour.pax} pax · ${style.label}`;
   const className = cx(
-    "block rounded-md border-l-4 bg-white/4",
+    "block border-l-2",
     asLink &&
       "transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-gold",
     style.accent,
-    compact ? "px-1.5 py-0.5 text-[11px]" : "px-3 py-2 text-sm",
+    compact
+      ? "rounded-sm bg-[#201c13] px-1.5 py-0.5 text-[11px]"
+      : "rounded-md bg-white/4 px-3 py-2 text-sm",
     isCancelled && "opacity-60",
   );
   const content = (
     <>
       <span className={cx("block truncate text-cream", isCancelled && "line-through")}>
         {booking.customerName}
-        <span className="text-muted"> · {tour.pax} pax</span>
+        <span className={compact ? undefined : "text-muted"}> · {tour.pax} pax</span>
       </span>
       {!compact && (
         <span className="block truncate text-xs text-muted">

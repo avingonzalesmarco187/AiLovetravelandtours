@@ -19,7 +19,7 @@ import { Reveal } from "@shared/components/ui/Reveal";
 import { useIsOnScreen } from "@website/hooks/useIsOnScreen";
 import { usePrivateTourRates } from "@website/hooks/usePrivateTourRates";
 import { usePrefersReducedMotion } from "@shared/hooks/usePrefersReducedMotion";
-import { PrivateToursSectionHeading } from "./PrivateToursSectionHeading";
+import { SectionTitle } from "@website/components/layout/SectionTitle";
 import { PrivateTourRateCard } from "./PrivateTourRateCard";
 
 /* Time to settle on a card, in ms. Lower values feel more responsive. */
@@ -84,12 +84,20 @@ export function PrivateToursCarousel() {
   };
 
   return (
-    <section id="private-tours" className="border-b border-hairline py-16 md:py-24 xl:py-32">
-      <Container size="md">
-        <PrivateToursSectionHeading title="Coron private tours & rates">
+    <section id="private-tours" className="border-b border-hairline py-16 md:py-24 xl:py-28">
+      <Container>
+        <SectionTitle
+          eyebrow="Private Tours"
+          title={
+            <>
+              Coron <em>private tours &amp; rates</em>
+            </>
+          }
+          className="mb-12"
+        >
           All rates are in Philippine pesos and cover your whole group, based on its size. Swipe
           through the routes below or ask us to build a custom day around your must-sees.
-        </PrivateToursSectionHeading>
+        </SectionTitle>
 
         {renderBody()}
 

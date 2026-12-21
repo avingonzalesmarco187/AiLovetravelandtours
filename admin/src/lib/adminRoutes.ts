@@ -1,5 +1,5 @@
 /*
-  One URL per dashboard tab, for example /webadmin/tour-packages. This module has no browser
+  One URL per dashboard tab, for example /ailovecommandcenter/tour-packages. This module has no browser
   dependencies, so it can be unit tested. useAdminTab connects it to the address bar.
 */
 
@@ -18,9 +18,9 @@ export const DEFAULT_ADMIN_TAB: AdminTab = "tour-packages";
 /* Query parameter the website uses to pass deep links, because GitHub Pages cannot rewrite URLs. */
 export const REDIRECT_PARAM = "page";
 
-/* /webadmin/ on Hostinger and /AiLovetravelandtours/webadmin/ on GitHub Pages. */
+/* /ailovecommandcenter/ on Hostinger and /AiLovetravelandtours/ailovecommandcenter/ on GitHub Pages. */
 export function adminBasePath(baseUrl: string): string {
-  return `${baseUrl.replace(/\/+$/, "")}/webadmin/`;
+  return `${baseUrl.replace(/\/+$/, "")}/ailovecommandcenter/`;
 }
 
 /* Normalizes the name so Tour-Packages, tourpackage and tour_packages all open the same tab. */
@@ -31,7 +31,7 @@ function _loose(text: string): string {
     .replace(/s$/, "");
 }
 
-/* The tab named in the URL, or null for plain /webadmin/ or an unknown tab. */
+/* The tab named in the URL, or null for plain /ailovecommandcenter/ or an unknown tab. */
 export function tabFromPath(pathname: string, basePath: string): AdminTab | null {
   const lowerPath = pathname.toLowerCase();
   const lowerBase = basePath.toLowerCase();

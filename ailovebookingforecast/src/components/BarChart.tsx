@@ -16,10 +16,12 @@ export interface BarChartProps {
   /* Accessible name. Also used as the caption of the hidden data table. */
   title: string;
   height?: number;
+  /* "line" joins the values with a 2px line and a dot per value, for trends over time. */
+  kind?: "bar" | "line";
 }
 
 /* Bar colour, checked for contrast against the dark panel (#14120e). */
-const BAR = "#b8922f";
+const BAR = "#d4af37";
 const BAR_HOVER = "#e6c86b";
 const AXIS_WIDTH = 64;
 const LABEL_HEIGHT = 22;
@@ -37,7 +39,7 @@ function _niceMax(value: number): number {
   Single-series bar chart with a tooltip on hover and keyboard focus. Thin bars with rounded tops
   start at zero over a light grid, and a hidden table describes the data for screen readers.
 */
-export function BarChart({ data, formatValue, title, height = 200 }: BarChartProps) {
+export function BarChart({ data, formatValue, title, height = 200, kind = "bar" }: BarChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [active, setActive] = useState<number | null>(null);
@@ -59,13 +61,17 @@ export function BarChart({ data, formatValue, title, height = 200 }: BarChartPro
   const plotWidth = width - AXIS_WIDTH;
   const plotHeight = height - LABEL_HEIGHT - TOP_GAP;
   const slot = plotWidth / Math.max(1, data.length);
-  const barWidth = Math.max(2, Math.min(28, slot - 2));
+  const barWidth = Math.max(2, Math.min(140, slot - Math.max(2, slot * 0.06)));
   const yFor = (value: number) => TOP_GAP + ((maxValue - value) / range) * plotHeight;
   const zeroY = yFor(0);
   /* Limits the axis to about 8 labels so they don't overlap. */
   const labelEvery = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(plotWidth / 70))));
   const ticks = [maxValue, maxValue / 2, 0];
   const activeDatum = active === null ? null : data[active];
+  const centerX = (index: number) => AXIS_WIDTH + index * slot + slot / 2;
+  const linePath = data
+    .map((datum, index) => `${index === 0 ? "M" : "L"}${centerX(index)},${yFor(datum.value)}`)
+    .join(" ");
 
   return (
     <figure className="relative">
@@ -100,15 +106,28 @@ export function BarChart({ data, formatValue, title, height = 200 }: BarChartPro
               </text>
             </g>
           ))}
+          {kind === "line" && data.length > 0 && (
+            <path d={linePath} fill="none" stroke={BAR} strokeWidth={2} strokeLinejoin="round" />
+          )}
           {data.map((datum, index) => {
             const x = AXIS_WIDTH + index * slot + (slot - barWidth) / 2;
             const top = Math.min(yFor(datum.value), zeroY);
             const barHeight = Math.abs(yFor(datum.value) - zeroY);
-            const radius = Math.min(4, barWidth / 2, barHeight);
+            const radius = Math.min(6, barWidth / 2, barHeight);
             const isActive = active === index;
             return (
               <g key={`${datum.label}-${index}`}>
-                {barHeight > 0 && (
+                {kind === "line" && (
+                  <circle
+                    cx={centerX(index)}
+                    cy={yFor(datum.value)}
+                    r={isActive ? 6 : 4}
+                    fill={isActive ? BAR_HOVER : BAR}
+                    stroke="#14120e"
+                    strokeWidth={2}
+                  />
+                )}
+                {kind === "bar" && barHeight > 0 && (
                   <path
                     d={
                       datum.value >= 0

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ReasonDialog } from "@forecast/components/ReasonDialog";
-import { NOTICE_ERROR, PANEL, PANEL_TITLE, SMALL_BUTTON, TABLE } from "@forecast/components/styles";
+import { NOTICE_ERROR, PANEL, PANEL_TITLE } from "@forecast/components/styles";
+
+const CHIP =
+  "rounded-full bg-[#26231a] px-3 py-1 text-xs font-semibold text-gold transition-colors hover:bg-[#322d20]";
 import type { Booking } from "@forecast/domain/types";
 import { formatDate } from "@forecast/lib/dates";
 import { useServices } from "@forecast/services";
@@ -71,12 +74,12 @@ export function TransfersPanel({
   return (
     <section className={PANEL}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className={PANEL_TITLE}>Van transfers ({active.length})</h2>
+        <h2 className={PANEL_TITLE}>Van transfers</h2>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={SMALL_BUTTON} onClick={() => startNew("arrival")}>
+          <button type="button" className={CHIP} onClick={() => startNew("arrival")}>
             + Arrival
           </button>
-          <button type="button" className={SMALL_BUTTON} onClick={() => startNew("departure")}>
+          <button type="button" className={CHIP} onClick={() => startNew("departure")}>
             + Departure
           </button>
         </div>
@@ -93,77 +96,43 @@ export function TransfersPanel({
       )}
 
       {active.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className={TABLE}>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Time</th>
-                <th>Transfer</th>
-                <th>Service</th>
-                <th className="text-right">Pax</th>
-                <th className="text-right">Fare</th>
-                <th>Pickup</th>
-                <th>Drop-off</th>
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {active.map((transfer) => (
-                <tr key={transfer.id}>
-                  <td className="whitespace-nowrap text-cream">
+        <ul className="space-y-3">
+          {active.map((transfer) => (
+            <li key={transfer.id} className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-cream">
+                  {transfer.direction === "arrival" ? "Arrival" : "Departure"} ·{" "}
+                  {formatTime(transfer.pickupTime) || "time not set"}
+                  <span className="ml-2 text-xs font-normal text-muted">
                     {formatDate(transfer.transferDate)}
-                  </td>
-                  <td className="tabular-nums">{formatTime(transfer.pickupTime) || "—"}</td>
-                  <td>
-                    <span
-                      className={
-                        transfer.direction === "arrival" ? "text-emerald-300" : "text-sky-300"
-                      }
-                    >
-                      {transfer.direction === "arrival" ? "Arrival" : "Departure"}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      {transfer.direction === "arrival" ? "Airport to Town" : "Town to Airport"}
-                    </span>
-                  </td>
-                  <td className="text-parchment">{serviceLabel(transfer.service)}</td>
-                  <td className="text-right tabular-nums">{transfer.pax}</td>
-                  <td className="text-right whitespace-nowrap tabular-nums">
-                    {transfer.fare === null ? (
-                      <span className="text-muted">—</span>
-                    ) : (
-                      formatMoney(transfer.fare)
-                    )}
-                  </td>
-                  <td className="text-parchment">{transfer.pickupLocation || "—"}</td>
-                  <td className="text-parchment">
-                    {transfer.dropoffLocation || "—"}
-                    {transfer.notes && (
-                      <span className="block text-xs text-muted">{transfer.notes}</span>
-                    )}
-                  </td>
-                  <td className="text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      className="mr-3 text-xs font-semibold text-gold hover:text-gold-light"
-                      onClick={() => setEditing(formFromTransfer(transfer))}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      className="text-xs font-semibold text-red-300 hover:text-red-200"
-                      onClick={() => setCancelling(transfer)}
-                    >
-                      Cancel
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </span>
+                </p>
+                <p className="text-xs text-muted">
+                  {transfer.pickupLocation || "—"} → {transfer.dropoffLocation || "—"} ·{" "}
+                  {serviceLabel(transfer.service)} · {transfer.pax} pax
+                  {transfer.fare !== null && ` · ${formatMoney(transfer.fare)}`}
+                  {transfer.notes && ` · ${transfer.notes}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="text-xs font-semibold text-gold hover:text-gold-light"
+                onClick={() => setEditing(formFromTransfer(transfer))}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                aria-label={`Cancel ${directionLabel(transfer.direction).toLowerCase()}`}
+                title="Cancel transfer"
+                className="text-sm text-muted hover:text-red-300"
+                onClick={() => setCancelling(transfer)}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
 
       {cancelled.length > 0 && (

@@ -2,16 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { PageHeader } from "@forecast/components/PageHeader";
 import {
+  DARK_BUTTON,
+  INPUT,
   NOTICE_ERROR,
   PANEL,
   PANEL_TITLE,
-  SEGMENT,
-  SMALL_BUTTON,
+  PRIMARY_BUTTON,
   TABLE,
 } from "@forecast/components/styles";
-import { formatDateTime } from "@forecast/lib/dates";
+import { formatDateTime, formatShortDate, manilaDate } from "@forecast/lib/dates";
 import { PATHS } from "@forecast/lib/paths";
-import { ACCOUNT_LABELS } from "@forecast/management/accounts/accounts";
 import { useServices } from "@forecast/services";
 import { cx } from "@shared/lib/classnames";
 import { toError } from "@shared/types/asyncState";
@@ -36,56 +36,51 @@ const AREA_FILTERS: readonly (ActivityArea | "all")[] = [
   "security",
 ];
 const AREA_BADGES: Record<ActivityArea, string> = {
-  booking: "border-gold/40 text-gold-light",
-  website: "border-sky-400/40 text-sky-200",
-  accounts: "border-violet-400/40 text-violet-200",
-  security: "border-red-400/50 text-red-200",
+  booking: "bg-[#3a3112] text-gold-light",
+  website: "bg-sky-500/15 text-sky-200",
+  accounts: "bg-violet-500/15 text-violet-200",
+  security: "bg-[#3d1515] text-red-300",
 };
 
-function _ago(timestamp: string | null, now: number): string {
-  if (!timestamp) return "Never";
-  const minutes = Math.round((now - Date.parse(timestamp)) / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  return formatDateTime(timestamp);
+function _initials(person: PresenceEntry): string {
+  const parts = (person.fullName || person.email).split(/[\s@._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
-/*
-  One app column in the online table. Shows a green dot and the current page, or when the person was
-  last seen.
-*/
-function AppStatus({
-  lastSeen,
-  page,
-  now,
-}: {
-  lastSeen: string | null;
-  page: string;
-  now: number;
-}) {
-  const online = isOnline(lastSeen, now);
-  return (
-    <span className="flex items-center gap-2 text-xs whitespace-nowrap">
-      <span
-        aria-hidden
-        className={cx("size-2 rounded-full", online ? "bg-emerald-400" : "bg-zinc-600")}
-      />
-      {online ? (
-        <span className="text-emerald-200">
-          Online{page && <span className="text-muted"> · {page}</span>}
-        </span>
-      ) : (
-        <span className="text-muted">
-          {lastSeen ? `Last seen ${_ago(lastSeen, now)}` : "Never"}
-        </span>
-      )}
-    </span>
-  );
+/* The app the person used most recently, with its page and time. */
+function _lastPlace(person: PresenceEntry): { app: string; page: string; at: string | null } {
+  const booking = person.access !== "admin" ? person.bookingLastSeen : null;
+  const admin = person.access !== "booking" ? person.adminLastSeen : null;
+  if (admin && (!booking || admin > booking)) {
+    return { app: "AiLove Command Center", page: person.adminPage, at: admin };
+  }
+  return {
+    app: person.access === "admin" ? "AiLove Command Center" : "AiLove System",
+    page: person.access === "admin" ? person.adminPage : person.bookingPage,
+    at: booking,
+  };
+}
+
+/* Short last-seen text for the online cards: minutes, a time today, or a date. */
+function _seen(timestamp: string, now: number): string {
+  const minutes = Math.round((now - Date.parse(timestamp)) / 60_000);
+  if (minutes < 60) return minutes < 1 ? "just now" : `${minutes} min ago`;
+  return manilaDate(timestamp) === manilaDate(new Date(now))
+    ? _time(timestamp)
+    : formatShortDate(manilaDate(timestamp));
+}
+
+function _time(timestamp: string): string {
+  return new Date(timestamp).toLocaleTimeString("en-PH", {
+    timeZone: "Asia/Manila",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 /*
   Management only, Activity page. Shows security alerts, who is online in the AiLove System and the
-  Web Admin dashboard, and every change made by staff.
+  AiLove Command Center, and every change made by staff.
 */
 export function ActivityPage() {
   const { activity } = useServices();
@@ -174,24 +169,13 @@ export function ActivityPage() {
   const openAlerts = alerts.filter((alert) => !alert.reviewedAt);
   const onlineCount = presence?.filter((person) => person.online).length ?? 0;
 
+  const latest = openAlerts[0];
+
   return (
     <>
       <PageHeader
         title="Activity"
         description="Who is online, every change made by staff, and security alerts."
-        actions={
-          <button
-            type="button"
-            className={SMALL_BUTTON}
-            onClick={() => {
-              void loadPresence();
-              void loadAlerts();
-              void loadFeed(area);
-            }}
-          >
-            Refresh
-          </button>
-        }
       />
 
       {error && (
@@ -200,227 +184,194 @@ export function ActivityPage() {
         </p>
       )}
 
-      <div className="space-y-5">
-        <section id="security" className={`${PANEL} overflow-x-auto`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className={PANEL_TITLE}>Security alerts</h2>
-              <p className="text-xs text-muted">
-                Raised when someone enters the wrong manager PIN 3 times in a row.
-              </p>
-            </div>
-            {openAlerts.length > 1 && (
-              <button type="button" className={SMALL_BUTTON} onClick={() => void review(null)}>
-                Mark all as reviewed
-              </button>
-            )}
+      {latest && (
+        <section
+          id="security"
+          role="alert"
+          className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl border border-red-500/50 bg-[#2a1210] px-5 py-4"
+        >
+          <span
+            aria-hidden
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-500/20 text-lg text-red-300"
+          >
+            !
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-red-200">
+              {latest.attempts} wrong manager PINs by {latest.fullName || latest.email || "unknown"}
+            </p>
+            <p className="text-sm text-red-200/70">
+              Last attempt at {formatDateTime(latest.at)}
+              {latest.fullName && latest.email && ` · ${latest.email}`}
+              {openAlerts.length > 1 && ` · ${openAlerts.length - 1} more to review`}
+            </p>
           </div>
-          {alerts.length === 0 ? (
-            <p className="text-sm text-muted">No security alerts.</p>
-          ) : (
+          <button
+            type="button"
+            className={PRIMARY_BUTTON}
+            onClick={() => void review(openAlerts.length > 1 ? null : latest.id)}
+          >
+            {openAlerts.length > 1 ? "Mark all as reviewed" : "Mark as reviewed"}
+          </button>
+        </section>
+      )}
+
+      <section className="mb-5">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className={PANEL_TITLE}>Who is online</h2>
+          <p className="text-sm text-muted">
+            {onlineCount} of {presence?.length ?? 0} online now
+          </p>
+        </div>
+        {presence === null ? (
+          <p className="text-sm text-muted">Loading…</p>
+        ) : presence.length === 0 ? (
+          <p className="text-sm text-muted">No staff accounts yet.</p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {presence.map((person) => {
+              const place = _lastPlace(person);
+              const online = person.online || isOnline(place.at, now);
+              return (
+                <li
+                  key={person.userId}
+                  className="flex items-center gap-3 rounded-2xl border border-gold/30 bg-[#14120e] p-4"
+                >
+                  <span
+                    aria-hidden
+                    className={cx(
+                      "flex size-11 shrink-0 items-center justify-center rounded-full font-semibold",
+                      online ? "bg-gold text-ink" : "bg-[#26231a] text-muted",
+                    )}
+                  >
+                    {_initials(person)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-cream" title={person.email}>
+                      {person.fullName || person.email}
+                    </p>
+                    <p className="truncate text-xs text-muted">
+                      {place.app}
+                      {online && place.page && ` · ${place.page}`}
+                    </p>
+                    <p
+                      className={cx(
+                        "mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap",
+                        online ? "bg-[#173d27] text-emerald-300" : "bg-[#26231a] text-muted",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cx(
+                          "size-1.5 rounded-full",
+                          online ? "bg-emerald-400" : "bg-zinc-500",
+                        )}
+                      />
+                      {online
+                        ? "Online now"
+                        : place.at
+                          ? `Offline · seen ${_seen(place.at, now)}`
+                          : "Never signed in"}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className={`${PANEL} overflow-x-auto`}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className={PANEL_TITLE}>Change log</h2>
+          <label className="flex items-center gap-2 text-sm whitespace-nowrap text-muted">
+            Show changes from
+            <select
+              value={area}
+              onChange={(event) => setArea(event.target.value as ActivityArea | "all")}
+              className={`${INPUT} w-auto`}
+            >
+              {AREA_FILTERS.map((option) => (
+                <option key={option} value={option}>
+                  {option === "all" ? "All areas" : AREA_LABELS[option]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {entries === null ? (
+          <p className="text-sm text-muted">Loading…</p>
+        ) : entries.length === 0 ? (
+          <p className="text-sm text-muted">Nothing recorded yet.</p>
+        ) : (
+          <>
             <table className={TABLE}>
               <thead>
                 <tr>
                   <th>When</th>
-                  <th>Who</th>
-                  <th>What happened</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {alerts.slice(0, 20).map((alert) => (
-                  <tr key={alert.id} className={alert.reviewedAt ? "opacity-60" : undefined}>
-                    <td className="whitespace-nowrap">{formatDateTime(alert.at)}</td>
-                    <td className="min-w-48">
-                      <span className="block text-cream">{alert.fullName || alert.email}</span>
-                      {alert.fullName && (
-                        <span className="block text-xs text-muted">{alert.email}</span>
-                      )}
-                    </td>
-                    <td>Wrong manager PIN entered {alert.attempts} times</td>
-                    <td className="whitespace-nowrap">
-                      {alert.reviewedAt ? (
-                        <span className="text-xs text-muted">
-                          Reviewed by {alert.reviewedByEmail}
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="rounded-full border border-red-400/50 px-3 py-1 text-xs font-semibold text-red-200 hover:bg-red-500/15"
-                          onClick={() => void review(alert.id)}
-                        >
-                          Mark as reviewed
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </section>
-
-        <section className={`${PANEL} overflow-x-auto`}>
-          <div className="mb-3">
-            <h2 className={PANEL_TITLE}>
-              Who is online{" "}
-              <span className="text-sm text-muted">
-                ({onlineCount} of {presence?.length ?? 0})
-              </span>
-            </h2>
-            <p className="text-xs text-muted">
-              Updated every 30 seconds. Online means active in the last 2 minutes.
-            </p>
-          </div>
-          {presence === null ? (
-            <p className="text-sm text-muted">Loading…</p>
-          ) : presence.length === 0 ? (
-            <p className="text-sm text-muted">No staff accounts yet.</p>
-          ) : (
-            <table className={TABLE}>
-              <thead>
-                <tr>
                   <th>Staff member</th>
-                  <th>Account type</th>
-                  <th>AiLove System</th>
-                  <th>Web Admin dashboard</th>
+                  <th>Area</th>
+                  <th>What happened</th>
                 </tr>
               </thead>
               <tbody>
-                {presence.map((person) => (
-                  <tr key={person.userId}>
-                    <td className="min-w-48">
-                      <span className="block text-cream">{person.fullName || person.email}</span>
-                      {person.fullName && (
-                        <span className="block text-xs text-muted">{person.email}</span>
-                      )}
-                    </td>
-                    <td className="text-xs whitespace-nowrap">{ACCOUNT_LABELS[person.access]}</td>
-                    <td>
-                      {person.access !== "admin" ? (
-                        <AppStatus
-                          lastSeen={person.bookingLastSeen}
-                          page={person.bookingPage}
-                          now={now}
-                        />
-                      ) : (
-                        <span className="text-xs text-muted">No access</span>
-                      )}
-                    </td>
-                    <td>
-                      {person.access !== "booking" ? (
-                        <AppStatus
-                          lastSeen={person.adminLastSeen}
-                          page={person.adminPage}
-                          now={now}
-                        />
-                      ) : (
-                        <span className="text-xs text-muted">No access</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {entries.map((entry, index) => {
+                  const details = describeDetails(entry.details);
+                  const security = entry.area === "security";
+                  return (
+                    <tr key={`${entry.at}-${index}`}>
+                      <td className="whitespace-nowrap">
+                        {_time(entry.at)}
+                        <span className="block text-xs text-muted">
+                          {formatShortDate(manilaDate(entry.at))}
+                        </span>
+                      </td>
+                      <td className="max-w-56 break-all">{entry.actor || "—"}</td>
+                      <td>
+                        <span
+                          className={cx(
+                            "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap",
+                            AREA_BADGES[entry.area],
+                          )}
+                        >
+                          {AREA_LABELS[entry.area]}
+                        </span>
+                      </td>
+                      <td className="min-w-64">
+                        <span className={cx("block", security ? "text-red-300" : "text-cream")}>
+                          {entry.action}
+                        </span>
+                        {entry.target &&
+                          (entry.reference ? (
+                            <Link
+                              to={PATHS.booking(entry.reference)}
+                              className="block text-xs text-gold hover:underline"
+                            >
+                              {entry.target}
+                            </Link>
+                          ) : (
+                            <span className="block text-xs text-parchment">{entry.target}</span>
+                          ))}
+                        {details && <span className="block text-xs text-muted">{details}</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-          )}
-        </section>
-
-        <section className={`${PANEL} overflow-x-auto`}>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className={PANEL_TITLE}>Change log</h2>
-              <p className="text-xs text-muted">
-                Every booking created or edited (website and walk-in), payments, website changes,
-                account changes and security events.
-              </p>
-            </div>
-            <div className={SEGMENT} role="group" aria-label="Show changes from">
-              {AREA_FILTERS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={area === option}
-                  onClick={() => setArea(option)}
-                >
-                  {option === "all"
-                    ? "All"
-                    : option === "booking"
-                      ? "Bookings"
-                      : option === "website"
-                        ? "Website"
-                        : option === "accounts"
-                          ? "Accounts"
-                          : "Security"}
-                </button>
-              ))}
-            </div>
-          </div>
-          {entries === null ? (
-            <p className="text-sm text-muted">Loading…</p>
-          ) : entries.length === 0 ? (
-            <p className="text-sm text-muted">Nothing recorded yet.</p>
-          ) : (
-            <>
-              <table className={TABLE}>
-                <thead>
-                  <tr>
-                    <th>When</th>
-                    <th>Who</th>
-                    <th>Area</th>
-                    <th>What</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.map((entry, index) => {
-                    const details = describeDetails(entry.details);
-                    return (
-                      <tr key={`${entry.at}-${index}`}>
-                        <td className="text-xs whitespace-nowrap">{formatDateTime(entry.at)}</td>
-                        <td className="max-w-56 text-xs break-all">{entry.actor || "—"}</td>
-                        <td>
-                          <span
-                            className={cx(
-                              "inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap",
-                              AREA_BADGES[entry.area],
-                            )}
-                          >
-                            {AREA_LABELS[entry.area]}
-                          </span>
-                        </td>
-                        <td className="min-w-64">
-                          <span className="block text-cream">{entry.action}</span>
-                          {entry.target &&
-                            (entry.reference ? (
-                              <Link
-                                to={PATHS.booking(entry.reference)}
-                                className="block text-xs text-gold hover:underline"
-                              >
-                                {entry.target}
-                              </Link>
-                            ) : (
-                              <span className="block text-xs text-parchment">{entry.target}</span>
-                            ))}
-                          {details && <span className="block text-xs text-muted">{details}</span>}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {hasMore && (
-                <button
-                  type="button"
-                  className={`${SMALL_BUTTON} mt-3`}
-                  onClick={() => void loadMore()}
-                  disabled={isLoadingMore}
-                >
-                  {isLoadingMore ? "Loading…" : "Show older changes"}
-                </button>
-              )}
-            </>
-          )}
-        </section>
-      </div>
+            {hasMore && (
+              <button
+                type="button"
+                className={`${DARK_BUTTON} mt-3`}
+                onClick={() => void loadMore()}
+                disabled={isLoadingMore}
+              >
+                {isLoadingMore ? "Loading…" : "Show older changes"}
+              </button>
+            )}
+          </>
+        )}
+      </section>
     </>
   );
 }

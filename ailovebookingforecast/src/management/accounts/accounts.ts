@@ -1,6 +1,6 @@
 /*
-  Access levels. both opens the Web Admin dashboard and the AiLove System and makes the person a
-  manager, with Accounts and Activity. admin is the Web Admin dashboard only, and booking is the
+  Access levels. both opens the AiLove Command Center and the AiLove System and makes the person a
+  manager, with Accounts and Activity. admin is the AiLove Command Center only, and booking is the
   AiLove System only.
 */
 export type AccountAccess = "both" | "admin" | "booking";
@@ -17,20 +17,20 @@ export const ACCOUNT_TYPES: readonly {
   },
   {
     value: "admin",
-    label: "Web Admin dashboard only",
+    label: "AiLove Command Center only",
     description: "Edits the website: tour packages, prices, offers, destinations and reviews.",
   },
   {
     value: "both",
-    label: "Web Admin dashboard + AiLove System",
+    label: "AiLove Command Center + AiLove System",
     description:
       "Both apps, plus the Management only area. Only owners can add accounts or change access.",
   },
 ];
 
 export const ACCOUNT_LABELS: Record<AccountAccess, string> = {
-  both: "Web Admin dashboard + AiLove System",
-  admin: "Web Admin dashboard only",
+  both: "AiLove Command Center + AiLove System",
+  admin: "AiLove Command Center only",
   booking: "AiLove System only",
 };
 

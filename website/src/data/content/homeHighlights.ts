@@ -1,52 +1,49 @@
+import type { LineIconName } from "@website/components/layout/LineIcon";
+
 export interface Highlight {
+  icon: LineIconName;
   title: string;
   description: string;
 }
 
+export const HOME_STATS = [
+  { value: "5.0 ★", label: "Google rating" },
+  { value: "12+", label: "Signature tours" },
+  { value: "₱800", label: "Tours from" },
+];
+
 export const WHY_CHOOSE_US: Highlight[] = [
   {
+    icon: "pin",
     title: "Trusted Local Expertise",
-    description:
-      "Benefit from destination knowledge that helps you experience the best of Coron with confidence, convenience, and ease.",
+    description: "Destination know-how that shows you the best of Coron with confidence and ease.",
   },
   {
+    icon: "heart",
     title: "Personalized Travel Experiences",
-    description:
-      "From romantic escapes to family trips and barkada adventures, every journey can be tailored to your travel goals.",
+    description: "Romantic escapes, family trips or barkada adventures — tailored to your goals.",
   },
   {
+    icon: "tag",
     title: "Affordable and Flexible Packages",
-    description:
-      "Enjoy travel options designed to match different budgets while maintaining quality, comfort, and memorable experiences.",
+    description: "Options for every budget without compromising quality or comfort.",
   },
   {
+    icon: "headset",
     title: "Professional Customer Service",
-    description:
-      "Expect warm assistance, clear communication, and dependable support before, during, and after your trip.",
+    description: "Warm, clear and dependable support before, during and after your trip.",
   },
   {
+    icon: "compass",
     title: "Unforgettable Island Adventures",
-    description:
-      "Explore lagoons, beaches, coral gardens, snorkeling spots, and scenic island views that define Coron’s beauty.",
+    description: "Lagoons, beaches, coral gardens and snorkeling spots that define Coron.",
   },
   {
-    title: "Adventure, Relaxation, and Paradise",
-    description:
-      "Whether you seek adventure, romance, family bonding, or pure relaxation, Coron offers a truly unforgettable destination.",
+    icon: "palm",
+    title: "Adventure, Relaxation and Paradise",
+    description: "Adventure, romance, family bonding or pure rest — Coron has it all.",
   },
 ];
 
-export const VIDEO_SHOWCASE = [
-  {
-    video: "videos/coron-island.mp4",
-    title: "Experience the Wonders of Coron",
-    description:
-      "From hidden lagoons and world-famous lakes to vibrant coral reefs and unforgettable sunsets, every moment in Coron becomes a memory worth keeping.",
-  },
-  {
-    video: "videos/drone-view.mp4",
-    title: "Travel in Comfort, Explore with Confidence",
-    description:
-      "At AiLove Travel and Tours, we help transform ordinary vacations into extraordinary island adventures through thoughtful planning and local insight.",
-  },
-] as const;
+/* The tours shown on the home page, in this order. Phones show the first two. */
+export const POPULAR_PACKAGE_IDS = ["super-ultimate", "coron-a", "reef-wrecks"] as const;

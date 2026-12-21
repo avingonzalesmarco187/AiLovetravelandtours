@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { formatDateTime } from "@forecast/lib/dates";
 import { PATHS } from "@forecast/lib/paths";
 import { useServices } from "@forecast/services";
@@ -16,6 +16,7 @@ const REFRESH_MS = 60_000;
 export function SecurityAlertsBanner() {
   const { activity } = useServices();
   const [alerts, setAlerts] = useState<SecurityAlert[]>([]);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     let isCurrent = true;
@@ -38,14 +39,15 @@ export function SecurityAlertsBanner() {
     };
   }, [activity]);
 
-  if (alerts.length === 0) return null;
+  /* The Activity page shows its own, larger notice. */
+  if (alerts.length === 0 || pathname === PATHS.activity) return null;
   const latest = alerts[0]!;
   const who = latest.fullName ? `${latest.fullName} (${latest.email})` : latest.email || "Unknown";
 
   return (
     <div
       role="alert"
-      className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-red-400/50 bg-red-500/10 px-4 py-3 text-sm text-red-100 print:hidden"
+      className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-red-500/50 bg-[#2a1210] px-5 py-3.5 text-sm text-red-200 print:hidden"
     >
       <span aria-hidden className="text-lg">
         ⚠
@@ -61,7 +63,7 @@ export function SecurityAlertsBanner() {
       </p>
       <Link
         to={`${PATHS.activity}#security`}
-        className="rounded-full border border-red-300/50 px-3 py-1 text-xs font-semibold text-red-50 hover:bg-red-500/20"
+        className="rounded-full bg-linear-135 from-gold-soft to-gold px-4 py-1.5 text-xs font-semibold text-ink hover:brightness-110"
       >
         Review
       </Link>

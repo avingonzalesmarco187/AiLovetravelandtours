@@ -46,8 +46,8 @@ function _signUpError(error: { code?: string; message?: string }): Error {
 }
 
 /*
-  Staff accounts for the Web Admin dashboard and the AiLove System. Access is changed through the
-  functions in backend/schema.sql, which only managers (Web Admin dashboard + AiLove System) are
+  Staff accounts for the AiLove Command Center and the AiLove System. Access is changed through the
+  functions in backend/schema.sql, which only managers (AiLove Command Center + AiLove System) are
   allowed to call.
 */
 export class AccountsStore {
@@ -116,6 +116,6 @@ export class AccountsStore {
   /* Sign-in address for the new staff member, used as the link in the confirmation email. */
   private signInUrl(access: AccountAccess): string {
     const base = `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/+$/, "")}`;
-    return access === "admin" ? `${base}/webadmin/` : `${base}/ailovesystem/`;
+    return access === "admin" ? `${base}/ailovecommandcenter/` : `${base}/ailovesystem/`;
   }
 }
