@@ -25,7 +25,10 @@ export function PackageCard({ tour, delay = 0, onViewDetails, onBook }: PackageC
     >
       <div className="relative h-56 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:bg-linear-180 after:from-transparent after:from-45% after:to-ink/85">
         {tour.badge && (
-          <span className="absolute top-4 left-4 z-20 animate-pulse-soft rounded-full bg-linear-135 from-[#b3121b] to-[#7d0c12] px-4 py-2 text-xs font-bold tracking-[0.14em] text-white uppercase shadow-[0_6px_18px_rgb(0_0_0/0.4)]">
+          <span
+            data-keep-colors
+            className="absolute top-4 left-4 z-20 animate-pulse-soft rounded-full bg-linear-135 from-[#b3121b] to-[#7d0c12] px-4 py-2 text-xs font-bold tracking-[0.14em] text-white uppercase shadow-[0_6px_18px_rgb(0_0_0/0.4)]"
+          >
             🔥 {tour.badge}
           </span>
         )}

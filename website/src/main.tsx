@@ -31,6 +31,8 @@ import { StaticTourPackageRepository } from "@website/data/repositories/StaticTo
 import { appRouter } from "@website/appRouter";
 import { RepositoriesProvider } from "@website/providers/RepositoriesProvider";
 import "@shared/styles/index.css";
+/* Light mode. Imported after the shared styles so its rules come later. */
+import "@website/theme/theme.css";
 
 /*
   Forms are emailed by our own PHP backend (website/backend/), served at /api/ on Hostinger and by
@@ -88,7 +90,7 @@ const repositories = {
     supabase ? createSupabaseBookingRecorder(supabase) : undefined,
   ),
   /*
-    First, every review downloaded by the daily build (scripts/google-reviews/fetch.mjs). If that
+    First, every review downloaded by the daily build (website/scripts/google-reviews/fetch.mjs). If that
     file is unavailable, the reviews copied manually into data/content/googleReviews.ts.
   */
   reviews: new FirstAvailableReviewRepository([

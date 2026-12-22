@@ -1,6 +1,6 @@
 /*
   Reviews copied manually from the Google listing on 8 December 2026. They are shown until the daily
-  download (docs/google-reviews.md) is set up. After that the downloaded list takes over and this
+  download (website/docs/google-reviews.md) is set up. After that the downloaded list takes over and this
   file can be emptied.
 
   Copy reviews word for word. If Google truncated the text at "... More", keep only the visible

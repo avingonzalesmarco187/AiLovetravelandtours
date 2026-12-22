@@ -47,8 +47,8 @@ export const TOUR_PACKAGES: TourPackage[] = [
     stops: ["Barracuda Lake", "Smith Beach", "Twin Lagoon", "Skeleton Wreck", "Coral Garden"],
     photos: [
       photo("barracuda-lake.jpg", "Barracuda Lake"),
-      photo("smith-beach.png", "Smith Beach"),
-      photo("twin-lagoon.png", "Twin Lagoon"),
+      photo("smith-beach.jpg", "Smith Beach"),
+      photo("twin-lagoon.jpg", "Twin Lagoon"),
       photo("skeleton-wreck.jpg", "Skeleton Wreck"),
       photo("coral-garden.jpg", "Coral Garden"),
     ],
@@ -73,7 +73,7 @@ export const TOUR_PACKAGES: TourPackage[] = [
     ],
     photos: [
       photo("kayangan-lake.jpg", "Kayangan Lake"),
-      photo("twin-lagoon.png", "Twin Lagoon"),
+      photo("twin-lagoon.jpg", "Twin Lagoon"),
       photo("las-islas-de-coral.jpg", "Las Islas de Coral"),
       photo("skeleton-wreck.jpg", "Skeleton Wreck"),
       photo("sunset-beach.jpg", "Sunset Beach"),
@@ -102,7 +102,7 @@ export const TOUR_PACKAGES: TourPackage[] = [
     photos: [
       photo("kayangan-lake.jpg", "Kayangan Lake"),
       photo("barracuda-lake.jpg", "Barracuda Lake"),
-      photo("twin-lagoon.png", "Twin Lagoon"),
+      photo("twin-lagoon.jpg", "Twin Lagoon"),
       photo("skeleton-wreck.jpg", "Skeleton Wreck"),
       photo("atwayan-beach.jpg", "Atwayan Beach or Banol Beach"),
       photo("siete-pecados.jpg", "Siete Picados or Las Islas de Coral"),

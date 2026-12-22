@@ -2,7 +2,7 @@ import type { PrivateTourRate } from "@shared/domain/entities/PrivateTourRate";
 
 /*
   Private tour prices in pesos for the whole group, by group size. The site uses this list until
-  prices are managed in the dashboard, see admin/backend/README.md.
+  prices are managed in the dashboard, see ailovecommandcenter/backend/README.md.
 */
 export const PRIVATE_TOUR_RATES: PrivateTourRate[] = [
   {

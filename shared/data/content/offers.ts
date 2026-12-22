@@ -8,7 +8,7 @@ import type {
 
 /*
   Built-in offers. The Offers page uses this list until offers are managed in the dashboard
-  (Supabase), see admin/backend/README.md. Photos are stored in public/images/offers/.
+  (Supabase), see ailovecommandcenter/backend/README.md. Photos are stored in public/images/offers/.
 */
 
 const VAN_FEATURES: IconLabel[] = [

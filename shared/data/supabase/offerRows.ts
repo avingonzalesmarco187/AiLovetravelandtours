@@ -10,7 +10,7 @@ import {
 import { isRecord, readNumber, readString } from "@shared/lib/jsonGuards";
 
 /*
-  A row from public.offers (see admin/backend/schema.sql). Columns that an offer type does not use
+  A row from public.offers (see ailovecommandcenter/backend/schema.sql). Columns that an offer type does not use
   are left empty.
 */
 export interface OfferRow {

@@ -11,6 +11,24 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600;700&display=swap"
     />
+    <!--
+      Applies the saved light or dark mode before the page is drawn, so it never flashes the wrong
+      colours. The key must match THEME_STORAGE_KEY in website/src/theme/themeStore.ts.
+    -->
+    <script>
+      try {
+        var saved = localStorage.getItem("ailove-theme");
+        var theme =
+          saved === "light" || saved === "dark"
+            ? saved
+            : matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        document.documentElement.dataset.theme = theme;
+        if (theme === "light")
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#faf6ee");
+      } catch (error) {}
+    </script>
     <title>AiLove Travel and Tours | Discover Paradise in Coron, Palawan</title>
     <meta
       name="description"

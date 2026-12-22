@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export type PresenceApp = "booking" | "admin";
 
 /*
-  Lets the database know a staff member is using the AiLove System or the Web Admin dashboard, so
+  Lets the database know a staff member is using the AiLove System or the AiLove Command Center, so
   managers can see who is online. Errors are ignored, since a missed heartbeat should never
   interrupt work.
 */

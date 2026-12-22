@@ -1,0 +1,158 @@
+/*
+  Light mode for the website. Dark mode is the original design, so it needs no rules here.
+
+  How it works: the page sets data-theme="light" on <html> (see themeStore.ts). Most of the site is
+  coloured with the theme colours (ink, cream, muted, gold…), so swapping their values below
+  switches nearly everything at once. The second part covers the few fixed colours, such as white
+  text and see-through white panels.
+
+  Anything that sits on a photo (captions, badges, dark shades over pictures) must keep its colours
+  in both modes. Mark it with data-keep-colors and nothing inside it changes.
+*/
+
+/* 1. Theme colours. Light backgrounds, dark text, and a deeper gold that is readable on cream. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-ink: #faf6ee;
+  --color-ink-2: #f3ede1;
+  --color-ink-3: #ebe3d3;
+  --color-deep-sea: #eef4f3;
+  --color-onyx: #f7f2e8;
+  --color-onyx-2: #f1ebdf;
+  --color-onyx-card: #ffffff;
+  --color-onyx-deep: #efe8da;
+  --color-charcoal: #f1eadc;
+  --color-hairline: #e3d7bb;
+
+  --color-cream: #1d1a14;
+  --color-sand: #3d3426;
+  --color-text: #2b261d;
+  --color-muted: #6c6250;
+  --color-pearl: #1d1a14;
+
+  --color-gold: #a8841f;
+  --color-gold-soft: #c29b30;
+  --color-gold-light: #8a6a14;
+  --color-gold-dark: #7a5c10;
+  --color-gold-pale: #8a6a14;
+}
+
+/* Sections marked data-keep-colors (photos, dark banners) keep the original dark-mode colours. */
+:root[data-theme="light"] [data-keep-colors] {
+  color-scheme: dark;
+
+  --color-ink: #0b0a08;
+  --color-ink-2: #14120e;
+  --color-ink-3: #1d1a14;
+  --color-deep-sea: #07131d;
+  --color-onyx: #0a0a0a;
+  --color-onyx-2: #111111;
+  --color-onyx-card: #161616;
+  --color-onyx-deep: #101010;
+  --color-charcoal: #141310;
+  --color-hairline: #33301f;
+
+  --color-cream: #f7f1e3;
+  --color-sand: #f3ead8;
+  --color-text: #e9e4d8;
+  --color-muted: #a99f8a;
+  --color-pearl: #f7f5f0;
+
+  --color-gold: #d4af37;
+  --color-gold-soft: #e6c86b;
+  --color-gold-light: #f0d98c;
+  --color-gold-dark: #a8862a;
+  --color-gold-pale: #e7cd8b;
+
+  color: var(--color-text);
+}
+
+/* The soft sea-coloured glow behind every page (drawn by body::before in shared/styles). */
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(circle at top right, rgb(17 197 191 / 0.1), transparent 25%),
+    radial-gradient(circle at bottom left, rgb(85 230 193 / 0.12), transparent 25%),
+    linear-gradient(180deg, #eef6f5 0%, #f6f3ea 30%, #faf6ee 100%);
+}
+
+/* Switches smoothly instead of flashing. Limited to colours, so it doesn't slow animations down. */
+:root.theme-changing,
+:root.theme-changing * {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease !important;
+}
+
+/*
+  2. Fixed colours. Kept in the utilities layer with low priority (:where), so hover colours still
+  win over them, exactly as in dark mode.
+*/
+@layer utilities {
+  :where([data-theme="light"]) :not(:where([data-keep-colors], [data-keep-colors] *)) {
+    /* Text that was white or light grey on a dark background becomes dark. */
+    &.text-white,
+    &.text-gray-100,
+    &.text-gray-200 {
+      color: var(--color-cream);
+    }
+    &.text-gray-300 {
+      color: var(--color-sand);
+    }
+    &.text-gray-400 {
+      color: var(--color-muted);
+    }
+
+    /* See-through white panels and lines become see-through brown, so they show on cream. */
+    &.bg-white\/3,
+    &.bg-white\/5,
+    &.bg-white\/6 {
+      background-color: rgb(90 70 30 / 0.05);
+    }
+    &.bg-white\/10 {
+      background-color: rgb(90 70 30 / 0.09);
+    }
+    &.border-white\/8,
+    &.border-white\/10,
+    &.border-white\/12,
+    &.border-white\/15 {
+      border-color: rgb(90 70 30 / 0.14);
+    }
+
+    /* The header and the phone menu panel. */
+    &.bg-black\/85 {
+      background-color: rgb(250 246 238 / 0.88);
+    }
+    &.bg-black\/95,
+    &.bg-black\/96 {
+      background-color: rgb(250 246 238 / 0.96);
+    }
+
+    /* The footer. */
+    &.bg-\[\#090909\] {
+      background-color: var(--color-ink-2);
+    }
+    &.from-white\/2,
+    &.to-black\/28 {
+      --tw-gradient-from: transparent;
+      --tw-gradient-to: transparent;
+    }
+
+    /* Review cards in the ring. */
+    &.from-\[\#1f1b12\] {
+      --tw-gradient-from: #ffffff;
+    }
+    &.via-\[\#13110c\] {
+      --tw-gradient-via: #fbf8f1;
+    }
+    &.to-\[\#0b0a08\] {
+      --tw-gradient-to: #f4eee2;
+    }
+  }
+
+  /* Dark text on gold buttons and badges stays dark in both modes. */
+  :where([data-theme="light"]) .text-ink {
+    color: #0b0a08;
+  }
+}

@@ -3,9 +3,10 @@ export const SITE_INFO = {
   name: "AiLove Travel and Tours",
   tagline: "Discover Paradise, Travel in Luxury.",
   footerBlurb:
-    "Discover Paradise, Travel in Luxury. Experience the breathtaking beauty of Coron, Palawan with curated island adventures and premium local travel support.",
+    "Discover Paradise, Travel in Luxury. Curated island adventures and premium local travel support in Coron, Palawan.",
   logo: "images/brand/official-logo.jpg",
   phone: "09778051991",
+  phoneDisplay: "0977 805 1991",
   phoneHref: "tel:09778051991",
   viberHref: "viber://chat?number=%2B639778051991",
   email: "ailovetravelandtours26@gmail.com",

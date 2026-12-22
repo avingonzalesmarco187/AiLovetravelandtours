@@ -3,23 +3,23 @@ import { useParams } from "react-router";
 import { assetUrl } from "@shared/lib/assetUrl";
 
 /*
-  Must match REDIRECT_PARAM in admin/src/lib/adminRoutes.ts and
-  ailovebookingforecast/src/lib/paths.ts.
+  Must match REDIRECT_PARAM in ailovecommandcenter/src/lib/adminRoutes.ts and
+  ailovesystem/src/lib/paths.ts.
 */
 const REDIRECT_PARAM = "page";
 
 export interface AdminRedirectPageProps {
-  /* Folder of the separate app, either webadmin (the Web Admin dashboard) or ailovesystem. */
+  /* Folder of the separate app, either ailovecommandcenter (the AiLove Command Center) or ailovesystem. */
   folder?: string;
 }
 
 /*
-  Every path under /webadmin belongs to the Web Admin dashboard and every path under /ailovesystem
+  Every path under /ailovecommandcenter belongs to the AiLove Command Center and every path under /ailovesystem
   to the AiLove System. Hostinger routes these requests directly. This page handles GitHub Pages,
-  which can only serve the app's own folder, so /webadmin/destinations is passed on as
-  /webadmin/?page=destinations. It also redirects the old /admin and /ailovebookingforecast links.
+  which can only serve the app's own folder, so /ailovecommandcenter/destinations is passed on as
+  /ailovecommandcenter/?page=destinations. It also redirects the old /admin, /webadmin and /ailovebookingforecast links.
 */
-export function AdminRedirectPage({ folder = "webadmin" }: AdminRedirectPageProps) {
+export function AdminRedirectPage({ folder = "ailovecommandcenter" }: AdminRedirectPageProps) {
   const rest = useParams()["*"] ?? "";
   useEffect(() => {
     const query = rest ? `?${REDIRECT_PARAM}=${encodeURIComponent(rest)}` : "";
