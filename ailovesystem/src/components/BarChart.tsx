@@ -66,7 +66,8 @@ export function BarChart({ data, formatValue, title, height = 200, kind = "bar" 
   const zeroY = yFor(0);
   /* Limits the axis to about 8 labels so they don't overlap. */
   const labelEvery = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(plotWidth / 70))));
-  const ticks = [maxValue, maxValue / 2, 0];
+  // The middle line is shown only when it is a whole number. Half of 1 would read "1" after rounding.
+  const ticks = Number.isInteger(maxValue / 2) ? [maxValue, maxValue / 2, 0] : [maxValue, 0];
   const activeDatum = active === null ? null : data[active];
   const centerX = (index: number) => AXIS_WIDTH + index * slot + slot / 2;
   const linePath = data
