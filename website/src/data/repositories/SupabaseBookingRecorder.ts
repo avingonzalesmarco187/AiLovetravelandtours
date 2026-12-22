@@ -9,7 +9,7 @@ const RECORD_TIMEOUT_MS = 10_000;
 
 /*
   Payload for the submit_website_booking database function
-  (ailovebookingforecast/backend/schema.sql). Prices aren't sent, because the database looks them up
+  (ailovesystem/backend/schema.sql). Prices aren't sent, because the database looks them up
   itself.
 */
 export function websiteBookingPayload(

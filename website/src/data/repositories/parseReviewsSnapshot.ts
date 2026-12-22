@@ -8,7 +8,7 @@ function _writeReviewUrl(placeId: string): string {
 }
 
 /*
-  Location of the downloaded reviews inside /public. Written by scripts/google-reviews/fetch.mjs;
+  Location of the downloaded reviews inside /public. Written by website/scripts/google-reviews/fetch.mjs;
   keep both paths in sync.
 */
 export const REVIEWS_SNAPSHOT_PATH = "data/google-reviews.json";

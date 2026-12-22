@@ -3,8 +3,8 @@ import { useParams } from "react-router";
 import { assetUrl } from "@shared/lib/assetUrl";
 
 /*
-  Must match REDIRECT_PARAM in admin/src/lib/adminRoutes.ts and
-  ailovebookingforecast/src/lib/paths.ts.
+  Must match REDIRECT_PARAM in ailovecommandcenter/src/lib/adminRoutes.ts and
+  ailovesystem/src/lib/paths.ts.
 */
 const REDIRECT_PARAM = "page";
 

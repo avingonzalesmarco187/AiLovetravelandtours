@@ -106,7 +106,7 @@ export function describeSupabaseError(error: { code?: string; message?: string }
     case "42P01":
     case "PGRST205":
       return new Error(
-        "The database isn't set up yet. Run admin/backend/schema.sql in Supabase (see admin/backend/README.md).",
+        "The database isn't set up yet. Run ailovecommandcenter/backend/schema.sql in Supabase (see ailovecommandcenter/backend/README.md).",
       );
     case "42501":
       return new Error("This account isn't allowed to change the website.");

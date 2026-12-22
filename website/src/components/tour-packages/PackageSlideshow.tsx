@@ -21,7 +21,10 @@ export function PackageSlideshow({ photos, fallbackCaption }: PackageSlideshowPr
 
   if (photos.length === 0) {
     return (
-      <div className="absolute inset-0 flex items-end bg-linear-160 from-[#0e3f46] to-ink p-6">
+      <div
+        data-keep-colors
+        className="absolute inset-0 flex items-end bg-linear-160 from-[#0e3f46] to-ink p-6"
+      >
         <span className="font-serif text-xl text-white italic">{fallbackCaption}</span>
       </div>
     );

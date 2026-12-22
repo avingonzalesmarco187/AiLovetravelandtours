@@ -15,7 +15,7 @@ export function BookNowBand() {
   const isOnPackagesPage = pathname === ROUTES.tourPackages;
 
   return (
-    <section className="pb-16 md:pb-24 xl:pb-28">
+    <section data-keep-colors className="pb-16 md:pb-24 xl:pb-28">
       <Container>
         <Reveal
           effect="zoom"

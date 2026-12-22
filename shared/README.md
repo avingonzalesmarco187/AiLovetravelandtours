@@ -1,6 +1,7 @@
 # Shared code
 
-Used by both the website (`../website/`) and the admin dashboard (`../admin/`), imported as
+Used by the website (`../website/`), the AiLove Command Center (`../ailovecommandcenter/`) and the
+AiLove System (`../ailovesystem/`), imported as
 `@shared/…`. Nothing here imports from the website or the dashboard.
 
 | Folder                 | What's in it                                                                         |

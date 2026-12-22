@@ -102,6 +102,7 @@ export function HeroReviews() {
 
   return (
     <aside
+      data-keep-colors
       id="reviews"
       aria-labelledby="customer-reviews-heading"
       className={cx(PANEL, "scroll-mt-24")}

@@ -11,7 +11,7 @@
 # the copy of this file on the default branch (main), so keep main's copy up to date.
 #
 # Needs one GitHub secret: FTP_PASSWORD (Settings -> Secrets and variables -> Actions).
-# Optional review secrets are listed in docs/google-reviews.md.
+# Optional review secrets are listed in website/docs/google-reviews.md.
 name: Deploy to Hostinger
 
 on:
@@ -52,7 +52,7 @@ jobs:
           npm run lint
           npm test
 
-      # Downloads every Google review into public/data/google-reviews.json (docs/google-reviews.md).
+      # Downloads every Google review into public/data/google-reviews.json (website/docs/google-reviews.md).
       # Never fails the deploy: without these secrets the site falls back to 5 reviews.
       - name: Download all Google reviews
         run: npm run reviews:fetch

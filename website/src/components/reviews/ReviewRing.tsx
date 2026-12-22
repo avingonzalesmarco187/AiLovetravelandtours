@@ -263,6 +263,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
           type="button"
           aria-label="Previous review"
           onClick={() => turnBy(-1)}
+          data-keep-colors
           className={ARROW_BUTTON}
         >
           ←
@@ -286,6 +287,7 @@ export function ReviewRing({ reviews, fallbackUrl }: ReviewRingProps) {
           type="button"
           aria-label="Next review"
           onClick={() => turnBy(1)}
+          data-keep-colors
           className={ARROW_BUTTON}
         >
           →

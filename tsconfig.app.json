@@ -23,10 +23,10 @@
 
     "paths": {
       "@website/*": ["./website/src/*"],
-      "@admin/*": ["./admin/src/*"],
+      "@admin/*": ["./ailovecommandcenter/src/*"],
       "@shared/*": ["./shared/*"],
-      "@forecast/*": ["./ailovebookingforecast/src/*"]
+      "@forecast/*": ["./ailovesystem/src/*"]
     }
   },
-  "include": ["website/src", "admin/src", "ailovebookingforecast/src", "shared"]
+  "include": ["website/src", "ailovecommandcenter/src", "ailovesystem/src", "shared"]
 }

@@ -5,7 +5,10 @@ import { Reveal } from "@shared/components/ui/Reveal";
 
 export function PackagesHero() {
   return (
-    <section className="relative overflow-hidden bg-[radial-gradient(1000px_500px_at_80%_-10%,rgb(212_175_55/0.16),transparent_60%),radial-gradient(800px_500px_at_10%_110%,rgb(20_80_90/0.35),transparent_60%),linear-gradient(160deg,#0b0a08_0%,#15130d_45%,#0d1a1c_100%)]">
+    <section
+      data-keep-colors
+      className="relative overflow-hidden bg-[radial-gradient(1000px_500px_at_80%_-10%,rgb(212_175_55/0.16),transparent_60%),radial-gradient(800px_500px_at_10%_110%,rgb(20_80_90/0.35),transparent_60%),linear-gradient(160deg,#0b0a08_0%,#15130d_45%,#0d1a1c_100%)]"
+    >
       {/* Gold dust */}
       <div
         aria-hidden

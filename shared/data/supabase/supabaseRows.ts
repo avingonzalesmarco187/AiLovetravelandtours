@@ -12,7 +12,7 @@ import type { TourPackage, TourPhoto } from "@shared/domain/entities/TourPackage
 import { isRecord, readNumber, readString } from "@shared/lib/jsonGuards";
 
 /*
-  Converts database rows (snake_case, see admin/backend/schema.sql) to the app's types and back.
+  Converts database rows (snake_case, see ailovecommandcenter/backend/schema.sql) to the app's types and back.
   Every field is validated, and invalid rows are skipped instead of being shown incomplete.
 */
 

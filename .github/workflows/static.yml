@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Downloads every Google review into public/data/google-reviews.json (docs/google-reviews.md).
+      # Downloads every Google review into public/data/google-reviews.json (website/docs/google-reviews.md).
       # Never fails the deploy: without these secrets the site falls back to 5 reviews.
       - name: Download all Google reviews
         run: npm run reviews:fetch

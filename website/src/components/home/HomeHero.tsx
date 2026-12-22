@@ -10,7 +10,9 @@ export function HomeHero() {
   return (
     <section className="relative overflow-clip">
       <img
-        src={assetUrl("images/home/coron-island-drone-view.png")}
+        fetchPriority="high"
+        decoding="async"
+        src={assetUrl("images/home/coron-island-drone-view.jpg")}
         alt=""
         aria-hidden
         className="absolute inset-0 size-full object-cover"

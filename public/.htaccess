@@ -26,6 +26,9 @@ RewriteRule ^admin(/(.*))?$ /ailovecommandcenter/$2 [R=301,L]
 RewriteRule ^webadmin(/(.*))?$ /ailovecommandcenter/$2 [R=301,L]
 RewriteRule ^ailovebookingforecast(/(.*))?$ /ailovesystem/$2 [R=301,L]
 
+# Photos that were PNG are now smaller JPG files. Old links (and any saved in the database) keep working.
+RewriteRule ^images/(home/coron-island-drone-view|packages/smith-beach|packages/twin-lagoon|brand/login-backdrop)\.png$ /images/$1.jpg [R=301,L]
+
 # Serve real files and folders directly (images, videos, JS, CSS)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
@@ -40,12 +43,17 @@ RewriteRule ^ailovesystem/ ailovesystem/index.html [L]
 # Everything else is a page inside the React app
 RewriteRule ^ index.html [L]
 
+# Send text files compressed, so pages, code and data download several times faster
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
 # Cache hashed build files for a year; always re-check the page itself
 <IfModule mod_headers.c>
   <FilesMatch "\.(js|css)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(jpg|jpeg|png|webp|mp4)$">
+  <FilesMatch "\.(jpg|jpeg|png|webp|mp4|woff2)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   <FilesMatch "^index\.html$">

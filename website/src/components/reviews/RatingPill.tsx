@@ -16,6 +16,7 @@ export function RatingPill({ state }: RatingPillProps) {
       href={mapsUrl}
       target="_blank"
       rel="noopener noreferrer"
+      data-keep-colors
       aria-label={`Rated ${formatRating(rating)} out of 5 from ${formatReviewCount(totalReviews)} on Google`}
       className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-black/65 px-4 py-2 text-sm transition-colors duration-150 hover:border-gold"
     >

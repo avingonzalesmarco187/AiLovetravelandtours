@@ -60,8 +60,8 @@ function adminTabPages(): Plugin {
       const forecastPath = `${base}ailovesystem/`;
       const [path = "", query] = (request.url ?? "").split("?");
       /*
-        Old links. Only paths without a dot are redirected, because the apps still load their source
-        files from admin/src and ailovebookingforecast/src.
+        Old links. Only paths without a dot are redirected, because in development the apps load their
+        source files from ailovecommandcenter/src and ailovesystem/src, which always contain a dot.
       */
       for (const [oldFolder, newPath] of [
         ["admin", adminPath],
@@ -114,9 +114,9 @@ export default defineConfig({
     alias: {
       /* The website, the dashboard and their shared code. */
       "@website": fileURLToPath(new URL("./website/src", import.meta.url)),
-      "@admin": fileURLToPath(new URL("./admin/src", import.meta.url)),
+      "@admin": fileURLToPath(new URL("./ailovecommandcenter/src", import.meta.url)),
       "@shared": fileURLToPath(new URL("./shared", import.meta.url)),
-      "@forecast": fileURLToPath(new URL("./ailovebookingforecast/src", import.meta.url)),
+      "@forecast": fileURLToPath(new URL("./ailovesystem/src", import.meta.url)),
     },
   },
   build: {
@@ -160,8 +160,8 @@ export default defineConfig({
     environment: "node",
     include: [
       "website/src/**/*.test.ts",
-      "admin/src/**/*.test.ts",
-      "ailovebookingforecast/src/**/*.test.ts",
+      "ailovecommandcenter/src/**/*.test.ts",
+      "ailovesystem/src/**/*.test.ts",
       "shared/**/*.test.ts",
     ],
   },

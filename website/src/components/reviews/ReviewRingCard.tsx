@@ -68,7 +68,10 @@ export function ReviewRingCard({
             draggable={false}
             className="size-full object-cover object-top transition-transform duration-700 ease-luxe group-hover/shot:scale-[1.03]"
           />
-          <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-6 pb-2 text-xs font-semibold text-white">
+          <span
+            data-keep-colors
+            className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-6 pb-2 text-xs font-semibold text-white"
+          >
             View full screenshot ↗
           </span>
         </a>

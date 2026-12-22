@@ -1,15 +1,16 @@
 import { createBrowserRouter } from "react-router";
 import { ROUTES } from "@website/data/content/navigation";
 import { SiteLayout } from "@website/components/layout/SiteLayout";
-import { AboutCoronPage } from "@website/pages/AboutCoronPage";
 import { AdminRedirectPage } from "@website/pages/AdminRedirectPage";
-import { ContactUsPage } from "@website/pages/ContactUsPage";
-import { DestinationsPage } from "@website/pages/DestinationsPage";
 import { HomePage } from "@website/pages/HomePage";
-import { NotFoundPage } from "@website/pages/NotFoundPage";
-import { OffersPage } from "@website/pages/OffersPage";
-import { PrivacyPolicyPage } from "@website/pages/PrivacyPolicyPage";
-import { TourPackagesPage } from "@website/pages/TourPackagesPage";
+
+/*
+  Every page except the home page is loaded only when it is first opened, so the first visit
+  downloads less code. React Router shows the current page until the next one is ready.
+*/
+const page = (load: () => Promise<{ default: () => React.JSX.Element }>) => async () => ({
+  Component: (await load()).default,
+});
 
 export const appRouter = createBrowserRouter(
   [
@@ -30,13 +31,54 @@ export const appRouter = createBrowserRouter(
       element: <SiteLayout />,
       children: [
         { path: ROUTES.home, element: <HomePage /> },
-        { path: ROUTES.aboutCoron, element: <AboutCoronPage /> },
-        { path: ROUTES.destinations, element: <DestinationsPage /> },
-        { path: ROUTES.offers, element: <OffersPage /> },
-        { path: ROUTES.tourPackages, element: <TourPackagesPage /> },
-        { path: ROUTES.contactUs, element: <ContactUsPage /> },
-        { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },
-        { path: "*", element: <NotFoundPage /> },
+        {
+          path: ROUTES.aboutCoron,
+          lazy: page(() =>
+            import("@website/pages/AboutCoronPage").then((m) => ({ default: m.AboutCoronPage })),
+          ),
+        },
+        {
+          path: ROUTES.destinations,
+          lazy: page(() =>
+            import("@website/pages/DestinationsPage").then((m) => ({
+              default: m.DestinationsPage,
+            })),
+          ),
+        },
+        {
+          path: ROUTES.offers,
+          lazy: page(() =>
+            import("@website/pages/OffersPage").then((m) => ({ default: m.OffersPage })),
+          ),
+        },
+        {
+          path: ROUTES.tourPackages,
+          lazy: page(() =>
+            import("@website/pages/TourPackagesPage").then((m) => ({
+              default: m.TourPackagesPage,
+            })),
+          ),
+        },
+        {
+          path: ROUTES.contactUs,
+          lazy: page(() =>
+            import("@website/pages/ContactUsPage").then((m) => ({ default: m.ContactUsPage })),
+          ),
+        },
+        {
+          path: ROUTES.privacyPolicy,
+          lazy: page(() =>
+            import("@website/pages/PrivacyPolicyPage").then((m) => ({
+              default: m.PrivacyPolicyPage,
+            })),
+          ),
+        },
+        {
+          path: "*",
+          lazy: page(() =>
+            import("@website/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
+          ),
+        },
       ],
     },
   ],

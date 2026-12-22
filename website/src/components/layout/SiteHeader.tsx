@@ -6,6 +6,7 @@ import { Container } from "@shared/components/ui/Container";
 import { useScrolledPast } from "@website/hooks/useScrolledPast";
 import { SlidingBubble } from "@website/components/animations/SlidingBubble";
 import { useSlidingBubble } from "@website/components/animations/useSlidingBubble";
+import { ThemeToggle } from "@website/theme/ThemeToggle";
 import { BrandLogo } from "./BrandLogo";
 
 /*
@@ -45,6 +46,9 @@ export function SiteHeader() {
     >
       <Container className="flex min-h-20 items-center justify-between gap-4 py-2">
         <BrandLogo />
+
+        {/* On phones the theme button sits next to the menu button; on desktop, after the links. */}
+        <ThemeToggle className="ml-auto lg:order-last lg:ml-0" />
 
         <button
           type="button"
