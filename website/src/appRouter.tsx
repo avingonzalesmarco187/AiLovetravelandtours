@@ -8,6 +8,7 @@ import { DestinationsPage } from "@website/pages/DestinationsPage";
 import { HomePage } from "@website/pages/HomePage";
 import { NotFoundPage } from "@website/pages/NotFoundPage";
 import { OffersPage } from "@website/pages/OffersPage";
+import { PrivacyPolicyPage } from "@website/pages/PrivacyPolicyPage";
 import { TourPackagesPage } from "@website/pages/TourPackagesPage";
 
 export const appRouter = createBrowserRouter(
@@ -34,6 +35,7 @@ export const appRouter = createBrowserRouter(
         { path: ROUTES.offers, element: <OffersPage /> },
         { path: ROUTES.tourPackages, element: <TourPackagesPage /> },
         { path: ROUTES.contactUs, element: <ContactUsPage /> },
+        { path: ROUTES.privacyPolicy, element: <PrivacyPolicyPage /> },
         { path: "*", element: <NotFoundPage /> },
       ],
     },

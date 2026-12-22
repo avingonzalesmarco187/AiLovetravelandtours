@@ -63,7 +63,6 @@ export function LoginPage({ onSignedIn }: LoginPageProps) {
             type="email"
             autoComplete="username"
             required
-            placeholder="you@ailovetravel.ph"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             className={INPUT}

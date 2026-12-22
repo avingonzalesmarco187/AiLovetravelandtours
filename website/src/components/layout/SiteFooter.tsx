@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { NAV_ITEMS } from "@website/data/content/navigation";
+import { NAV_ITEMS, ROUTES } from "@website/data/content/navigation";
 import { SITE_INFO } from "@website/data/content/siteInfo";
 import { cx } from "@shared/lib/classnames";
 import { Container } from "@shared/components/ui/Container";
@@ -75,7 +75,10 @@ export function SiteFooter() {
         </div>
 
         <p className="border-t border-white/8 pt-6 text-center text-sm text-gray-400">
-          © {new Date().getFullYear()} {SITE_INFO.name}. All Rights Reserved.
+          © {new Date().getFullYear()} {SITE_INFO.name}. All Rights Reserved. ·{" "}
+          <Link to={ROUTES.privacyPolicy} className={LINK}>
+            Privacy Policy
+          </Link>
         </p>
       </Container>
     </footer>
