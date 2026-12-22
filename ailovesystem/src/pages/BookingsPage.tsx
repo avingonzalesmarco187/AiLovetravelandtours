@@ -6,7 +6,7 @@ import { OUTLINE_BUTTON, PANEL, TABLE } from "@forecast/components/styles";
 import { useBookingData } from "@forecast/data/BookingDataContext";
 import { DISPLAY_STATUSES, STATUS_STYLES } from "@forecast/domain/status";
 import type { Booking } from "@forecast/domain/types";
-import { formatShortDate } from "@forecast/lib/dates";
+import { formatShortDate, manilaToday } from "@forecast/lib/dates";
 import { formatMoney, sumAmounts } from "@forecast/lib/money";
 import { PATHS } from "@forecast/lib/paths";
 import { cx } from "@shared/lib/classnames";
@@ -384,7 +384,15 @@ function _pageNumbers(current: number, count: number): (number | null)[] {
 
 /* Downloads the filtered list as a spreadsheet file. */
 function _downloadCsv(bookings: readonly Booking[]): void {
-  const cell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+  // Excel runs text starting with = + - @ as a formula, so a guest name typed on the website could
+  // run one when the file is opened. A leading apostrophe makes Excel show it as plain text.
+  // Phone numbers such as +63 912 345 6789 are left as they are.
+  const cell = (value: string | number) => {
+    const risky =
+      typeof value === "string" && /^[=+\-@\t\r]/.test(value) && !/^\+?[\d\s()-]+$/.test(value);
+    const text = risky ? `'${value}` : String(value);
+    return `"${text.replace(/"/g, '""')}"`;
+  };
   const rows = [
     [
       "Reference",
@@ -420,7 +428,8 @@ function _downloadCsv(bookings: readonly Booking[]): void {
   });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `ailove-bookings-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `ailove-bookings-${manilaToday()}.csv`;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Some browsers start the download a moment after the click, so free the file a little later.
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }

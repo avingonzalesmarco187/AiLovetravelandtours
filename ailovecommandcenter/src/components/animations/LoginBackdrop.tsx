@@ -89,7 +89,7 @@ export function LoginBackdrop() {
       />
       <div
         data-backdrop="beam"
-        className="absolute top-[2%] -left-[8%] h-28 w-[95%] origin-left"
+        className="absolute top-[2%] left-[-8%] h-28 w-[95%] origin-left"
         style={{ transform: "rotate(33deg)" }}
       >
         <div
@@ -99,7 +99,7 @@ export function LoginBackdrop() {
       </div>
       <div
         data-backdrop="spot"
-        className="absolute -top-[12%] -right-[12%] size-[60%] rounded-full bg-[radial-gradient(circle,rgb(185_210_240/0.6),transparent_65%)] mix-blend-screen blur-2xl"
+        className="absolute top-[-12%] right-[-12%] size-[60%] rounded-full bg-[radial-gradient(circle,rgb(185_210_240/0.6),transparent_65%)] mix-blend-screen blur-2xl"
       />
       {SMOKE_CLOUDS.map((cloud) => (
         <div
